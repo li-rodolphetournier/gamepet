@@ -7,3 +7,8 @@ Deux atlas WebP à fond transparent par animal : `*-care.webp` (repos/joie/repas
 Les planches ont été générées à partir des mascottes déjà présentes, en gardant les couleurs et les proportions de chaque espèce. Le script `scripts/slice-home-animations.py` extrait les rangées, aligne horizontalement les cadres et applique une échelle commune à chaque séquence.
 
 Dans le studio privé WordPress, sélectionner le style Dessin animé et un animal de la catégorie Animaux de la maison, puis choisir un état ou « Manger (animation) ». Le bouton de test n'annule la réduction de mouvement que dans cet aperçu.
+
+## Tous les styles (0.4.5)
+
+Les cinq animaux utilisent désormais les mêmes dix séquences dans les quatre styles : Original, Hyperréaliste, Manga, Dessin animé. Au total, 200 séquences et 600 cadres (40 atlas). Les styles manga et hyperréaliste sont de nouvelles illustrations de référence, chaque espèce conserve ses traits. Les images du style Original sont rendues depuis les formes vectorielles existantes ; les yeux, la bouche, une patte, la respiration du buste et les accessoires sont animés séparément. Le générateur des atlas vectoriels est `scripts/render-home-vector.ts`.
+Les atlases sélectionnés sont chargés à la demande ; les animaux en dehors de cette famille et les animations du renard sont inchangés.

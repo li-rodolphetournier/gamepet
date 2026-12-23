@@ -144,3 +144,60 @@ export function avatarSvg(pack:PackId,state:AvatarState):string{
  };
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" aria-hidden="true" data-pack="${normalizePack(pack)}" data-state="${state}"><ellipse cx="70" cy="132" rx="43" ry="5" fill="#303c70" opacity=".14"/><g data-pose="${state}" transform="${VECTOR_POSES[state]}">${v.body}${eyes}${mouth}</g>${decoration[state]||''}</svg>`;
 }
+
+// Build-time original-style animation frames. Reuse the exact vector character
+// shapes; animate facial parts, a paw, props and local breathing, not the image.
+export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.ts').HomeMotion,frame:0|1|2):string{
+ const v=shapes[normalizePack(pack)],y=v.faceY,l=70-v.eyeX,r=70+v.eyeX;
+ const state:AvatarState=motion==='eat'?'idle':motion;
+ const color=v.faceColor;
+ let body=v.body;
+ const amount=[0,1.8,3.8][frame];
+ if(motion==='sleeping'){
+  // Only the two chest/belly ellipses change; face, paws, and tail remain fixed.
+  body=body.replace(/<ellipse cx="70" cy="(107|111|113)" rx="(33|34|22|23)" ry="(25|17)"/g,(_,cy,rx,ry)=>
+   '<ellipse cx="70" cy="'+(Number(cy)-amount/2)+'" rx="'+(Number(rx)+amount/2)+'" ry="'+(Number(ry)+amount)+'"');
+ }
+ if((motion==='happy'||motion==='dirty'||motion==='playing')&&frame>0){
+  // Move the existing right paw instead of adding a third limb.
+  const pawY=motion==='playing'?112-frame*5:105-frame*8;
+  const pawX=motion==='playing'?102+frame*3:100+frame*3;
+  body=body.replace(/M4[23] 126h14m(?:26|28) 0h14/g,match=>match.slice(0,10)+'M90 123Q99 113 '+pawX+' '+pawY);
+ }
+ let ry=10, dx=0, dy=0, closed=false;
+ switch(motion){
+  case 'idle': ry=[10,4,0][frame];closed=frame===2;break;
+  case 'happy': ry=[10,7,0][frame];closed=frame===2;break;
+  case 'sleeping': closed=true;break;
+  case 'eat': ry=[10,5,8][frame];dy=[2,4,1][frame];break;
+  case 'hungry': ry=[9,7,11][frame];dy=[1,4,-2][frame];dx=[1,3,0][frame];break;
+  case 'playing': ry=[10,11,7][frame];dx=[-2,-3,1][frame];break;
+  case 'dirty': ry=[9,8,6][frame];dx=[0,2,4][frame];break;
+  case 'sick': ry=[5,2,0][frame];closed=frame===2;break;
+  case 'tired': ry=[5,2,0][frame];closed=frame===2;break;
+  case 'evolving': ry=[8,12,10][frame];dy=[0,-2,-1][frame];break;
+ }
+ const eyes=closed
+  ? `<path d="M${l-7} ${y}q7 ${motion==='happy'?'-6':'6'} 14 0m${r-l-14} 0q7 ${motion==='happy'?'-6':'6'} 14 0" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`
+  : `<g fill="${color}" data-part="eyes"><ellipse cx="${l+dx}" cy="${y+dy}" rx="7" ry="${ry}"/><ellipse cx="${r+dx}" cy="${y+dy}" rx="7" ry="${ry}"/></g>${ry>=5?`<g fill="white"><circle cx="${l+dx+2}" cy="${y+dy-3}" r="2"/><circle cx="${r+dx+2}" cy="${y+dy-3}" r="2"/></g>`:''}`;
+ const my=y+15;
+ let mouth=`<path d="M63 ${my}q7 8 14 0" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+ if(motion==='sleeping')mouth=`<ellipse cx="70" cy="${my}" rx="4" ry="3" fill="${color}"/>`;
+ if(motion==='happy'||motion==='playing'||motion==='evolving')mouth=`<ellipse cx="70" cy="${my}" rx="${[6,8,10][frame]}" ry="${[3,5,6][frame]}" fill="${color}"/>`;
+ if(motion==='tired'||motion==='eat'||motion==='sick')mouth=`<ellipse cx="70" cy="${my}" rx="${(motion==='tired'?[3,7,2]:motion==='eat'?[4,6,3]:[3,5,3])[frame]}" ry="${(motion==='tired'?[2,10,2]:motion==='eat'?[2,5,3]:[2,4,2])[frame]}" fill="${color}"/>`;
+ if(motion==='hungry'||motion==='dirty')mouth=`<path d="M63 ${my}q7 ${[-4,-7,-9][frame]} 14 0" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+ const bowl=(food:boolean)=>`<ellipse cx="112" cy="117" rx="18" ry="6" fill="#be8754" stroke="#6b4f3e" stroke-width="2"/>${food?`<ellipse cx="112" cy="117" rx="${[12,9,6][frame]}" ry="3" fill="#7f562f"/>`:''}<path d="M94 118L99 132H125L130 118Z" fill="#d2a06c" stroke="#6b4f3e" stroke-width="2"/>`;
+ const decor:Partial<Record<import('./home-animation.ts').HomeMotion,string>>={
+   eat:bowl(true)+ (frame===1?'<circle cx="87" cy="92" r="3" fill="#926637"/>':''),
+   hungry:bowl(false),
+   sleeping:`<g fill="#6475d1" opacity="${[.55,.8,1][frame]}"><path d="M105 11h12l-12 11h12" fill="none" stroke="#6475d1" stroke-width="3" stroke-linejoin="round"/><path d="M119 6h9l-9 8h9" fill="none" stroke="#6475d1" stroke-width="2"/></g>`,
+   happy:`<path d="M117 25Q110 18 105 25Q100 33 117 44Q134 33 129 25Q124 18 117 25" fill="#ff9cba" opacity="${[.5,.8,1][frame]}" transform="translate(0 ${-frame*4})"/>`,
+   playing:`<g transform="translate(${[8,19,30][frame]} 0)"><circle cx="12" cy="118" r="9" stroke="#31446d" stroke-width="2" fill="#6eacff"/><path d="M4 114Q12 120 19 111" stroke="#ffce55" stroke-width="4" fill="none"/></g>`,
+   dirty:'<g fill="#92704b" opacity=".8"><circle cx="28" cy="85" r="5"/><circle cx="113" cy="101" r="7"/><circle cx="94" cy="119" r="4"/></g>',
+   sick:'<rect x="101" y="35" rx="4" width="25" height="13" transform="rotate(18 113 42)" fill="#f3e7d4" stroke="#bf987c"/><path d="M110 41h7m-3-3v6" stroke="#d65d65" stroke-width="2"/>'+(frame===1?'<path d="M86 89l7-3m-6 10l9 1" stroke="#a9b6ca" stroke-width="2"/>':''),
+   tired:'<path d="M122 11Q109 25 124 35Q100 34 104 16Q110 4 122 11" fill="#f3c554"/>',
+   evolving:`<g fill="#ffcc57" opacity="${[.55,1,.8][frame]}" transform="translate(${frame-1} ${-frame*2})"><path d="M14 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M123 8l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M128 100l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>`
+ };
+ const pose=VECTOR_POSES[state];
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" data-pack="${normalizePack(pack)}" data-motion="${motion}" data-frame="${frame}"><ellipse cx="70" cy="132" rx="43" ry="5" fill="#303c70" opacity=".14"/><g transform="${pose}">${body}${eyes}${mouth}</g>${decor[motion]??''}</svg>`;
+}

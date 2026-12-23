@@ -23,6 +23,6 @@ export function avatarActionUrl(motion:FoxActionMotion):string{
 }
 
 import {homePath,type HomeMotion} from './home-animation.ts';
-export function avatarHomeUrl(pack:PackId,motion:HomeMotion):string|null{
- const path=homePath(pack,motion);return path?new URL(path,new URL(__GAMEPET_AVATAR_DIRECTORY__,import.meta.url)).href:null;
+export function avatarHomeUrl(pack:PackId,motion:HomeMotion,style:AvatarStyle):string|null{
+ const path=homePath(pack,motion,style);return path?new URL(path,new URL(__GAMEPET_AVATAR_DIRECTORY__,import.meta.url)).href:null;
 }

@@ -98,3 +98,4 @@ Le renard dessin animé est animé dans les neuf états (repos, joie, faim, somm
 
 ## Animations des animaux de la maison
 Le chat, le chien, le hamster, la souris et le rat ont maintenant chacun dix séquences de trois images dans le style Dessin animé (neuf états + repas), sur deux atlas transparents par animal. Voir [les séquences et le fonctionnement](docs/home-animations.md).
+Version 0.4.5 : les dix séquences sont disponibles dans les quatre styles pour les cinq animaux de la maison, soit 200 séquences au total (600 cadres).

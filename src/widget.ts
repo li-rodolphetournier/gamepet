@@ -293,7 +293,7 @@ export class GamePet extends HTMLElement {
     const idleArt=motion==='idle'?avatarIdleUrl(style,pack):null;
     const actionArt=isFoxActionMotion(motion)?avatarActionUrl(motion):null;
     const home=homeMotion(pack,style,state,!!this.transient,this.hasAttribute('preview-mood'),previewFeed?'feed':this.transient?this.transientAction:undefined);
-    const homeArt=home?avatarHomeUrl(pack,home):null;
+    const homeArt=home?avatarHomeUrl(pack,home,style):null;
     const scene=this.root.querySelector<HTMLElement>('.scene')!;
     const raster=this.root.querySelector<HTMLElement>('.raster')!;
     const badge=this.root.querySelector<HTMLElement>('.state-badge')!;

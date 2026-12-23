@@ -1,23 +1,21 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {AVATAR_STATES,PACK_CATEGORIES} from '../src/avatars.ts';
+import {AVATAR_STATES,PACK_CATEGORIES,homeVectorFrameSvg} from '../src/avatars.ts';
+import {AVATAR_STYLES} from '../src/avatar-styles.ts';
 import {HOME_PETS,HOME_MOTIONS,homeMotion,homeDuration,homeFrameAt,homeFramePosition,homeGroup,homePath,homeRow,homeKeyframes,hasSpriteAnimation} from '../src/home-animation.ts';
 
-test('animations match exactly the five home pets and only cartoon style',()=>{
+test('animations match all five home pets in all four styles',()=>{
  const category=PACK_CATEGORIES.find(c=>c.id==='home')!;
  assert.deepEqual([...HOME_PETS].sort(),[...category.packs].sort());
  for(const pet of HOME_PETS){
-  assert.ok(hasSpriteAnimation(pet,'cartoon'));
-  for(const state of AVATAR_STATES){
-   assert.equal(homeMotion(pet,'cartoon',state,false,true),state);
-   assert.equal(homeMotion(pet,'manga',state,false,true),null);
-   assert.equal(homeMotion(pet,'realistic',state,false,true),null);
-   assert.equal(homeMotion(pet,'vector',state,false,true),null);
+  for(const {id:style} of AVATAR_STYLES){
+   assert.ok(hasSpriteAnimation(pet,style));
+   for(const state of AVATAR_STATES)assert.equal(homeMotion(pet,style,state,false,true),state);
+   assert.equal(homeMotion(pet,style,'happy',true,false,'feed'),'eat');
+   assert.equal(homeMotion(pet,style,'happy',false,false),'idle');
+   assert.equal(homeMotion(pet,style,'sleeping',true,false,'feed'),'sleeping');
   }
-  assert.equal(homeMotion(pet,'cartoon','happy',true,false,'feed'),'eat');
-  assert.equal(homeMotion(pet,'cartoon','happy',false,false),'idle');
-  assert.equal(homeMotion(pet,'cartoon','sleeping',true,false,'feed'),'sleeping');
  }
  assert.equal(homeMotion('fox','cartoon','happy',true,false,'feed'),null);
  assert.equal(homeMotion('ermine','cartoon','idle',false,false),null);
@@ -39,13 +37,26 @@ test('all ten motions use three frames and a valid unique atlas row',()=>{
  }
  assert.equal(slots.size,10);
 });
-test('ten lightweight transparent sprite atlases contain five rows of three frames',()=>{
- for(const pet of HOME_PETS)for(const motion of ['idle','hungry'] as const){
-  const path=homePath(pet,motion)!;
+test('forty lightweight transparent sprite atlases contain five rows of three frames',()=>{
+ const paths=new Set<string>();
+ for(const {id:style} of AVATAR_STYLES)for(const pet of HOME_PETS)for(const motion of ['idle','hungry'] as const){
+  const path=homePath(pet,motion,style)!;paths.add(path);
   const bytes=readFileSync(new URL('../public/gamepet-avatars/'+path,import.meta.url));
   assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.equal(bytes.toString('ascii',12,16),'VP8X');
   assert.equal(bytes[20]&0x10,0x10);
   assert.equal(bytes.readUIntLE(24,3)+1,768);assert.equal(bytes.readUIntLE(27,3)+1,1280);
   assert.ok(bytes.length<500000,path);
  }
+ assert.equal(paths.size,40);
+});
+
+test('original vector frames alter facial features and keep separate breathing body parts',()=>{
+ for(const pet of HOME_PETS)for(const motion of HOME_MOTIONS){
+  const frames=([0,1,2] as const).map(f=>homeVectorFrameSvg(pet,motion,f));
+  assert.equal(new Set(frames.map(f=>f.replace(/data-frame="[0-2]"/,'') )).size,3,pet+':'+motion);
+  assert.ok(frames.every(f=>f.includes('data-pack="'+pet+'"')));
+ }
+ const a=homeVectorFrameSvg('cat','sleeping',0),b=homeVectorFrameSvg('cat','sleeping',2);
+ assert.notEqual(a.match(/<ellipse cx="70" cy="107"[^>]+>/)?.[0],b.match(/<ellipse cx="70" cy="107"[^>]+>/)?.[0]);
+ assert.equal(a.match(/<ellipse cx="70" cy="64"[^>]+>/)?.[0],b.match(/<ellipse cx="70" cy="64"[^>]+>/)?.[0]);
 });

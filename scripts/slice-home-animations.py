@@ -1,6 +1,6 @@
 """Pack a 3×5 transparent sprite sheet as a game-ready 3×5 WebP atlas.
 Each row has three frames; horizontal registration removes grid drift, with a shared vertical crop and scale to preserve movement.
-Usage: python scripts/slice-home-animations.py SHEET PET care|needs [--rows=Y1,Y2,Y3,Y4]
+Usage: python scripts/slice-home-animations.py SHEET PET care|needs [--style=cartoon|manga|realistic] [--rows=Y1,Y2,Y3,Y4]
 """
 from pathlib import Path
 import sys
@@ -8,6 +8,8 @@ from PIL import Image
 
 source, pet, group, *options = sys.argv[1:]
 assert pet in ('cat','dog','hamster','mouse','rat') and group in ('care','needs')
+style=next((x.split('=',1)[1] for x in options if x.startswith('--style=')),'cartoon')
+assert style in ('cartoon','manga','realistic')
 sheet=Image.open(source).convert('RGBA')
 w,h=sheet.size
 alpha=sheet.getchannel('A')
@@ -53,7 +55,7 @@ for i,(y0,y1) in enumerate(zip(rows,rows[1:])):
         crop.thumbnail((tile-12,tile-12),Image.Resampling.LANCZOS)
         atlas.paste(crop,(j*tile+(tile-crop.width)//2,i*tile+(tile-crop.height)//2))
     print('row',i+1,rows[i:i+2],cols,'bounds',bounds)
-target=Path(__file__).resolve().parents[1]/'public'/'gamepet-avatars'/'animations'/'cartoon'/f'{pet}-{group}.webp'
+target=Path(__file__).resolve().parents[1]/'public'/'gamepet-avatars'/'animations'/style/f'{pet}-{group}.webp'
 target.parent.mkdir(parents=True,exist_ok=True)
 atlas.save(target,'WEBP',quality=78,alpha_quality=94,method=6)
 print(target.name,target.stat().st_size)
