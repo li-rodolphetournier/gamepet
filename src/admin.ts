@@ -1,3 +1,4 @@
+import {hasSpriteAnimation,isHomePet} from './home-animation.ts';
 import {mountGamePet} from './widget.ts';
 import {AVATAR_STATES,PACKS,PACK_CATEGORIES,avatarSvg,MAX_IMAGE_BYTES,safeImage,type AvatarState,type PackId} from './avatars.ts';
 import {AVATAR_STYLES,atlasPosition} from './avatar-styles.ts';
@@ -126,7 +127,7 @@ const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
 let motionTest=false;
 function updateMotionInfo(){
  const info=$('motion-info'),state=select('preview-state').value,button=$<HTMLButtonElement>('motion-test');
- const applicable=draft.pack==='fox'&&draft.avatarStyle==='cartoon'&&(state==='feeding'||AVATAR_STATES.includes(state as AvatarState));
+ const applicable=hasSpriteAnimation(draft.pack,draft.avatarStyle)&&(state==='feeding'||AVATAR_STATES.includes(state as AvatarState));
  const canTest=applicable&&motionQuery.matches;
  if(!canTest)motionTest=false;
  const pet=preview.querySelector('game-pet');
@@ -136,7 +137,8 @@ function updateMotionInfo(){
  button.setAttribute('aria-pressed',String(motionTest));
  if(!applicable)return;
  const stateDetails:Record<string,string>={hungry:'Faim : le renard examine son bol vide et réclame à manger.',dirty:'Sale : il inspecte sa patte couverte de boue et baisse les oreilles.',sick:'Malade : mouvement lent du visage et des oreilles.',tired:'Fatigue : le renard baille avant de somnoler.',evolving:'Évolution : expression émerveillée et petites lueurs dorées.'};
- const detail=stateDetails[state]??(state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,6 secondes.':state==='feeding'?'Repas : six images successives, du premier croc à la mastication.':state==='playing'?'Jeu : six images de mouvement avec le ballon.':state==='happy'?'Joie : six images, sourire et petit geste de la patte.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).');
+ const homeDetails:Record<string,string>={idle:'Repos : clignements naturels et pauses.',happy:'Joie : expression et mouvement de la patte.',hungry:'Faim : petit regard suppliant vers le bol vide.',feeding:'Repas : trois images de dégustation.',sleeping:'Sommeil : trois poses de respiration lente.',playing:'Jeu : trois poses avec le ballon.',dirty:'Sale : mouvement de la patte couverte de boue.',sick:'Malade : mouvement lent du visage et des oreilles.',tired:'Fatigué : bâillement.',evolving:'Évolution : petites lueurs dorées.'};
+ const detail=isHomePet(draft.pack)?homeDetails[state]:stateDetails[state]??(state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,6 secondes.':state==='feeding'?'Repas : six images successives, du premier croc à la mastication.':state==='playing'?'Jeu : six images de mouvement avec le ballon.':state==='happy'?'Joie : six images, sourire et petit geste de la patte.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).');
  info.textContent=canTest?(motionTest?'Test actif dans cet aperçu seulement. '+detail:'Mouvement réduit activé par ton système. Clique sur « Tester les animations » pour voir le mouvement dans cet aperçu uniquement.'):detail;
 }
 $('motion-test').addEventListener('click',()=>{motionTest=!motionTest;updateMotionInfo();});
@@ -166,8 +168,8 @@ function drawPoseGallery(){
  for(const button of gallery.querySelectorAll<HTMLButtonElement>('.pose-card'))button.setAttribute('aria-pressed',String(button.dataset.pose===select('preview-state').value));
 }
 function drawPreview(){
- const fox=draft.pack==='fox'&&draft.avatarStyle==='cartoon';feedingOption.hidden=!fox;feedingOption.disabled=!fox;
- if(!fox&&select('preview-state').value==='feeding')select('preview-state').value='idle';
+ const animated=hasSpriteAnimation(draft.pack,draft.avatarStyle);feedingOption.hidden=!animated;feedingOption.disabled=!animated;
+ if(!animated&&select('preview-state').value==='feeding')select('preview-state').value='idle';
  for(const button of $('styles').querySelectorAll<HTMLButtonElement>('.style-card'))button.setAttribute('aria-pressed',String(button.dataset.style===draft.avatarStyle));
  for(const button of $('packs').querySelectorAll<HTMLButtonElement>('.pack-card')){
    button.setAttribute('aria-pressed',String(button.dataset.pack===draft.pack));

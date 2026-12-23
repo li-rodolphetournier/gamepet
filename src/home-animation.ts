@@ -1,0 +1,53 @@
+import type {AvatarState,PackId} from './avatars.ts';
+import type {AvatarStyle} from './avatar-styles.ts';
+
+export const HOME_PETS=['cat','dog','hamster','mouse','rat'] as const;
+export type HomePet=typeof HOME_PETS[number];
+export const HOME_GROUPS={
+ care:['idle','happy','eat','playing','sleeping'],
+ needs:['hungry','dirty','sick','tired','evolving'],
+} as const;
+export type HomeMotion=typeof HOME_GROUPS[keyof typeof HOME_GROUPS][number];
+export type HomeGroup=keyof typeof HOME_GROUPS;
+export const HOME_MOTIONS=[...HOME_GROUPS.care,...HOME_GROUPS.needs] as const;
+export function isHomePet(pack:PackId):pack is HomePet{return HOME_PETS.includes(pack as HomePet);}
+export function hasSpriteAnimation(pack:PackId,style:AvatarStyle):boolean{
+ return style==='cartoon'&&(pack==='fox'||isHomePet(pack));
+}
+export function homeMotion(pack:PackId,style:AvatarStyle,state:AvatarState,transient:boolean,previewState:boolean,action?:string):HomeMotion|null{
+ if(style!=='cartoon'||!isHomePet(pack))return null;
+ if(state==='happy'&&action==='feed')return 'eat';
+ if(state==='happy'&&!transient&&!previewState)return 'idle';
+ return state;
+}
+export function homeGroup(motion:HomeMotion):HomeGroup{return (HOME_GROUPS.care as readonly HomeMotion[]).includes(motion)?'care':'needs';}
+export function homeRow(motion:HomeMotion):number{return (HOME_GROUPS[homeGroup(motion)] as readonly HomeMotion[]).indexOf(motion);}
+export function homePath(pack:PackId,motion:HomeMotion):string|null{
+ return isHomePet(pack)?'animations/cartoon/'+pack+'-'+homeGroup(motion)+'.webp':null;
+}
+const TIMELINES={
+ idle:[[0,0],[3300,1],[3360,2],[3460,1],[3520,0],[7600,1],[7660,2],[7770,1],[7830,0],[10000,0]],
+ happy:[[0,0],[320,1],[650,2],[1200,1],[1650,0],[2200,0]],
+ eat:[[0,0],[420,1],[820,2],[1180,1],[1550,2],[1950,0],[2300,0]],
+ playing:[[0,0],[260,1],[560,2],[950,1],[1350,0],[1900,0]],
+ sleeping:[[0,0],[900,1],[1800,2],[2700,1],[3600,0]],
+ hungry:[[0,0],[1600,1],[2250,2],[3100,1],[4100,0],[6500,0]],
+ dirty:[[0,0],[1900,1],[2700,2],[3700,1],[4600,0],[7200,0]],
+ sick:[[0,0],[2400,1],[3050,2],[4100,1],[4950,0],[8500,0]],
+ tired:[[0,0],[1900,1],[2650,2],[3370,1],[4500,0],[7200,0]],
+ evolving:[[0,0],[450,1],[1020,2],[1600,1],[2100,0],[2350,0]],
+} as const satisfies Record<HomeMotion,readonly (readonly [number,number])[]>;
+export function homeDuration(motion:HomeMotion):number{return TIMELINES[motion].at(-1)![0];}
+export function homeFramePosition(motion:HomeMotion,frame:number){
+ return {left:-Math.max(0,Math.min(2,Math.floor(frame)))*100+'%',top:-homeRow(motion)*100+'%'};
+}
+export function homeFrameAt(motion:HomeMotion,ms:number):number{
+ const d=homeDuration(motion),t=((ms%d)+d)%d;
+ let frame=0;for(const [at,n] of TIMELINES[motion]){if(t<at)break;frame=n;}return frame;
+}
+export function homeKeyframes(motion:HomeMotion):string{
+ return TIMELINES[motion].map(([ms,frame])=>{
+  const p=homeFramePosition(motion,frame);
+  return (ms/homeDuration(motion)*100).toFixed(4)+'%{left:'+p.left+';top:'+p.top+'}';
+ }).join('');
+}

@@ -1,0 +1,9 @@
+# Animations des animaux de la maison (0.4.4)
+
+Le chat, le chien, le hamster, la souris et le rat sont animés dans le style Dessin animé. Pour chaque compagnon : repos, joie, repas, jeu, sommeil, faim, saleté, maladie, fatigue et évolution, soit dix séquences de trois images. Les autres styles conservent leurs poses d'origine ; le renard conserve ses animations existantes.
+
+Deux atlas WebP à fond transparent par animal : `*-care.webp` (repos/joie/repas/jeu/sommeil) et `*-needs.webp` (faim/saleté/maladie/fatigue/évolution). Chaque atlas est de taille 768 × 1280 (3 colonnes, 5 rangées), une rangée par état. Le widget ne charge que l'atlas correspondant à la créature et au groupe actif, en gardant la priorité aux images personnalisées. Les clignements sont courts et ponctuels, les besoins comportent de longues pauses et les cycles reviennent à la première pose. La préférence de mouvement réduit fige la bonne pose, sans déplacer l'avatar vers une autre rangée. Les animations sont mises en pause lorsque l'onglet n'est pas visible.
+
+Les planches ont été générées à partir des mascottes déjà présentes, en gardant les couleurs et les proportions de chaque espèce. Le script `scripts/slice-home-animations.py` extrait les rangées, aligne horizontalement les cadres et applique une échelle commune à chaque séquence.
+
+Dans le studio privé WordPress, sélectionner le style Dessin animé et un animal de la catégorie Animaux de la maison, puis choisir un état ou « Manger (animation) ». Le bouton de test n'annule la réduction de mouvement que dans cet aperçu.

@@ -21,3 +21,8 @@ export function avatarIdleUrl(style:AvatarStyle,pack:PackId):string|null{
 export function avatarActionUrl(motion:FoxActionMotion):string{
  return new URL(foxActionPath(motion),new URL(__GAMEPET_AVATAR_DIRECTORY__,import.meta.url)).href;
 }
+
+import {homePath,type HomeMotion} from './home-animation.ts';
+export function avatarHomeUrl(pack:PackId,motion:HomeMotion):string|null{
+ const path=homePath(pack,motion);return path?new URL(path,new URL(__GAMEPET_AVATAR_DIRECTORY__,import.meta.url)).href:null;
+}

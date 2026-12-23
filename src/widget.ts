@@ -1,10 +1,11 @@
 import {advance,createPet,interact,level,mood,restorePet,STAT_KEYS,type Action,type PetState,type Stat,type Rules} from './engine.ts';
 import {DEFAULT_PLACEMENT,readPlacement,toPixels,fromPixels,type Placement} from './placement.ts';
 import {avatarSvg,normalizePack,safeImage,normalizeImages,avatarCandidates,resolveAvatarState,isAvatarState,type AvatarState} from './avatars.ts';
-import {avatarArtUrl,avatarPoseUrl,avatarIdleUrl,avatarActionUrl} from './avatar-art.ts';
+import {avatarArtUrl,avatarPoseUrl,avatarIdleUrl,avatarActionUrl,avatarHomeUrl} from './avatar-art.ts';
 import {normalizeStyle,STATE_BADGES,atlasPosition} from './avatar-styles.ts';
 import {configAttributes,initialCorner,normalizeConfig,parseConfig} from './settings.ts';
 import {foxMotion,foxIdleKeyframes,FOX_IDLE_DURATION,FOX_ACTION_MOTIONS,isFoxActionMotion,foxActionDuration,foxActionKeyframes} from './fox-animation.ts';
+import {HOME_MOTIONS,homeMotion,homeDuration,homeFramePosition,homeKeyframes} from './home-animation.ts';
 import {breathAt,createFoxBreath} from './fox-breathing.ts';
 
 const labels:Record<Stat,[string,string]>={satiety:['Satiété','🍎'],happiness:['Bonheur','⭐'],energy:['Énergie','⚡'],cleanliness:['Propreté','💧'],health:['Santé','❤️'],affection:['Affection','💜']};
@@ -26,6 +27,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px} h2
 @keyframes fox-idle-frames{${foxIdleKeyframes()}}
 .art .raster img.fox-action-atlas{position:absolute;width:300%;height:200%;max-width:none;object-fit:fill;left:0;top:0;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
 ${FOX_ACTION_MOTIONS.map(m=>'.art .raster img.fox-action-atlas[data-fox-action='+m+']{animation-name:fox-'+m+'-frames;animation-duration:'+foxActionDuration(m)+'ms}@keyframes fox-'+m+'-frames{'+foxActionKeyframes(m)+'}').join('')}
+
+/* Home pets use one of two five-row sprite sheets. Each row is an independent motion. */
+.art .raster img.home-animation-atlas{position:absolute;width:300%;height:500%;max-width:none;object-fit:fill;left:0;top:0;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
+${HOME_MOTIONS.map(m=>'.art .raster img.home-animation-atlas[data-home-motion='+m+']{left:0;top:'+homeFramePosition(m,0).top+';animation-name:home-'+m+'-frames;animation-duration:'+homeDuration(m)+'ms}@keyframes home-'+m+'-frames{'+homeKeyframes(m)+'}').join('')}
+:host([data-motion-paused]) .art .raster img.home-animation-atlas[data-home-motion]{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){:host(:not([preview][allow-preview-motion])) .art .raster img.home-animation-atlas[data-home-motion]{animation:none;transform:none}}
 
 .scene[data-micro-motion=breathing] .art{animation:none;transform:none}
 .raster canvas{width:100%;height:100%;display:block}.raster canvas[hidden]{display:none}
@@ -285,6 +292,8 @@ export class GamePet extends HTMLElement {
     const motion=foxMotion(pack,style,state,!!this.transient,this.hasAttribute('preview-mood'),previewFeed?'feed':this.transient?this.transientAction:undefined);
     const idleArt=motion==='idle'?avatarIdleUrl(style,pack):null;
     const actionArt=isFoxActionMotion(motion)?avatarActionUrl(motion):null;
+    const home=homeMotion(pack,style,state,!!this.transient,this.hasAttribute('preview-mood'),previewFeed?'feed':this.transient?this.transientAction:undefined);
+    const homeArt=home?avatarHomeUrl(pack,home):null;
     const scene=this.root.querySelector<HTMLElement>('.scene')!;
     const raster=this.root.querySelector<HTMLElement>('.raster')!;
     const badge=this.root.querySelector<HTMLElement>('.state-badge')!;
@@ -292,9 +301,10 @@ export class GamePet extends HTMLElement {
     const candidates=avatarCandidates(normalizeImages(raw,document.baseURI),state,safeImage(this.getAttribute('avatar-url'),document.baseURI));
     if(idleArt&&!candidates.includes(idleArt))candidates.push(idleArt);
     if(actionArt&&!candidates.includes(actionArt))candidates.push(actionArt);
+    if(homeArt&&!candidates.includes(homeArt))candidates.push(homeArt);
     if(atlas&&!candidates.includes(atlas))candidates.push(atlas);
     if(art&&!candidates.includes(art))candidates.push(art);
-    const signature=JSON.stringify([pack,style,state,motion,candidates]);
+    const signature=JSON.stringify([pack,style,state,motion,home,candidates]);
     if(signature===this.avatarSignature)return;
     this.avatarSignature=signature;
     this.stopBreath();this.breathRender=undefined;
@@ -302,7 +312,7 @@ export class GamePet extends HTMLElement {
     const request=++this.imageRequest;
     // The fallback SVG is generated exclusively from our own constant shapes, not from user markup.
     fallback.innerHTML=avatarSvg(pack,state);
-    fallback.hidden=false;img.hidden=true;raster.hidden=true;badge.hidden=true;delete scene.dataset.microMotion;raster.style.removeProperty('--pose-posture');img.classList.remove('fox-idle-atlas','fox-action-atlas','pose-atlas');delete img.dataset.foxAction;
+    fallback.hidden=false;img.hidden=true;raster.hidden=true;badge.hidden=true;delete scene.dataset.microMotion;raster.style.removeProperty('--pose-posture');img.classList.remove('fox-idle-atlas','fox-action-atlas','home-animation-atlas','pose-atlas');delete img.dataset.foxAction;delete img.dataset.homeMotion;
     const tryNext=(index:number)=>{
       if(request!==this.imageRequest)return;
       if(index>=candidates.length){img.onload=null;img.onerror=null;img.removeAttribute('src');return;}
@@ -310,12 +320,15 @@ export class GamePet extends HTMLElement {
         const isAtlas=candidates[index]===atlas;
         const isIdle=candidates[index]===idleArt;
         const isAction=!!actionArt&&candidates[index]===actionArt;
+        const isHome=!!homeArt&&candidates[index]===homeArt;
         img.classList.toggle('pose-atlas',isAtlas);
         img.classList.toggle('fox-idle-atlas',isIdle);
         img.classList.toggle('fox-action-atlas',isAction);
+        img.classList.toggle('home-animation-atlas',isHome);
+        if(isHome&&home)img.dataset.homeMotion=home;else delete img.dataset.homeMotion;
         if(isAction&&isFoxActionMotion(motion))img.dataset.foxAction=motion;else delete img.dataset.foxAction;
         if(isIdle)scene.dataset.microMotion='idle';
-        else if(isAction)scene.dataset.microMotion='action';
+        else if(isAction||isHome)scene.dataset.microMotion='action';
         else if(isAtlas&&motion==='breathing')scene.dataset.microMotion='breathing';
         else delete scene.dataset.microMotion;
         const pos=atlasPosition(state,pack);if(isAtlas){img.style.setProperty('--pose-left',pos.left);img.style.setProperty('--pose-top',pos.top);img.style.setProperty('--pose-height',`${pos.rows*100}%`);raster.style.setProperty('--pose-posture',pos.posture);}

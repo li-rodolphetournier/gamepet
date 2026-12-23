@@ -95,3 +95,6 @@ WordPress 6.5+ / PHP 7.4+. Construire avec `npm run build`, puis `python scripts
 
 ## Animation complète du renard dessin animé
 Le renard dessin animé est animé dans les neuf états (repos, joie, faim, sommeil, jeu, sale, malade, fatigue, évolution), plus le repas. Les cinq nouvelles séquences comprennent six images chacune, avec mouvements ponctuels et longues pauses pour les besoins. Voir [les animations](docs/fox-action-sprites.md). Le studio permet de sélectionner chaque état. Le mouvement réduit et le repli vers une image statique restent pris en charge.
+
+## Animations des animaux de la maison
+Le chat, le chien, le hamster, la souris et le rat ont maintenant chacun dix séquences de trois images dans le style Dessin animé (neuf états + repas), sur deux atlas transparents par animal. Voir [les séquences et le fonctionnement](docs/home-animations.md).
