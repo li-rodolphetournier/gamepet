@@ -1,19 +1,21 @@
 """Pack an ImageGen 3×2 sequence into a transparent 768×512 WebP atlas.
-Usage: python scripts/slice-fox-actions.py GENERATED_IMAGE eat|play|happy
+Usage: python scripts/slice-fox-actions.py GENERATED_IMAGE eat|play|happy|hungry|dirty|sick|tired|evolving
 Same crop and transform across all six frames (no individual auto-centering).
+Optional geometry: append x y cell_width cell_height for a measured grid.
 """
 import sys
 from pathlib import Path
 from PIL import Image
 source=Image.open(sys.argv[1]).convert('RGBA')
 motion=sys.argv[2]
-assert motion in ('eat','play','happy')
+assert motion in ('eat','play','happy','hungry','dirty','sick','tired','evolving')
 w,h=source.size
 alpha=source.getchannel('A')
 if sum(alpha.histogram()[:5])<w*h*.15 or alpha.getextrema()[1]<245:
     raise ValueError('Sheet lacks actual transparent background.')
-cw,ch=w//3,h//2
-cells=[source.crop((x*cw,y*ch,(x+1)*cw,(y+1)*ch)) for y in range(2) for x in range(3)]
+x0,y0,cw,ch=map(int,sys.argv[3:7]) if len(sys.argv)==7 else (0,0,w//3,h//2)
+assert x0>=0 and y0>=0 and cw>0 and ch>0 and x0+3*cw<=w and y0+2*ch<=h
+cells=[source.crop((x0+x*cw,y0+y*ch,x0+(x+1)*cw,y0+(y+1)*ch)) for y in range(2) for x in range(3)]
 bounds=[c.getchannel('A').point(lambda a:255 if a>35 else 0).getbbox() for c in cells]
 if any(b is None for b in bounds): raise ValueError('Missing frame')
 left=max(0,min(b[0] for b in bounds)-10);top=max(0,min(b[1] for b in bounds)-10)

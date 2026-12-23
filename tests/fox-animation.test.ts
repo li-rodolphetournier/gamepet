@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {foxMotion,foxIdlePath,foxFrameAt,framePosition,FOX_IDLE_DURATION,FOX_IDLE_TIMELINE,foxIdleKeyframes,foxActionPath,foxActionDuration,foxActionFrameAt,foxActionKeyframes} from '../src/fox-animation.ts';
+import {foxMotion,foxIdlePath,foxFrameAt,framePosition,FOX_IDLE_DURATION,FOX_IDLE_TIMELINE,foxIdleKeyframes,foxActionPath,foxActionDuration,foxActionFrameAt,foxActionKeyframes,FOX_ACTION_MOTIONS,isFoxActionMotion} from '../src/fox-animation.ts';
 test('only the cartoon fox gets the first natural animation',()=>{
  assert.equal(foxMotion('fox','cartoon','idle',false,false),'idle');
  assert.equal(foxMotion('fox','cartoon','happy',false,false),'idle');
@@ -41,10 +41,18 @@ test('fox action selects six-frame sequences and respects actual actions',()=>{
  assert.equal(foxMotion('fox','cartoon','happy',true,false,'feed'),'eat');
  assert.equal(foxMotion('fox','cartoon','happy',false,true,'feed'),'eat');
  assert.equal(foxMotion('fox','cartoon','playing',false,true),'play');
- assert.equal(foxMotion('fox','cartoon','hungry',false,true),null);
+ for(const state of ['hungry','dirty','sick','tired','evolving'] as const){
+  assert.equal(foxMotion('fox','cartoon',state,false,true),state);
+  assert.equal(foxMotion('fox','cartoon',state,false,false),state);
+  assert.equal(foxMotion('fox','manga',state,false,true),null);
+  assert.ok(isFoxActionMotion(state));
+  assert.equal(foxActionFrameAt(state,foxActionDuration(state)-1),0);
+ }
+ assert.equal(isFoxActionMotion('breathing'),false);
+ assert.equal(isFoxActionMotion(null),false);
  assert.equal(foxMotion('fox','cartoon','sleeping',true,false,'feed'),'breathing');
  assert.equal(foxMotion('fox','realistic','happy',true,false,'feed'),null);
- for(const m of ['eat','play','happy'] as const){
+ for(const m of FOX_ACTION_MOTIONS){
   assert.equal(foxActionFrameAt(m,0),0);assert.equal(foxActionFrameAt(m,foxActionDuration(m)),0);
   assert.match(foxActionKeyframes(m),/100\.0000%\{left:0%;top:0%\}/);
   const bytes=readFileSync(new URL('../public/gamepet-avatars/'+foxActionPath(m),import.meta.url));

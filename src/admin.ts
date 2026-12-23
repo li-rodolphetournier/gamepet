@@ -126,7 +126,7 @@ const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
 let motionTest=false;
 function updateMotionInfo(){
  const info=$('motion-info'),state=select('preview-state').value,button=$<HTMLButtonElement>('motion-test');
- const applicable=draft.pack==='fox'&&draft.avatarStyle==='cartoon'&&(['idle','sleeping','feeding','playing','happy'].includes(state));
+ const applicable=draft.pack==='fox'&&draft.avatarStyle==='cartoon'&&(state==='feeding'||AVATAR_STATES.includes(state as AvatarState));
  const canTest=applicable&&motionQuery.matches;
  if(!canTest)motionTest=false;
  const pet=preview.querySelector('game-pet');
@@ -135,7 +135,8 @@ function updateMotionInfo(){
  button.textContent=motionTest?'Arrêter le test des animations':'Tester les animations';
  button.setAttribute('aria-pressed',String(motionTest));
  if(!applicable)return;
- const detail=state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,6 secondes.':state==='feeding'?'Repas : six images successives, du premier croc à la mastication.':state==='playing'?'Jeu : six images de mouvement avec le ballon.':state==='happy'?'Joie : six images, sourire et petit geste de la patte.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).';
+ const stateDetails:Record<string,string>={hungry:'Faim : le renard examine son bol vide et réclame à manger.',dirty:'Sale : il inspecte sa patte couverte de boue et baisse les oreilles.',sick:'Malade : mouvement lent du visage et des oreilles.',tired:'Fatigue : le renard baille avant de somnoler.',evolving:'Évolution : expression émerveillée et petites lueurs dorées.'};
+ const detail=stateDetails[state]??(state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,6 secondes.':state==='feeding'?'Repas : six images successives, du premier croc à la mastication.':state==='playing'?'Jeu : six images de mouvement avec le ballon.':state==='happy'?'Joie : six images, sourire et petit geste de la patte.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).');
  info.textContent=canTest?(motionTest?'Test actif dans cet aperçu seulement. '+detail:'Mouvement réduit activé par ton système. Clique sur « Tester les animations » pour voir le mouvement dans cet aperçu uniquement.'):detail;
 }
 $('motion-test').addEventListener('click',()=>{motionTest=!motionTest;updateMotionInfo();});

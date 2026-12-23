@@ -4,7 +4,7 @@ import {avatarSvg,normalizePack,safeImage,normalizeImages,avatarCandidates,resol
 import {avatarArtUrl,avatarPoseUrl,avatarIdleUrl,avatarActionUrl} from './avatar-art.ts';
 import {normalizeStyle,STATE_BADGES,atlasPosition} from './avatar-styles.ts';
 import {configAttributes,initialCorner,normalizeConfig,parseConfig} from './settings.ts';
-import {foxMotion,foxIdleKeyframes,FOX_IDLE_DURATION,isFoxActionMotion,foxActionDuration,foxActionKeyframes} from './fox-animation.ts';
+import {foxMotion,foxIdleKeyframes,FOX_IDLE_DURATION,FOX_ACTION_MOTIONS,isFoxActionMotion,foxActionDuration,foxActionKeyframes} from './fox-animation.ts';
 import {breathAt,createFoxBreath} from './fox-breathing.ts';
 
 const labels:Record<Stat,[string,string]>={satiety:['Satiété','🍎'],happiness:['Bonheur','⭐'],energy:['Énergie','⚡'],cleanliness:['Propreté','💧'],health:['Santé','❤️'],affection:['Affection','💜']};
@@ -25,7 +25,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px} h2
 .art .raster img.fox-idle-atlas{position:absolute;width:300%;height:200%;max-width:none;object-fit:fill;left:0;top:0;animation:fox-idle-frames ${FOX_IDLE_DURATION}ms steps(1,end) infinite}
 @keyframes fox-idle-frames{${foxIdleKeyframes()}}
 .art .raster img.fox-action-atlas{position:absolute;width:300%;height:200%;max-width:none;object-fit:fill;left:0;top:0;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
-${(['eat','play','happy'] as const).map(m=>'.art .raster img.fox-action-atlas[data-fox-action='+m+']{animation-name:fox-'+m+'-frames;animation-duration:'+foxActionDuration(m)+'ms}@keyframes fox-'+m+'-frames{'+foxActionKeyframes(m)+'}').join('')}
+${FOX_ACTION_MOTIONS.map(m=>'.art .raster img.fox-action-atlas[data-fox-action='+m+']{animation-name:fox-'+m+'-frames;animation-duration:'+foxActionDuration(m)+'ms}@keyframes fox-'+m+'-frames{'+foxActionKeyframes(m)+'}').join('')}
 
 .scene[data-micro-motion=breathing] .art{animation:none;transform:none}
 .raster canvas{width:100%;height:100%;display:block}.raster canvas[hidden]{display:none}
