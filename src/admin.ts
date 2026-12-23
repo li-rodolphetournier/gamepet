@@ -94,6 +94,8 @@ for(const state of AVATAR_STATES){
  const mark=document.createElement('small');mark.id='mark-'+state;
  row.append(label,field,upload,clear,mark);$('custom-avatars').append(row);
 }
+const feedingOption=document.createElement('option');feedingOption.value='feeding';feedingOption.textContent='Manger (animation)';feedingOption.hidden=true;feedingOption.disabled=true;select('preview-state').append(feedingOption);
+type PreviewState=AvatarState|'feeding';
 for(const [key,labelText] of Object.entries(rules)){
  const wrapper=document.createElement('label');wrapper.textContent=labelText;
  const field=document.createElement('input');field.id='rule-'+key;field.type='number';field.min=key==='maxOfflineHours'?'1':'0';field.max=key==='maxOfflineHours'?'168':'100';field.step='1';
@@ -124,7 +126,7 @@ const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
 let motionTest=false;
 function updateMotionInfo(){
  const info=$('motion-info'),state=select('preview-state').value,button=$<HTMLButtonElement>('motion-test');
- const applicable=draft.pack==='fox'&&draft.avatarStyle==='cartoon'&&(state==='idle'||state==='sleeping');
+ const applicable=draft.pack==='fox'&&draft.avatarStyle==='cartoon'&&(['idle','sleeping','feeding','playing','happy'].includes(state));
  const canTest=applicable&&motionQuery.matches;
  if(!canTest)motionTest=false;
  const pet=preview.querySelector('game-pet');
@@ -133,12 +135,12 @@ function updateMotionInfo(){
  button.textContent=motionTest?'Arrêter le test des animations':'Tester les animations';
  button.setAttribute('aria-pressed',String(motionTest));
  if(!applicable)return;
- const detail=state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,6 secondes.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).';
+ const detail=state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,6 secondes.':state==='feeding'?'Repas : six images successives, du premier croc à la mastication.':state==='playing'?'Jeu : six images de mouvement avec le ballon.':state==='happy'?'Joie : six images, sourire et petit geste de la patte.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).';
  info.textContent=canTest?(motionTest?'Test actif dans cet aperçu seulement. '+detail:'Mouvement réduit activé par ton système. Clique sur « Tester les animations » pour voir le mouvement dans cet aperçu uniquement.'):detail;
 }
 $('motion-test').addEventListener('click',()=>{motionTest=!motionTest;updateMotionInfo();});
 motionQuery.addEventListener('change',updateMotionInfo);
-function selectPreview(state:AvatarState){
+function selectPreview(state:PreviewState){
  select('preview-state').value=state;
  preview.querySelector('game-pet')?.setAttribute('preview-mood',state);
  updateMotionInfo();
@@ -163,6 +165,8 @@ function drawPoseGallery(){
  for(const button of gallery.querySelectorAll<HTMLButtonElement>('.pose-card'))button.setAttribute('aria-pressed',String(button.dataset.pose===select('preview-state').value));
 }
 function drawPreview(){
+ const fox=draft.pack==='fox'&&draft.avatarStyle==='cartoon';feedingOption.hidden=!fox;feedingOption.disabled=!fox;
+ if(!fox&&select('preview-state').value==='feeding')select('preview-state').value='idle';
  for(const button of $('styles').querySelectorAll<HTMLButtonElement>('.style-card'))button.setAttribute('aria-pressed',String(button.dataset.style===draft.avatarStyle));
  for(const button of $('packs').querySelectorAll<HTMLButtonElement>('.pack-card')){
    button.setAttribute('aria-pressed',String(button.dataset.pack===draft.pack));
@@ -217,5 +221,5 @@ input('import').addEventListener('change',async()=>{
  catch(e){message(e instanceof Error?e.message:'Fichier non valide.',true);}
  finally{input('import').value='';}
 });
-select('preview-state').addEventListener('change',()=>selectPreview(select('preview-state').value as AvatarState));
+select('preview-state').addEventListener('change',()=>selectPreview(select('preview-state').value as PreviewState));
 showFields(current);
