@@ -1,5 +1,5 @@
 import {mountGamePet} from './widget.ts';
-import {AVATAR_STATES,PACKS,avatarSvg,MAX_IMAGE_BYTES,safeImage,type AvatarState,type PackId} from './avatars.ts';
+import {AVATAR_STATES,PACKS,PACK_CATEGORIES,avatarSvg,MAX_IMAGE_BYTES,safeImage,type AvatarState,type PackId} from './avatars.ts';
 import {AVATAR_STYLES,atlasPosition} from './avatar-styles.ts';
 import {avatarArtUrl,avatarPoseUrl} from './avatar-art.ts';
 import {defaultConfig,normalizeConfig,parseConfig,type GamePetConfig} from './settings.ts';
@@ -35,14 +35,23 @@ for(const style of AVATAR_STYLES){
  const title=document.createElement('strong');title.textContent=style.name;b.append(picture,title);
  b.addEventListener('click',()=>{select('avatarStyle').value=style.id;update();});$('styles').append(b);
 }
-for(const pack of PACKS){
- const option=document.createElement('option');option.value=pack.id;option.textContent=pack.name;select('pack').append(option);
- const btn=document.createElement('button');btn.type='button';btn.className='pack-card';btn.dataset.pack=pack.id;btn.setAttribute('aria-pressed','false');
- const picture=document.createElement('span');picture.className='pack-picture';picture.innerHTML=avatarSvg(pack.id,'happy');
- const name=document.createElement('strong');name.textContent=pack.name;
- const desc=document.createElement('small');desc.textContent=pack.description;
- btn.append(picture,name,desc);
- btn.addEventListener('click',()=>{select('pack').value=pack.id;input('accent').value=pack.accent;update();});$('packs').append(btn);
+for(const category of PACK_CATEGORIES){
+ const group=document.createElement('optgroup');group.label=category.name;group.dataset.category=category.id;
+ const section=document.createElement('section');section.className='pack-category';section.dataset.category=category.id;
+ const heading=document.createElement('h3');heading.id='pack-category-'+category.id;heading.textContent=category.name;
+ section.setAttribute('aria-labelledby',heading.id);
+ const grid=document.createElement('div');grid.className='pack-grid';
+ for(const id of category.packs){
+  const pack=PACKS.find(p=>p.id===id)!;
+  const option=document.createElement('option');option.value=pack.id;option.textContent=pack.name;group.append(option);
+  const btn=document.createElement('button');btn.type='button';btn.className='pack-card';btn.dataset.pack=pack.id;btn.setAttribute('aria-pressed','false');
+  const picture=document.createElement('span');picture.className='pack-picture';picture.innerHTML=avatarSvg(pack.id,'happy');
+  const name=document.createElement('strong');name.textContent=pack.name;
+  const desc=document.createElement('small');desc.textContent=pack.description;
+  btn.append(picture,name,desc);
+  btn.addEventListener('click',()=>{select('pack').value=pack.id;input('accent').value=pack.accent;update();});grid.append(btn);
+ }
+ select('pack').append(group);section.append(heading,grid);$('packs').append(section);
 }
 for(const state of AVATAR_STATES){
  const o=document.createElement('option');o.value=state;o.textContent=states[state];select('preview-state').append(o);

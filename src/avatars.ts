@@ -22,6 +22,17 @@ export const PACKS=[
  {id:'parrot',name:'Perroquet',description:'Oiseau tropical coloré',accent:'#ec6655'},
 ] as const;
 export type PackId=typeof PACKS[number]['id'];
+// Display families, independent of style and stored pack IDs.
+export const PACK_CATEGORIES=[
+ {id:'home',name:'Animaux de la maison',packs:['cat','dog','tortoise','parrot']},
+ {id:'farm',name:'Animaux de la ferme',packs:['horse']},
+ {id:'wild',name:'Animaux sauvages',packs:['capybara','fox','raccoon']},
+ {id:'marine',name:'Animaux marins',packs:['shark']},
+ {id:'prehistoric',name:'Animaux préhistoriques',packs:['velociraptor']},
+ {id:'fantasy',name:'Créatures fantastiques',packs:['dragon','unicorn']},
+ {id:'original',name:'Mascottes originales',packs:['flask-blue','flask-purple','pixel']},
+] as const satisfies readonly {id:string;name:string;packs:readonly PackId[]}[];
+
 export const MAX_IMAGE_BYTES=180_000;
 export function isAvatarState(x:unknown):x is AvatarState{return AVATAR_STATES.includes(x as AvatarState);}
 export const LEGACY_PACKS=['pixel','fox','raccoon','flask-blue','flask-purple','dragon'] as const;
