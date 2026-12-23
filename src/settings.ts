@@ -1,4 +1,5 @@
 import {normalizePack,safeImage,AVATAR_STATES,type AvatarImages,type PackId} from './avatars.ts';
+import {normalizeStyle,type AvatarStyle} from './avatar-styles.ts';
 import {DEFAULT_RULES,normalizeRules,type Rules} from './engine.ts';
 
 export const SCHEMA_VERSION=1;
@@ -7,12 +8,12 @@ export type Corner=typeof CORNERS[number];
 export type Theme='light'|'dark'|'auto';
 export interface GamePetConfig {
  version:1; siteId:string; name:string; enabled:boolean; theme:Theme; accent:string;
- pack:PackId; avatars:AvatarImages; avatarUrl:string;
+ pack:PackId; avatarStyle:AvatarStyle; avatars:AvatarImages; avatarUrl:string;
  floating:boolean; startMinimized:boolean; corner:Corner; width:number; zIndex:number;
  showStats:boolean; showActions:boolean; rules:Rules;
 }
 export function defaultConfig():GamePetConfig{
- return {version:1,siteId:'demo',name:'Pixel',enabled:true,theme:'light',accent:'#656cff',pack:'pixel',avatars:{},avatarUrl:'',
+ return {version:1,siteId:'demo',name:'Pixel',enabled:true,theme:'light',accent:'#656cff',pack:'pixel',avatarStyle:'vector',avatars:{},avatarUrl:'',
  floating:true,startMinimized:false,corner:'bottom-right',width:224,zIndex:1000,showStats:true,showActions:true,rules:normalizeRules(DEFAULT_RULES)};
 }
 const bool=(v:unknown,fallback:boolean)=>typeof v==='boolean'?v:fallback;
@@ -25,7 +26,7 @@ export function normalizeConfig(input:unknown):GamePetConfig{
  for(const mood of AVATAR_STATES){const img=portableImage(x.avatars?.[mood]);if(img)avatars[mood]=img;}
  return {version:1,siteId:str(x.siteId).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,64)||d.siteId,name:str(x.name).slice(0,24)||d.name,
  enabled:bool(x.enabled,d.enabled),theme:['light','dark','auto'].includes(String(x.theme))?x.theme!:d.theme,accent:/^#[0-9a-f]{6}$/i.test(str(x.accent))?str(x.accent):d.accent,
- pack:normalizePack(x.pack),avatars,avatarUrl:portableImage(x.avatarUrl),floating:bool(x.floating,d.floating),startMinimized:bool(x.startMinimized,d.startMinimized),
+ pack:normalizePack(x.pack),avatarStyle:normalizeStyle(x.avatarStyle),avatars,avatarUrl:portableImage(x.avatarUrl),floating:bool(x.floating,d.floating),startMinimized:bool(x.startMinimized,d.startMinimized),
  corner:CORNERS.includes(x.corner as Corner)?x.corner!:d.corner,width:num(x.width,180,360,d.width),zIndex:num(x.zIndex,1,100000,d.zIndex),
  showStats:bool(x.showStats,d.showStats),showActions:bool(x.showActions,d.showActions),rules:normalizeRules(x.rules&&typeof x.rules==='object'?x.rules:{})};
 }
@@ -42,7 +43,7 @@ export function initialCorner(value:unknown){
 }
 export function configAttributes(input:unknown):Record<string,string>{
  const c=normalizeConfig(input);
- const attrs:Record<string,string>={'site-id':c.siteId,'pet-name':c.name,theme:c.theme,accent:c.accent,'avatar-pack':c.pack,'avatar-states':JSON.stringify(c.avatars),'avatar-url':c.avatarUrl,rules:JSON.stringify(c.rules),'start-corner':c.corner,'widget-width':String(c.width),'z-index':String(c.zIndex)};
+ const attrs:Record<string,string>={'site-id':c.siteId,'pet-name':c.name,theme:c.theme,accent:c.accent,'avatar-pack':c.pack,'avatar-style':c.avatarStyle,'avatar-states':JSON.stringify(c.avatars),'avatar-url':c.avatarUrl,rules:JSON.stringify(c.rules),'start-corner':c.corner,'widget-width':String(c.width),'z-index':String(c.zIndex)};
  if(c.floating)attrs.floating='';
  if(c.startMinimized)attrs['start-minimized']='';
  if(!c.showActions)attrs['hide-actions']='';

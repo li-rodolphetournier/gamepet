@@ -1,5 +1,7 @@
 import {mountGamePet} from './widget.ts';
 import {AVATAR_STATES,PACKS,avatarSvg,MAX_IMAGE_BYTES,safeImage,type AvatarState,type PackId} from './avatars.ts';
+import {AVATAR_STYLES} from './avatar-styles.ts';
+import {avatarArtUrl} from './avatar-art.ts';
 import {defaultConfig,normalizeConfig,parseConfig,type GamePetConfig} from './settings.ts';
 import {readDemoConfig,saveDemoConfig} from './demo-storage.ts';
 
@@ -16,6 +18,15 @@ let generation=0;
 const states:Record<AvatarState,string>={idle:'Repos / par défaut',happy:'Heureux',hungry:'Faim',sleeping:'Sommeil',playing:'Jeu',dirty:'Sale',sick:'Malade',tired:'Fatigué',evolving:'Évolution'};
 const rules:Record<string,string>={satiety:'Satiété / h',happiness:'Bonheur / h',energy:'Énergie / h',cleanliness:'Propreté / h',affection:'Affection / h',sleepRecovery:'Récupération sommeil / h',maxOfflineHours:'Absence maximale (h)'};
 function message(s:string,error=false){status.textContent=s;status.dataset.error=String(error);}
+for(const style of AVATAR_STYLES){
+ const o=document.createElement('option');o.value=style.id;o.textContent=style.name;select('avatarStyle').append(o);
+ const b=document.createElement('button');b.type='button';b.className='style-card';b.dataset.style=style.id;b.setAttribute('aria-pressed','false');
+ const picture=document.createElement('span');picture.className='style-picture';
+ const art=avatarArtUrl(style.id,'fox');
+ if(art){const img=document.createElement('img');img.src=art;img.alt='';img.loading='lazy';picture.append(img);}else picture.innerHTML=avatarSvg('fox','happy');
+ const title=document.createElement('strong');title.textContent=style.name;b.append(picture,title);
+ b.addEventListener('click',()=>{select('avatarStyle').value=style.id;update();});$('styles').append(b);
+}
 for(const pack of PACKS){
  const option=document.createElement('option');option.value=pack.id;option.textContent=pack.name;select('pack').append(option);
  const btn=document.createElement('button');btn.type='button';btn.className='pack-card';btn.dataset.pack=pack.id;btn.setAttribute('aria-pressed','false');
@@ -65,7 +76,7 @@ function showFields(config:GamePetConfig){
  generation++;draft=normalizeConfig(config);images={...draft.avatars};
  for(const key of ['siteId','name','accent','width','zIndex'] as const)input(key).value=String(draft[key]);
  input('avatarUrl').value=draft.avatarUrl.startsWith('data:')?'':draft.avatarUrl;
- for(const key of ['theme','pack','corner'] as const)select(key).value=draft[key];
+ for(const key of ['theme','pack','avatarStyle','corner'] as const)select(key).value=draft[key];
  for(const key of ['enabled','floating','startMinimized','showStats','showActions'] as const)input(key).checked=draft[key];
  for(const state of AVATAR_STATES){const value=images[state]||'';input('url-'+state).value=value.startsWith('data:')?'':value;input('file-'+state).value='';}
  for(const [key,value] of Object.entries(draft.rules.decay))input('rule-'+key).value=String(value);
@@ -77,18 +88,29 @@ function readFields(){
  const decay=Object.fromEntries(['satiety','happiness','energy','cleanliness','affection'].map(k=>[k,input('rule-'+k).valueAsNumber]));
  const avatarUrl=input('avatarUrl').value.trim()|| (draft.avatarUrl.startsWith('data:')?draft.avatarUrl:'');
  return normalizeConfig({version:1,siteId:input('siteId').value,name:input('name').value,accent:input('accent').value,
- width:input('width').valueAsNumber,zIndex:input('zIndex').valueAsNumber,theme:select('theme').value,pack:select('pack').value,corner:select('corner').value,
+ width:input('width').valueAsNumber,zIndex:input('zIndex').valueAsNumber,theme:select('theme').value,pack:select('pack').value,avatarStyle:select('avatarStyle').value,corner:select('corner').value,
  enabled:input('enabled').checked,floating:input('floating').checked,startMinimized:input('startMinimized').checked,
  showStats:input('showStats').checked,showActions:input('showActions').checked,avatars:images,avatarUrl,
  rules:{decay,sleepRecovery:input('rule-sleepRecovery').valueAsNumber,maxOfflineHours:input('rule-maxOfflineHours').valueAsNumber}});
 }
 function drawPreview(){
- for(const button of $('packs').querySelectorAll<HTMLButtonElement>('.pack-card'))button.setAttribute('aria-pressed',String(button.dataset.pack===draft.pack));
+ for(const button of $('styles').querySelectorAll<HTMLButtonElement>('.style-card'))button.setAttribute('aria-pressed',String(button.dataset.style===draft.avatarStyle));
+ for(const button of $('packs').querySelectorAll<HTMLButtonElement>('.pack-card')){
+   button.setAttribute('aria-pressed',String(button.dataset.pack===draft.pack));
+   const picture=button.querySelector<HTMLElement>('.pack-picture')!;
+   const pack=PACKS.find(p=>p.id===button.dataset.pack)!;
+   if(picture.dataset.style!==draft.avatarStyle){
+     picture.dataset.style=draft.avatarStyle;picture.replaceChildren();
+     const src=avatarArtUrl(draft.avatarStyle,pack.id);
+     if(src){const img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';img.onerror=()=>{picture.innerHTML=avatarSvg(pack.id,'happy');};picture.append(img);}
+     else picture.innerHTML=avatarSvg(pack.id,'happy');
+   }
+ }
  for(const state of AVATAR_STATES)$('mark-'+state).textContent=images[state]?.startsWith('data:')?'Image locale intégrée':images[state]?'Image externe renseignée':'Mascotte intégrée / repli';
  preview.replaceChildren();
  const pet=mountGamePet({...draft,enabled:true},preview,true);
  pet?.setAttribute('preview-mood',select('preview-state').value);
- $('preview-description').textContent=(draft.enabled?'Widget activé':'Widget désactivé sur le site')+' · '+(draft.floating?'Flottant':'Intégré')+' · '+draft.width+' px';
+ $('preview-description').textContent=(draft.enabled?'Widget activé':'Widget désactivé sur le site')+' · '+(draft.floating?'Flottant':'Intégré')+' · '+AVATAR_STYLES.find(s=>s.id===draft.avatarStyle)?.name+' · '+draft.width+' px';
  $('summary').textContent=JSON.stringify(draft,(key,value)=>typeof value==='string'&&value.startsWith('data:')?'[image intégrée, '+Math.round(value.length/1024)+' Ko encodés]':value,2);
 }
 function update(){draft=readFields();drawPreview();}

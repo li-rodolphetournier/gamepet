@@ -67,3 +67,10 @@ Pour une image personnalisée, priorité à l'état exact, ensuite l'image `idle
 </script>
 ```
 Le JSON est chargé depuis la même origine et validé. Chaque site peut utiliser sa configuration propre. Aucun serveur n'est nécessaire pour faire évoluer l'animal ; les réglages initiaux ne remplacent pas un état joueur déjà sauvegardé. Le stockage IndexedDB, le vrai back-office WordPress et le wrapper Next.js restent des phases futures.
+
+## Phase 5 — quatre directions artistiques
+Choisir un personnage et son style de manière indépendante : **Original**, **Hyperréaliste**, **Manga**, **Dessin animé** (24 combinaisons). Le style original conserve ses 54 dessins vectoriels par état ; les trois nouveaux univers utilisent 18 illustrations transparentes WebP originales et des indicateurs/animations adaptés aux neuf états. Une image personnalisée par état reste prioritaire. Si une image est absente, repli sur la mascotte vectorielle.
+```html
+<game-pet floating avatar-pack="raccoon" avatar-style="manga"></game-pet>
+```
+Le JSON exporté inclut `avatarStyle`; un ancien fichier sans ce champ conserve le style original. Lors de l'installation, copier le dossier `dist/gamepet-avatars/` à côté de `dist/gamepet.js`. Les images restent externes au module : seule la mascotte choisie est chargée par le widget. Le panneau d'administration inclut son propre dossier d'images et affiche les quatre styles, puis les six créatures du style actif.

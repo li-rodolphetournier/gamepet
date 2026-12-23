@@ -1,0 +1,9 @@
+import {artPath,type AvatarStyle} from './avatar-styles.ts';
+import type {PackId} from './avatars.ts';
+// Both compiled entry points resolve the static images relative to their own JS file.
+// Vite serves public/gamepet-avatars from the root in development.
+declare const __GAMEPET_AVATAR_DIRECTORY__:string;
+export function avatarArtUrl(style:AvatarStyle,pack:PackId):string|null{
+ const path=artPath(style,pack);if(!path)return null;
+ return new URL(path,new URL(__GAMEPET_AVATAR_DIRECTORY__,import.meta.url)).href;
+}
