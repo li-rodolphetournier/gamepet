@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {advance,createPet,interact,level,mood,restorePet,normalizeRules,HOUR,STAT_KEYS} from '../src/engine.ts';
+const start=1_000_000;
+test('initial stats and name are valid',()=>{const p=createPet('  Pixel  ',start);assert.equal(p.name,'Pixel');assert.equal(level(p),1);assert.equal(mood(p),'happy');for(const k of STAT_KEYS)assert.ok(p.stats[k]>=0&&p.stats[k]<=100);});
+test('decay based on elapsed time and no mutation',()=>{const p=createPet('Pixel',start);const q=advance(p,start+2*HOUR);assert.equal(q.stats.satiety,77);assert.equal(q.stats.energy,75);assert.equal(p.stats.satiety,85);});
+test('time reversal does not duplicate decay',()=>{const p=createPet('Pixel',start);assert.deepEqual(advance(p,start-500),p);});
+test('absence limited to 24 hours, no death, no repeated catch-up',()=>{const p=createPet('Pixel',start);const t=start+72*HOUR;const q=advance(p,t);assert.equal(q.stats.satiety,0);assert.equal(q.stats.happiness,8);assert.ok(q.stats.health>=0);assert.deepEqual(advance(q,t),q);});
+test('sleep restores energy; other actions blocked until wake',()=>{const p=createPet('Pixel',start);p.stats.energy=30;const q=interact(p,'sleep',start).pet;assert.equal(mood(q),'sleeping');assert.equal(interact(q,'play',start+HOUR).accepted,false);const r=interact(q,'wake',start+2*HOUR).pet;assert.equal(r.stats.energy,54);assert.equal(r.sleeping,false);});
+test('feeding and cooldown',()=>{const p=createPet('Pixel',start);const q=interact(p,'feed',start);assert.equal(q.pet.stats.satiety,100);assert.equal(q.pet.xp,5);assert.equal(interact(q.pet,'feed',start+1000).reason,'cooldown');assert.equal(interact(q.pet,'feed',start+16000).reason,'not-needed');});
+test('low energy blocks play',()=>{const p=createPet('Pixel',start);p.stats.energy=5;assert.equal(interact(p,'play',start).reason,'low-energy');});
+test('health depends on critical need; split time gives same result',()=>{const p=createPet('Pixel',start);p.stats.satiety=22;p.stats.cleanliness=18;const a=advance(p,start+2*HOUR);const b=advance(advance(p,start+HOUR),start+2*HOUR);assert.deepEqual(a,b);assert.equal(a.stats.health,96);});
+test('malformed saves rejected',()=>{const p=createPet('Pixel',start);assert.deepEqual(restorePet(p),p);assert.equal(restorePet({...p,stats:{...p.stats,energy:NaN}}),null);assert.equal(restorePet({...p,version:3}),null);assert.equal(restorePet(null),null);});
+test('config bounds validated',()=>{assert.equal(normalizeRules({maxOfflineHours:999}).maxOfflineHours,168);assert.equal(normalizeRules({sleepRecovery:NaN}).sleepRecovery,12);});
+test('level increases with XP',()=>{const p=createPet('Pixel',start);p.xp=100;assert.equal(level(p),2);});
