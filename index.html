@@ -1,5 +1,16 @@
-<!doctype html><html lang="fr"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>GamePet | Démonstration</title>
-<style>body{margin:0;font:500 16px/1.6 system-ui,sans-serif;background:#e9ecff;color:#1b2440}main{max-width:880px;margin:auto;padding:28px 20px}h1{font-size:clamp(32px,6vw,55px);line-height:1.1;letter-spacing:-.05em;margin:10px 0}p{max-width:55ch}.tag{color:#5552ab;font-weight:800;font-size:13px;letter-spacing:1.5px;text-transform:uppercase}.layout{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:30px;align-items:start;margin-top:24px}.info{padding:18px;border-radius:16px;background:white}label{display:block;margin:10px 0 5px}input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #aeb8d4;border-radius:8px;font:inherit}small{display:block;color:#4b5571;margin:7px 0}button{font:inherit;cursor:pointer;background:#343cba;color:white;border:0;border-radius:8px;padding:9px 13px} @media(max-width:700px){.layout{grid-template-columns:1fr}}@media(prefers-color-scheme:dark){body{background:#0d1426;color:#edf1ff}.info{background:#202b46}small{color:#c3d1ef}.tag{color:#acbaff}}</style></head>
-<body><main><div class="tag">Prototype · Projet indépendant</div><h1>Un petit compagnon,<br>une grande aventure.</h1><p>Adopte Pixel, nourris-le et découvre ses besoins. Sa progression reste dans ton navigateur, même si tu fermes la page.</p>
-<div class="layout"><game-pet site-id="demo" pet-name="Pixel" theme="light"></game-pet><aside class="info"><h2>Personnalise le widget</h2><label for="theme">Apparence</label><select id="theme"><option value="light">Claire</option><option value="dark">Sombre</option><option value="auto">Automatique</option></select><label for="avatar">URL d'un avatar (optionnel)</label><input id="avatar" type="url" placeholder="https://..."/><button type="button" id="apply">Appliquer</button><small>Utilise une image PNG ou WebP transparente de préférence. Le réglage est temporaire dans cette démonstration ; l'animal et ses besoins restent sauvegardés.</small><h3>Autonome et sans compte</h3><p>Le jeu calcule l'évolution à chaque visite, sans serveur. Une longue absence ne met pas fin à l'aventure.</p></aside></div></main>
-<script type="module" src="/src/widget.ts"></script><script type="module">const pet=document.querySelector('game-pet');document.querySelector('#theme').addEventListener('change',e=>pet.setAttribute('theme',e.target.value));document.querySelector('#apply').addEventListener('click',()=>pet.setAttribute('avatar-url',document.querySelector('#avatar').value));</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>GamePet | Options du compagnon</title>
+<link rel="stylesheet" href="/demo.css"/>
+</head>
+<body>
+<nav><strong>GamePet</strong><a aria-current="page" href="/">Options</a><a href="/exemple.html">Page de test →</a></nav>
+<main><div class="tag">Prototype · Projet indépendant</div><h1>Ton compagnon,<br>partout avec toi.</h1><p>Personnalise Pixel, puis change de page : son état, sa position et ses réglages restent dans ton navigateur.</p>
+<section class="info"><h2>Options d'apparence</h2><label for="theme">Apparence</label><select id="theme"><option value="light">Claire</option><option value="dark">Sombre</option><option value="auto">Automatique</option></select><label for="avatar">URL d'un avatar (optionnel)</label><input id="avatar" type="url" placeholder="https://..."/><button type="button" id="apply">Appliquer</button><small>Une image PNG ou WebP transparente est idéale. Ces options sont locales à la démonstration.</small></section>
+<section class="info"><h2>Le widget flottant</h2><p>Glisse le petit bouton ⠿ pour déplacer Pixel. Les flèches du clavier fonctionnent aussi lorsque ce bouton a le focus. Clique sur − pour réduire le compagnon et + pour le réafficher.</p><a class="link" href="/exemple.html">Essayer sur une autre page</a></section>
+</main>
+<game-pet floating site-id="demo" pet-name="Pixel" theme="light"></game-pet>
+<script type="module" src="/src/demo.ts"></script>
+</body></html>

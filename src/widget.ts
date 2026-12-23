@@ -1,4 +1,5 @@
 import {advance,createPet,interact,level,mood,restorePet,STAT_KEYS,type Action,type PetState,type Stat,type Rules} from './engine.ts';
+import {DEFAULT_PLACEMENT,readPlacement,toPixels,fromPixels,type Placement} from './placement.ts';
 
 const labels:Record<Stat,[string,string]>={satiety:['Satiété','🍎'],happiness:['Bonheur','⭐'],energy:['Énergie','⚡'],cleanliness:['Propreté','💧'],health:['Santé','❤️'],affection:['Affection','💜']};
 const actions:[Action,string,string][]=[['feed','Nourrir','🍎'],['play','Jouer','🎲'],['wash','Laver','💧'],['sleep','Dormir','🌙'],['wake','Réveiller','☀️'],['pet','Câliner','💜'],['heal','Soigner','🩹']];
@@ -16,9 +17,39 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px} h2
 @keyframes bob{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.art{animation:none}}
 .mood{font-weight:750;margin:4px 0 2px;color:var(--ink)}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:14px 0}
 .stat{min-width:0}.stat label{display:flex;justify-content:space-between;gap:4px;font-size:12px}.stat b{font-variant-numeric:tabular-nums}progress{display:block;width:100%;height:8px;margin:4px 0;border:0;border-radius:20px;overflow:hidden;appearance:none;background:var(--track)}progress::-webkit-progress-bar{background:var(--track)}progress::-webkit-progress-value{background:var(--bar);border-radius:20px}progress::-moz-progress-bar{background:var(--bar);border-radius:20px}.stat[data-low=true] progress::-webkit-progress-value{background:#e77667}.stat[data-low=true] progress::-moz-progress-bar{background:#e77667}
-.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}button{font:inherit;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);cursor:pointer;padding:7px 3px;font-weight:700;font-size:12px;transition:box-shadow .15s,transform .15s}button:hover{box-shadow:0 3px 8px #545ed633;transform:translateY(-1px)}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{opacity:.45;cursor:default;transform:none}button[hidden]{display:none}button span{font-size:18px;display:block}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}button{font:inherit;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);cursor:pointer;touch-action:manipulation;padding:7px 3px;font-weight:700;font-size:12px;transition:box-shadow .15s,transform .15s}button:hover{box-shadow:0 3px 8px #545ed633;transform:translateY(-1px)}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{opacity:.45;cursor:default;transform:none}button[hidden]{display:none}button .icon{font-size:18px;display:block}button .action-text{font-size:12px;display:block}
 .note{font-size:12px;color:var(--muted);margin:10px 0 0;min-height:34px}.save{font-size:11px;color:var(--muted);margin:0}.xp{font-size:11px;color:var(--muted)}
 @media(max-width:300px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.float-tools{display:none}
+:host([floating]){position:fixed;left:0;top:0;z-index:var(--gamepet-z-index,1000);width:min(224px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);pointer-events:none;isolation:isolate}
+:host([floating]) .pet{padding:5px;border:none;background:transparent;box-shadow:none;border-radius:12px;max-height:calc(100dvh - 16px);overflow-y:auto;scrollbar-width:thin}
+:host([floating]) header{justify-content:flex-end;gap:4px}
+:host([floating]) header>div:first-child{margin-right:auto;min-width:0;background:var(--bg);border-radius:8px;padding:2px 6px}
+:host([floating]) h2{font-size:13px;line-height:1.3}
+:host([floating]) .eyebrow{display:none}
+:host([floating]) .level{font-size:10px;padding:3px 6px;background:var(--bg)}
+:host([floating]) .float-tools{display:flex;gap:4px;pointer-events:auto}
+:host([floating]) .float-tools button{width:26px;height:26px;min-height:26px;padding:0;line-height:1;border-radius:8px;background:var(--bg);box-shadow:0 2px 6px #17204222;font-size:16px}
+:host([floating]) #drag{cursor:grab;touch-action:none;user-select:none;transform:none}
+:host([floating][data-dragging]) #drag{cursor:grabbing}
+:host([floating]) .scene{background:transparent;min-height:0;margin:3px 0;padding:0;overflow:visible}
+:host([floating]) .art{width:84px;height:84px;filter:drop-shadow(0 3px 3px #13214630)}
+:host([floating]) .mood,:host([floating]) .xp{font-size:11px;background:var(--bg);border-radius:8px;padding:1px 5px;margin:0}
+:host([floating]) .stats{gap:4px 6px;margin:5px 0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:5px}
+:host([floating]) .stat label{font-size:10px;gap:2px}
+:host([floating]) progress{height:5px;margin:2px 0}
+:host([floating]) .actions{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;pointer-events:auto}
+:host([floating]) .actions button{background:var(--bg);min-height:30px;padding:3px 0;border-radius:8px}
+:host([floating]) .actions button .action-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:host([floating]) .actions button .icon{font-size:17px}
+:host([floating]) .note{font-size:10px;margin:4px 0 0;min-height:0;background:var(--bg);border-radius:7px;padding:2px 5px}
+:host([floating]) .save{display:none}
+:host([floating][data-minimized]){width:92px}
+:host([floating][data-minimized]) header>div:first-child,:host([floating][data-minimized]) .level,:host([floating][data-minimized]) .mood,:host([floating][data-minimized]) .xp,:host([floating][data-minimized]) #pet-details{display:none}
+:host([floating][data-minimized]) .art{width:72px;height:72px}
+@media(pointer:coarse){button:hover{transform:none}:host([floating][data-minimized]){width:108px}:host([floating]) .float-tools button{width:44px;height:44px;min-height:44px}:host([floating]) .actions{grid-template-columns:repeat(3,minmax(0,1fr))}:host([floating]) .actions button{min-height:44px}}
+@media(max-height:350px){:host([floating]) .pet{pointer-events:auto}}
+
 `;
 const mascot=`<svg viewBox="0 0 140 140" aria-hidden="true"><defs><linearGradient id="fur" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#90d5ff"/><stop offset="1" stop-color="#7b6cf6"/></linearGradient></defs><ellipse cx="70" cy="127" rx="43" ry="7" fill="#303c70" opacity=".14"/><path d="M37 54Q19 27 33 14Q46 12 53 43M88 43Q98 8 111 19Q123 38 103 58" fill="url(#fur)" stroke="#384571" stroke-width="3"/><path d="M41 43Q23 19 70 21Q118 20 113 68Q134 95 106 120Q70 139 33 119Q7 96 24 68Z" fill="url(#fur)" stroke="#384571" stroke-width="3"/><ellipse cx="70" cy="102" rx="33" ry="20" fill="#e1efff" opacity=".8"/><ellipse cx="48" cy="70" rx="8" ry="12" fill="#25304b" class="eye"/><ellipse cx="92" cy="70" rx="8" ry="12" fill="#25304b" class="eye"/><circle cx="50" cy="66" r="3" fill="white" class="eye"/><circle cx="94" cy="66" r="3" fill="white" class="eye"/><path class="closed" d="M41 70q7 6 14 0m30 0q7 6 14 0" fill="none" stroke="#25304b" stroke-width="3" stroke-linecap="round"/><ellipse cx="33" cy="86" rx="8" ry="4" fill="#ffcce1"/><ellipse cx="107" cy="86" rx="8" ry="4" fill="#ffcce1"/><path d="M63 81q7 9 14 0" class="mouth" fill="none" stroke="#25304b" stroke-linecap="round" stroke-width="3"/><path d="M70 94l3 5 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffca55"/></svg>`;
 function safeAvatar(value:string|null):string|null{
@@ -33,6 +64,97 @@ export class GamePet extends HTMLElement {
   private timer?:number;
   private storageAvailable=true;
   private note='';
+  private placement:Placement={...DEFAULT_PLACEMENT};
+  private observer?:ResizeObserver;
+  private gesture?:{id:number;x:number;y:number;startX:number;startY:number};
+  private touchTap?:{id:number;x:number;y:number;button:HTMLButtonElement};
+  private lastTouch?:{button:HTMLButtonElement;time:number};
+  private tapButton(e:Event){return e.target instanceof Element?e.target.closest<HTMLButtonElement>('#toggle,button[data-action]'):null;}
+  private touchStart=(e:PointerEvent)=>{
+    if(!this.floating||e.pointerType!=='touch'||!e.isPrimary)return;
+    const button=this.tapButton(e);
+    if(button&&!button.disabled)this.touchTap={id:e.pointerId,x:e.clientX,y:e.clientY,button};
+  };
+  private touchEnd=(e:PointerEvent)=>{
+    const t=this.touchTap;if(!t||t.id!==e.pointerId)return;
+    this.touchTap=undefined;
+    if(e.type==='pointercancel'||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||t.button!==this.tapButton(e)||t.button.disabled)return;
+    // Some mobile browsers suppress the compatibility click immediately after a drag.
+    // Activate a genuine touch tap once; suppress its later compatibility click only.
+    this.lastTouch={button:t.button,time:Date.now()};
+    t.button.click();
+  };
+  private suppressTouchClick=(e:Event)=>{
+    const last=this.lastTouch;
+    if(last&&e.isTrusted&&e instanceof MouseEvent&&e.detail>0&&this.tapButton(e)===last.button&&Date.now()-last.time<700){
+      e.preventDefault();e.stopImmediatePropagation();
+    }
+  };
+  private get floating(){return this.hasAttribute('floating');}
+  private get placementKey(){return this.key+':placement';}
+  private viewport(){return {width:document.documentElement.clientWidth,height:window.innerHeight};}
+  private box(){return {width:this.offsetWidth,height:this.offsetHeight};}
+  private loadPlacement(){
+    const fallback={...DEFAULT_PLACEMENT,minimized:this.hasAttribute('start-minimized')};
+    try{this.placement=readPlacement(JSON.parse(localStorage.getItem(this.placementKey)||'null'),fallback);}
+    catch{this.placement=fallback;}
+  }
+  private savePlacement(){try{localStorage.setItem(this.placementKey,JSON.stringify(this.placement));}catch{/* memory fallback */}}
+  private position=()=>{
+    if(!this.floating||!this.isConnected)return;
+    const pos=toPixels(this.placement,this.viewport(),this.box());
+    this.style.transform='translate3d('+pos.x+'px,'+pos.y+'px,0)';
+  };
+  private moveTo(x:number,y:number){
+    this.placement=fromPixels(x,y,this.placement,this.viewport(),this.box());
+    this.position();
+  }
+  private toggle=()=>{
+    this.placement.minimized=!this.placement.minimized;
+    this.renderPlacement();this.savePlacement();
+  };
+  private renderPlacement(){
+    this.toggleAttribute('data-minimized',this.placement.minimized);
+    const toggle=this.root.querySelector<HTMLButtonElement>('#toggle')!;
+    const label=this.placement.minimized?'Afficher GamePet':'Réduire GamePet';
+    toggle.textContent=this.placement.minimized?'+':'−';
+    toggle.setAttribute('aria-label',label);toggle.title=label;
+    toggle.setAttribute('aria-expanded',String(!this.placement.minimized));
+    this.position();
+  }
+  private startDrag=(e:PointerEvent)=>{
+    if(!this.floating||!e.isPrimary||e.button!==0)return;
+    const rect=this.getBoundingClientRect();
+    this.gesture={id:e.pointerId,x:e.clientX,y:e.clientY,startX:rect.left,startY:rect.top};
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    this.setAttribute('data-dragging','');
+  };
+  private drag=(e:PointerEvent)=>{
+    const g=this.gesture;if(!g||g.id!==e.pointerId)return;
+    e.preventDefault();this.moveTo(g.startX+e.clientX-g.x,g.startY+e.clientY-g.y);
+  };
+  private endDrag=(e:PointerEvent)=>{
+    if(this.gesture?.id!==e.pointerId)return;
+    this.gesture=undefined;this.removeAttribute('data-dragging');this.savePlacement();
+  };
+  private keyDrag=(e:KeyboardEvent)=>{
+    const delta:Record<string,[number,number]>={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]};
+    if(!delta[e.key])return;
+    e.preventDefault();const pos=this.getBoundingClientRect();
+    this.moveTo(pos.left+delta[e.key][0],pos.top+delta[e.key][1]);this.savePlacement();
+  };
+  private initFloating(){
+    if(!this.floating)return;
+    this.loadPlacement();
+    const drag=this.root.querySelector<HTMLButtonElement>('#drag')!;
+    drag.addEventListener('pointerdown',this.startDrag);drag.addEventListener('pointermove',this.drag);
+    for(const ev of ['pointerup','pointercancel','lostpointercapture'] as const)drag.addEventListener(ev,this.endDrag);
+    drag.addEventListener('keydown',this.keyDrag);
+    this.root.querySelector('#toggle')!.addEventListener('click',this.toggle);
+    window.addEventListener('resize',this.position);
+    this.observer=new ResizeObserver(this.position);this.observer.observe(this);
+    this.renderPlacement();
+  }
   constructor(){super();this.root=this.attachShadow({mode:'open'});}
   connectedCallback(){
     if(this.timer!==undefined)return;
@@ -43,19 +165,30 @@ export class GamePet extends HTMLElement {
     if(accent&&/^#[a-fA-F0-9]{6}$/.test(accent)) this.style.setProperty('--accent',accent);
     this.state=this.read()||createPet(this.getAttribute('pet-name')||'Pixel');
     this.state=advance(this.state,Date.now(),this.rules);this.write();
-    this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div></header><div class="scene"><div class="art">${mascot}<img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /></div><div class="mood"></div><div class="xp"></div></div><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}"><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></section>`;
+    this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div><div class="float-tools"><button type="button" id="drag" aria-label="Déplacer GamePet avec la souris, le doigt ou les flèches" title="Déplacer">⠿</button><button type="button" id="toggle" aria-controls="pet-details" aria-expanded="true" aria-label="Réduire GamePet" title="Réduire GamePet">−</button></div></header><div class="scene"><div class="art">${mascot}<img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /></div><div class="mood"></div><div class="xp"></div></div><div id="pet-details"><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}" title="${l}" aria-label="${l}"><span class="icon" aria-hidden="true">${i}</span><span class="action-text">${l}</span></button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></div></section>`;
+    this.root.addEventListener('click',this.suppressTouchClick,true);
     this.root.addEventListener('click',this.onClick);
+    this.root.addEventListener('pointerdown',this.touchStart as EventListener);
+    this.root.addEventListener('pointerup',this.touchEnd as EventListener);
+    this.root.addEventListener('pointercancel',this.touchEnd as EventListener);
     window.addEventListener('storage',this.onStorage);
     document.addEventListener('visibilitychange',this.onVisibility);
     this.applyAvatar();
     this.render();
+    this.initFloating();
     this.timer=window.setInterval(()=>{if(!document.hidden)this.refresh();},60_000);
   }
   static get observedAttributes(){return ['avatar-url'];}
   attributeChangedCallback(){if(this.isConnected&&this.root.querySelector('img'))this.applyAvatar();}
   disconnectedCallback(){
     if(this.timer!==undefined)window.clearInterval(this.timer);
+    this.observer?.disconnect();this.observer=undefined;window.removeEventListener('resize',this.position);this.gesture=undefined;this.removeAttribute('data-dragging');
     this.timer=undefined;this.root.removeEventListener('click',this.onClick);
+    this.root.removeEventListener('click',this.suppressTouchClick,true);
+    this.root.removeEventListener('pointerdown',this.touchStart as EventListener);
+    this.root.removeEventListener('pointerup',this.touchEnd as EventListener);
+    this.root.removeEventListener('pointercancel',this.touchEnd as EventListener);
+    this.touchTap=undefined;this.lastTouch=undefined;
     window.removeEventListener('storage',this.onStorage);document.removeEventListener('visibilitychange',this.onVisibility);
   }
   private read():PetState|null{try{const v=localStorage.getItem(this.key);return v?restorePet(JSON.parse(v)):null;}catch{this.storageAvailable=false;return null;}}
