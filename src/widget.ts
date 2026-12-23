@@ -1,9 +1,10 @@
 import {advance,createPet,interact,level,mood,restorePet,STAT_KEYS,type Action,type PetState,type Stat,type Rules} from './engine.ts';
 import {DEFAULT_PLACEMENT,readPlacement,toPixels,fromPixels,type Placement} from './placement.ts';
+import {avatarSvg,normalizePack,safeImage,normalizeImages,avatarCandidates,resolveAvatarState,isAvatarState,type AvatarState} from './avatars.ts';
 
 const labels:Record<Stat,[string,string]>={satiety:['Satiété','🍎'],happiness:['Bonheur','⭐'],energy:['Énergie','⚡'],cleanliness:['Propreté','💧'],health:['Santé','❤️'],affection:['Affection','💜']};
 const actions:[Action,string,string][]=[['feed','Nourrir','🍎'],['play','Jouer','🎲'],['wash','Laver','💧'],['sleep','Dormir','🌙'],['wake','Réveiller','☀️'],['pet','Câliner','💜'],['heal','Soigner','🩹']];
-const moods={happy:'Heureux !',idle:'Tout va bien',hungry:'Un petit creux…',sleeping:'Chut, je dors',dirty:'Un bain ?',sick:'Je ne me sens pas bien',tired:'Un peu fatigué'};
+const moods={happy:'Heureux !',idle:'Tout va bien',hungry:'Un petit creux…',sleeping:'Chut, je dors',dirty:'Un bain ?',sick:'Je ne me sens pas bien',tired:'Un peu fatigué',playing:'On joue !',evolving:'Un nouveau niveau !'};
 const feedback={sleeping:'Il faut le réveiller avant.',cooldown:'Attends quelques secondes avant de recommencer.','not-needed':'Pas besoin pour le moment !','low-energy':'Il est trop fatigué pour jouer.'};
 const sheet = `
 :host{display:block;color-scheme:light dark;font:500 14px/1.45 system-ui,sans-serif;--accent:#656cff;--bg:#fcfcff;--panel:#f0f3ff;--ink:#1a2038;--muted:#525b73;--line:#dce1f0;--bar:#525be0;--track:#dfe3f0;color:var(--ink);max-width:390px}
@@ -12,9 +13,9 @@ const sheet = `
 *{box-sizing:border-box} .pet{border:1px solid var(--line);background:var(--bg);border-radius:25px;padding:17px;box-shadow:0 12px 30px #152b5020}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px} h2{font-size:20px;margin:0;overflow-wrap:anywhere} .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:800}.level{background:var(--panel);border-radius:999px;padding:7px 10px;white-space:nowrap;font-weight:800}
 .scene{position:relative;display:grid;place-items:center;min-height:180px;background:radial-gradient(ellipse at 50% 70%,#7cc4ff33,transparent 70%),var(--panel);border-radius:19px;margin:13px 0 10px;overflow:hidden;padding:15px 8px 8px}
-.art{width:136px;height:136px;display:grid;place-items:center;animation:bob 3s ease-in-out infinite}.art svg,.art img{width:100%;height:100%;object-fit:contain}.art img[hidden],.art svg[hidden]{display:none}
-.scene[data-mood=sleeping] .art{animation:none;transform:rotate(-8deg) translateY(6px)}.scene[data-mood=sleeping] .eye{opacity:0}.scene[data-mood=sleeping] .closed{opacity:1}.closed{opacity:0}.scene[data-mood=hungry] .mouth,.scene[data-mood=sick] .mouth{transform:rotate(180deg);transform-origin:70px 82px}
-@keyframes bob{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.art{animation:none}}
+.art{width:136px;height:136px;display:grid;place-items:center;animation:bob 3s ease-in-out infinite}.art .fallback{width:100%;height:100%;grid-area:1/1}.art svg,.art img{width:100%;height:100%;object-fit:contain;grid-area:1/1}.art .fallback[hidden]{display:none}.art img[hidden],.art svg[hidden]{display:none}
+.scene[data-mood=sleeping] .art{animation:none;transform:rotate(-8deg) translateY(6px)}.scene[data-mood=playing] .art{animation:hop .65s ease-in-out infinite}.scene[data-mood=evolving] .art{animation:glow 1s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-8px) rotate(7deg)}}@keyframes glow{50%{transform:scale(1.09)}}
+@keyframes bob{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.art,.scene[data-mood] .art{animation:none}}
 .mood{font-weight:750;margin:4px 0 2px;color:var(--ink)}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:14px 0}
 .stat{min-width:0}.stat label{display:flex;justify-content:space-between;gap:4px;font-size:12px}.stat b{font-variant-numeric:tabular-nums}progress{display:block;width:100%;height:8px;margin:4px 0;border:0;border-radius:20px;overflow:hidden;appearance:none;background:var(--track)}progress::-webkit-progress-bar{background:var(--track)}progress::-webkit-progress-value{background:var(--bar);border-radius:20px}progress::-moz-progress-bar{background:var(--bar);border-radius:20px}.stat[data-low=true] progress::-webkit-progress-value{background:#e77667}.stat[data-low=true] progress::-moz-progress-bar{background:#e77667}
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}button{font:inherit;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);cursor:pointer;touch-action:manipulation;padding:7px 3px;font-weight:700;font-size:12px;transition:box-shadow .15s,transform .15s}button:hover{box-shadow:0 3px 8px #545ed633;transform:translateY(-1px)}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{opacity:.45;cursor:default;transform:none}button[hidden]{display:none}button .icon{font-size:18px;display:block}button .action-text{font-size:12px;display:block}
@@ -51,11 +52,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px} h2
 @media(max-height:350px){:host([floating]) .pet{pointer-events:auto}}
 
 `;
-const mascot=`<svg viewBox="0 0 140 140" aria-hidden="true"><defs><linearGradient id="fur" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#90d5ff"/><stop offset="1" stop-color="#7b6cf6"/></linearGradient></defs><ellipse cx="70" cy="127" rx="43" ry="7" fill="#303c70" opacity=".14"/><path d="M37 54Q19 27 33 14Q46 12 53 43M88 43Q98 8 111 19Q123 38 103 58" fill="url(#fur)" stroke="#384571" stroke-width="3"/><path d="M41 43Q23 19 70 21Q118 20 113 68Q134 95 106 120Q70 139 33 119Q7 96 24 68Z" fill="url(#fur)" stroke="#384571" stroke-width="3"/><ellipse cx="70" cy="102" rx="33" ry="20" fill="#e1efff" opacity=".8"/><ellipse cx="48" cy="70" rx="8" ry="12" fill="#25304b" class="eye"/><ellipse cx="92" cy="70" rx="8" ry="12" fill="#25304b" class="eye"/><circle cx="50" cy="66" r="3" fill="white" class="eye"/><circle cx="94" cy="66" r="3" fill="white" class="eye"/><path class="closed" d="M41 70q7 6 14 0m30 0q7 6 14 0" fill="none" stroke="#25304b" stroke-width="3" stroke-linecap="round"/><ellipse cx="33" cy="86" rx="8" ry="4" fill="#ffcce1"/><ellipse cx="107" cy="86" rx="8" ry="4" fill="#ffcce1"/><path d="M63 81q7 9 14 0" class="mouth" fill="none" stroke="#25304b" stroke-linecap="round" stroke-width="3"/><path d="M70 94l3 5 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffca55"/></svg>`;
-function safeAvatar(value:string|null):string|null{
-  if(!value)return null;
-  try{const u=new URL(value,document.baseURI);return ['http:','https:'].includes(u.protocol)?u.href:null;}catch{return null;}
-}
 export class GamePet extends HTMLElement {
   private root:ShadowRoot;
   private state!:PetState;
@@ -64,6 +60,10 @@ export class GamePet extends HTMLElement {
   private timer?:number;
   private storageAvailable=true;
   private note='';
+  private transient?:AvatarState;
+  private transientTimer?:number;
+  private avatarSignature='';
+  private imageRequest=0;
   private placement:Placement={...DEFAULT_PLACEMENT};
   private observer?:ResizeObserver;
   private gesture?:{id:number;x:number;y:number;startX:number;startY:number};
@@ -165,7 +165,7 @@ export class GamePet extends HTMLElement {
     if(accent&&/^#[a-fA-F0-9]{6}$/.test(accent)) this.style.setProperty('--accent',accent);
     this.state=this.read()||createPet(this.getAttribute('pet-name')||'Pixel');
     this.state=advance(this.state,Date.now(),this.rules);this.write();
-    this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div><div class="float-tools"><button type="button" id="drag" aria-label="Déplacer GamePet avec la souris, le doigt ou les flèches" title="Déplacer">⠿</button><button type="button" id="toggle" aria-controls="pet-details" aria-expanded="true" aria-label="Réduire GamePet" title="Réduire GamePet">−</button></div></header><div class="scene"><div class="art">${mascot}<img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /></div><div class="mood"></div><div class="xp"></div></div><div id="pet-details"><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}" title="${l}" aria-label="${l}"><span class="icon" aria-hidden="true">${i}</span><span class="action-text">${l}</span></button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></div></section>`;
+    this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div><div class="float-tools"><button type="button" id="drag" aria-label="Déplacer GamePet avec la souris, le doigt ou les flèches" title="Déplacer">⠿</button><button type="button" id="toggle" aria-controls="pet-details" aria-expanded="true" aria-label="Réduire GamePet" title="Réduire GamePet">−</button></div></header><div class="scene"><div class="art"><div class="fallback"></div><img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /></div><div class="mood"></div><div class="xp"></div></div><div id="pet-details"><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}" title="${l}" aria-label="${l}"><span class="icon" aria-hidden="true">${i}</span><span class="action-text">${l}</span></button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></div></section>`;
     this.root.addEventListener('click',this.suppressTouchClick,true);
     this.root.addEventListener('click',this.onClick);
     this.root.addEventListener('pointerdown',this.touchStart as EventListener);
@@ -173,15 +173,16 @@ export class GamePet extends HTMLElement {
     this.root.addEventListener('pointercancel',this.touchEnd as EventListener);
     window.addEventListener('storage',this.onStorage);
     document.addEventListener('visibilitychange',this.onVisibility);
-    this.applyAvatar();
+    this.avatarSignature='';
     this.render();
     this.initFloating();
     this.timer=window.setInterval(()=>{if(!document.hidden)this.refresh();},60_000);
   }
-  static get observedAttributes(){return ['avatar-url'];}
-  attributeChangedCallback(){if(this.isConnected&&this.root.querySelector('img'))this.applyAvatar();}
+  static get observedAttributes(){return ['avatar-url','avatar-pack','avatar-states','preview-mood'];}
+  attributeChangedCallback(){if(this.isConnected&&this.root.querySelector('img')){this.avatarSignature='';this.render();}}
   disconnectedCallback(){
     if(this.timer!==undefined)window.clearInterval(this.timer);
+    if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);this.transient=undefined;this.transientTimer=undefined;this.imageRequest++;
     this.observer?.disconnect();this.observer=undefined;window.removeEventListener('resize',this.position);this.gesture=undefined;this.removeAttribute('data-dragging');
     this.timer=undefined;this.root.removeEventListener('click',this.onClick);
     this.root.removeEventListener('click',this.suppressTouchClick,true);
@@ -201,22 +202,49 @@ export class GamePet extends HTMLElement {
     if(!target||target.disabled)return;
     const a=target.dataset.action as Action;if(!actions.some(([x])=>x===a))return;
     const stored=this.read();if(stored&&stored.updatedAt>=this.state.updatedAt)this.state=stored;
+    const beforeLevel=level(this.state);
     const r=interact(this.state,a,Date.now(),this.rules);
-    this.state=r.pet;this.note=r.accepted?(a==='sleep'?'Bonne nuit !':a==='wake'?'Bonjour !':'Bien joué !'):feedback[r.reason!];
+    this.state=r.pet;
+    if(r.accepted){
+      if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);
+      this.transient=level(this.state)>beforeLevel?'evolving':a==='play'?'playing':undefined;
+      if(this.transient)this.transientTimer=window.setTimeout(()=>{this.transient=undefined;this.render();},2500);
+    }
+    this.note=r.accepted?(a==='sleep'?'Bonne nuit !':a==='wake'?'Bonjour !':'Bien joué !'):feedback[r.reason!];
     this.write();this.render();
   };
-  private applyAvatar(){
-    const img=this.root.querySelector('img')!,svg=this.root.querySelector('svg')!;
-    const showDefault=()=>{img.hidden=true;svg.removeAttribute('hidden');};
-    const url=safeAvatar(this.getAttribute('avatar-url'));
-    if(!url){img.removeAttribute('src');showDefault();return;}
-    img.onload=()=>{img.hidden=false;svg.setAttribute('hidden','');};img.onerror=showDefault;showDefault();img.src=url;
+  private get visualState():AvatarState{
+    const preview=this.getAttribute('preview-mood');
+    return isAvatarState(preview)?preview:resolveAvatarState(mood(this.state),this.transient);
+  }
+  private applyAvatar(state:AvatarState){
+    const img=this.root.querySelector('img')!,fallback=this.root.querySelector<HTMLElement>('.fallback')!;
+    const pack=normalizePack(this.getAttribute('avatar-pack'));
+    let raw:unknown={};try{raw=JSON.parse(this.getAttribute('avatar-states')||'{}');}catch{/* fallback */}
+    const candidates=avatarCandidates(normalizeImages(raw,document.baseURI),state,safeImage(this.getAttribute('avatar-url'),document.baseURI));
+    const signature=JSON.stringify([pack,state,candidates]);
+    if(signature===this.avatarSignature)return;
+    this.avatarSignature=signature;
+    const request=++this.imageRequest;
+    // The fallback SVG is generated exclusively from our own constant shapes, not from user markup.
+    fallback.innerHTML=avatarSvg(pack,state);
+    fallback.hidden=false;img.hidden=true;
+    const tryNext=(index:number)=>{
+      if(request!==this.imageRequest)return;
+      if(index>=candidates.length){img.onload=null;img.onerror=null;img.removeAttribute('src');return;}
+      img.onload=()=>{if(request===this.imageRequest){img.hidden=false;fallback.hidden=true;}};
+      img.onerror=()=>tryNext(index+1);
+      img.src=candidates[index];
+    };
+    tryNext(0);
   }
   private render(){
     this.root.querySelector('#name')!.textContent=this.state.name;
     this.root.querySelector('#level')!.textContent='Niv. '+level(this.state);
-    this.root.querySelector<HTMLElement>('.scene')!.dataset.mood=mood(this.state);
-    this.root.querySelector('.mood')!.textContent=moods[mood(this.state)];
+    const visual=this.visualState;
+    this.root.querySelector<HTMLElement>('.scene')!.dataset.mood=visual;
+    this.root.querySelector('.mood')!.textContent=moods[visual];
+    this.applyAvatar(visual);
     this.root.querySelector('.xp')!.textContent=(this.state.xp%100)+' / 100 XP';
     for(const k of STAT_KEYS){const row=this.root.querySelector<HTMLElement>('[data-stat="'+k+'"]')!;const n=Math.round(this.state.stats[k]);row.querySelector('b')!.textContent=n+'%';row.querySelector('progress')!.value=n;row.dataset.low=String(n<30);}
     for(const b of this.root.querySelectorAll<HTMLButtonElement>('button[data-action]')){

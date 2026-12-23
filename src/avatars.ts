@@ -1,0 +1,77 @@
+import type {Mood} from './engine.ts';
+
+export const AVATAR_STATES=['idle','happy','hungry','sleeping','playing','dirty','sick','tired','evolving'] as const;
+export type AvatarState=typeof AVATAR_STATES[number];
+export type AvatarImages=Partial<Record<AvatarState,string>>;
+export const PACKS=[
+ {id:'pixel',name:'Pixel',description:'Petite créature étoilée',accent:'#6579ff'},
+ {id:'fox',name:'Renard',description:'Explorateur des forêts',accent:'#e77b43'},
+ {id:'raccoon',name:'Raton laveur',description:'Petit aventurier malicieux',accent:'#607d9c'},
+ {id:'flask-blue',name:'Fiole bleue',description:'Créature de laboratoire',accent:'#2378d5'},
+ {id:'flask-purple',name:'Fiole pourpre',description:'Créature de laboratoire',accent:'#b15ce2'},
+ {id:'dragon',name:'Dragon',description:'Familier fantastique',accent:'#248d82'},
+] as const;
+export type PackId=typeof PACKS[number]['id'];
+export const MAX_IMAGE_BYTES=180_000;
+export function isAvatarState(x:unknown):x is AvatarState{return AVATAR_STATES.includes(x as AvatarState);}
+export function normalizePack(x:unknown):PackId{return PACKS.some(p=>p.id===x)?x as PackId:'pixel';}
+// Local custom files are raster-only, bounded, and never injected as markup.
+// HTTP/HTTPS assets are rendered as ordinary <img> elements, never as inline SVG.
+export function safeImage(value:unknown,base:string):string|null{
+ if(typeof value!=='string'||!value.trim())return null;
+ const v=value.trim();
+ if(v.startsWith('data:')){
+   const m=/^data:image\/(png|webp|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/.exec(v);
+   if(!m||m[2].length>Math.ceil(MAX_IMAGE_BYTES/3)*4||m[2].length%4!==0)return null;
+   return v;
+ }
+ if(v.length>2048)return null;
+ try{const u=new URL(v,base);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}
+}
+export function normalizeImages(raw:unknown,base:string):AvatarImages{
+ const images:AvatarImages={};
+ if(!raw||typeof raw!=='object')return images;
+ for(const state of AVATAR_STATES){
+   const url=safeImage((raw as Record<string,unknown>)[state],base);
+   if(url)images[state]=url;
+ }
+ return images;
+}
+export function avatarCandidates(images:AvatarImages,state:AvatarState,legacy?:string|null):string[]{
+ return [...new Set([images[state],images.idle,legacy].filter((x):x is string=>!!x))];
+}
+export function resolveAvatarState(normal:Mood,transient?:AvatarState):AvatarState{
+ return normal==='sleeping'?normal:transient||normal;
+}
+
+const outline='#30344d';
+const shapes:Record<PackId,{body:string;faceY:number;eyeX:number;faceColor:string}>={
+ pixel:{faceY:72,eyeX:20,faceColor:'#292d48',body:`<path d="M37 54Q19 27 33 14Q46 12 53 43M88 43Q98 8 111 19Q123 38 103 58" fill="#8bbfff" stroke="${outline}" stroke-width="3"/><path d="M41 43Q23 19 70 21Q118 20 113 68Q134 95 106 120Q70 139 33 119Q7 96 24 68Z" fill="#8b8bfa" stroke="${outline}" stroke-width="3"/><path d="M41 43Q36 26 70 26Q107 25 109 52" fill="none" stroke="#bde3ff" stroke-width="5" stroke-linecap="round"/><ellipse cx="70" cy="106" rx="33" ry="18" fill="#e1efff"/><path d="M70 97l3 5 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffca55"/>`},
+ fox:{faceY:65,eyeX:20,faceColor:'#392a32',body:`<path d="M90 105Q137 117 126 80Q138 101 116 125Q102 137 70 119Z" fill="#e87939" stroke="${outline}" stroke-width="3"/><path d="M119 90Q136 108 116 125L106 128Q117 110 119 90" fill="#fff1d7"/><ellipse cx="68" cy="108" rx="32" ry="24" fill="#e87939" stroke="${outline}" stroke-width="3"/><path d="M29 52L24 15Q29 9 53 37M111 52L116 15Q111 9 87 37" fill="#e87939" stroke="${outline}" stroke-width="3"/><path d="M34 38L32 23Q39 28 45 37M106 38L108 23Q101 28 95 37" fill="#ffc8bd"/><path d="M27 58Q38 35 70 35Q102 35 113 58L116 76Q99 104 70 106Q41 104 24 76Z" fill="#f39444" stroke="${outline}" stroke-width="3"/><path d="M27 75Q48 70 70 92Q92 70 113 75Q100 99 70 103Q40 99 27 75" fill="#fff0d5"/><ellipse cx="70" cy="83" rx="6" ry="4" fill="#3e2930"/><path d="M49 121h12m18 0h12" stroke="#6b3b33" stroke-width="5" stroke-linecap="round"/>`},
+ raccoon:{faceY:66,eyeX:20,faceColor:'#181e30',body:`<path d="M95 105Q135 88 135 111Q135 132 94 124" fill="#879aab" stroke="${outline}" stroke-width="3"/><path d="M108 101l5 22m9-26 5 22" stroke="#475568" stroke-width="7"/><ellipse cx="69" cy="108" rx="33" ry="25" fill="#8b9aaa" stroke="${outline}" stroke-width="3"/><ellipse cx="70" cy="111" rx="22" ry="17" fill="#d9e3ea"/><circle cx="33" cy="34" r="15" fill="#778a9a" stroke="${outline}" stroke-width="3"/><circle cx="107" cy="34" r="15" fill="#778a9a" stroke="${outline}" stroke-width="3"/><circle cx="33" cy="34" r="8" fill="#e6c2c6"/><circle cx="107" cy="34" r="8" fill="#e6c2c6"/><path d="M24 64Q23 35 70 35Q117 35 116 64Q122 96 70 105Q18 96 24 64Z" fill="#a2afbb" stroke="${outline}" stroke-width="3"/><path d="M28 58Q51 46 66 64L66 82Q47 92 31 76ZM112 58Q89 46 74 64L74 82Q93 92 109 76Z" fill="#445067"/><ellipse cx="70" cy="88" rx="24" ry="13" fill="#dfebef"/><ellipse cx="70" cy="83" rx="6" ry="4" fill="#252c38"/>`},
+ 'flask-blue':flask('#29a9ff','#80e6ff'),
+ 'flask-purple':flask('#b458ed','#ecc1ff'),
+ dragon:{faceY:66,eyeX:20,faceColor:'#173c41',body:`<path d="M91 96Q130 91 127 66Q139 102 121 115Q109 127 85 120Z" fill="#3bb7a4" stroke="${outline}" stroke-width="3"/><path d="M42 88L15 69L18 105L47 109M98 88L125 69L122 105L93 109" fill="#a2d4f4" stroke="${outline}" stroke-width="3"/><ellipse cx="70" cy="108" rx="33" ry="25" fill="#32b69a" stroke="${outline}" stroke-width="3"/><ellipse cx="70" cy="112" rx="22" ry="15" fill="#f1db95"/><path d="M37 52Q22 26 39 15L53 40M103 52Q118 26 101 15L87 40" fill="#ffdb83" stroke="${outline}" stroke-width="3"/><path d="M24 61Q25 37 70 36Q115 37 116 61L116 80Q109 106 70 106Q30 106 24 80Z" fill="#45c9aa" stroke="${outline}" stroke-width="3"/><path d="M55 41l6-14 9 12 9-12 6 14" fill="#78e0aa" stroke="${outline}" stroke-width="2"/><ellipse cx="70" cy="89" rx="25" ry="12" fill="#a5efc2"/><circle cx="62" cy="83" r="2" fill="#387a70"/><circle cx="78" cy="83" r="2" fill="#387a70"/>`},
+};
+function flask(liquid:string,shine:string){
+ return {faceY:78,eyeX:19,faceColor:'#21304c',body:`<path d="M31 95L15 88Q8 96 29 107M109 95L125 88Q132 96 111 107" fill="${shine}" stroke="${outline}" stroke-width="4" stroke-linecap="round"/><path d="M51 25H89V48L119 99Q133 123 106 129H34Q7 123 21 99L51 48Z" fill="#dceeff" stroke="${outline}" stroke-width="3"/><path d="M35 78Q55 62 70 79Q91 94 105 76L119 104Q126 119 106 123H34Q14 120 22 104Z" fill="${liquid}"/><path d="M50 52L28 96" fill="none" stroke="white" opacity=".8" stroke-width="6" stroke-linecap="round"/><rect x="47" y="12" width="46" height="19" rx="6" fill="#b68e64" stroke="${outline}" stroke-width="3"/><path d="M53 18h34" stroke="#e4c3a0" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="99" r="5" fill="${shine}"/><circle cx="79" cy="114" r="3" fill="${shine}"/><path d="M37 126v6m66-6v6" stroke="${outline}" stroke-width="5" stroke-linecap="round"/>`};
+}
+export function avatarSvg(pack:PackId,state:AvatarState):string{
+ const v=shapes[normalizePack(pack)], y=v.faceY, left=70-v.eyeX,right=70+v.eyeX;
+ const sleepy=state==='sleeping'||state==='tired';
+ const sad=state==='hungry'||state==='sick'||state==='dirty';
+ const eyes=sleepy?`<path d="M${left-7} ${y}q7 6 14 0m${right-left-14} 0q7 6 14 0" fill="none" stroke="${v.faceColor}" stroke-width="3" stroke-linecap="round"/>`:
+ `<g fill="${v.faceColor}"><ellipse cx="${left}" cy="${y}" rx="7" ry="10"/><ellipse cx="${right}" cy="${y}" rx="7" ry="10"/></g><g fill="white"><circle cx="${left+2}" cy="${y-3}" r="2.5"/><circle cx="${right+2}" cy="${y-3}" r="2.5"/></g>`;
+ const mouth=state==='sleeping'?'<ellipse cx="70" cy="91" rx="4" ry="3" fill="#30344d"/>':`<path d="M63 ${y+15}q7 ${sad?-7:8} 14 0" stroke="${v.faceColor}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ const decoration:Partial<Record<AvatarState,string>>={
+ sleeping:'<text x="109" y="19" fill="#6475d1" stroke="white" stroke-width=".5" font-size="16" font-family="system-ui" font-weight="800">Zz</text>',
+ hungry:'<path d="M113 12Q121 3 129 12Q139 25 121 36Q103 25 113 12" fill="#ed695a" stroke="#903b46" stroke-width="2"/><path d="M121 11l5-7" stroke="#328c54" stroke-width="3"/>',
+ dirty:'<g fill="#92704b" opacity=".78"><circle cx="28" cy="85" r="5"/><circle cx="113" cy="101" r="7"/><circle cx="94" cy="119" r="4"/></g>',
+ sick:'<rect x="101" y="35" rx="4" width="25" height="13" transform="rotate(18 113 42)" fill="#f3e7d4" stroke="#bf987c"/><path d="M110 41h7m-3-3v6" stroke="#d65d65" stroke-width="2"/>',
+ playing:'<path d="M112 20l5 9 10 1-7 7 2 10-10-5-9 5 2-10-7-7 10-1z" fill="#ffbf3e" stroke="#c18a32"/><circle cx="24" cy="103" r="8" fill="#ff73a1" stroke="#bc4771"/>',
+ evolving:'<g fill="#ffcc57"><path d="M14 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M123 8l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M128 100l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>',
+ happy:'<path d="M117 25Q110 18 105 25Q100 33 117 44Q134 33 129 25Q124 18 117 25" fill="#ff9cba" opacity=".92"/>',
+ tired:'<path d="M122 11Q109 25 124 35Q100 34 104 16Q110 4 122 11" fill="#f3c554"/>',
+ };
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" aria-hidden="true" data-pack="${normalizePack(pack)}" data-state="${state}"><ellipse cx="70" cy="132" rx="43" ry="5" fill="#303c70" opacity=".14"/>${v.body}${eyes}${mouth}${decoration[state]||''}</svg>`;
+}

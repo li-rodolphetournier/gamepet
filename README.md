@@ -46,3 +46,11 @@ Le mode `floating` est indépendant de la mise en page. Sans cet attribut, le wi
 - La position, le mode réduit et les statistiques sont enregistrés sous le même `site-id` sur une même origine. Une seule instance globale par page est recommandée ; installer le composant sur toutes les pages du site. Éviter les conteneurs transformés ou avec overflow qui pourraient piéger un élément fixe. Les domaines différents restent indépendants.
 - La variable CSS `--gamepet-z-index` permet de placer le compagnon sous les menus et modales critiques du site.
 - Tester la navigation entre Options et Page de test via `npm run dev`. Les préférences d'apparence de cette démo sont également conservées localement. Les options de la démo ne sont pas un back-office WordPress ou Next.js.
+
+## Phase 3 — packs d'avatars
+Six mascottes vectorielles originales et transparentes : Pixel, renard, raton laveur, fiole bleue, fiole pourpre et dragon. Chacune représente neuf états : repos, heureux, faim, sommeil, jeu, sale, malade, fatigué et évolution. Les actions de jeu et changements de niveau déclenchent leur état animé temporaire. Le mode « mouvement réduit » est respecté.
+```html
+<game-pet floating site-id="mon-site" avatar-pack="fox"
+  avatar-states='{"idle":"/avatars/renard.webp","sleeping":"/avatars/renard-dort.webp"}'></game-pet>
+```
+Pour une image personnalisée, priorité à l'état exact, ensuite l'image `idle`, puis l'ancien attribut `avatar-url`, puis la mascotte intégrée. Une image introuvable déclenche le même repli. Les images sont affichées comme raster/image passive, jamais injectées dans le HTML. Les données PNG/WebP/JPEG intégrées sont limitées à 180 Ko par état ; les fichiers hébergés sont recommandés. Le paramètre `preview-mood` permet de visualiser un état sans modifier les statistiques.
