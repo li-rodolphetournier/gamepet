@@ -94,13 +94,22 @@ function readFields(){
  rules:{decay,sleepRecovery:input('rule-sleepRecovery').valueAsNumber,maxOfflineHours:input('rule-maxOfflineHours').valueAsNumber}});
 }
 const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
+let motionTest=false;
 function updateMotionInfo(){
- const info=$('motion-info'),state=select('preview-state').value;
+ const info=$('motion-info'),state=select('preview-state').value,button=$<HTMLButtonElement>('motion-test');
  const applicable=draft.pack==='fox'&&draft.avatarStyle==='cartoon'&&(state==='idle'||state==='sleeping');
- info.hidden=!applicable;
+ const canTest=applicable&&motionQuery.matches;
+ if(!canTest)motionTest=false;
+ const pet=preview.querySelector('game-pet');
+ if(pet?.hasAttribute('preview'))pet.toggleAttribute('allow-preview-motion',motionTest&&canTest);
+ info.hidden=!applicable;button.hidden=!canTest;
+ button.textContent=motionTest?'Arrêter le test des animations':'Tester les animations';
+ button.setAttribute('aria-pressed',String(motionTest));
  if(!applicable)return;
- info.textContent=motionQuery.matches?'Mouvement réduit activé : les animations sont désactivées par la préférence du navigateur.':state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,2 secondes.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).';
+ const detail=state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,2 secondes.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).';
+ info.textContent=canTest?(motionTest?'Test actif dans cet aperçu seulement. '+detail:'Mouvement réduit activé par ton système. Clique sur « Tester les animations » pour voir le mouvement dans cet aperçu uniquement.'):detail;
 }
+$('motion-test').addEventListener('click',()=>{motionTest=!motionTest;updateMotionInfo();});
 motionQuery.addEventListener('change',updateMotionInfo);
 function selectPreview(state:AvatarState){
  select('preview-state').value=state;
