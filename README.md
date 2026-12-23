@@ -54,3 +54,16 @@ Six mascottes vectorielles originales et transparentes : Pixel, renard, raton la
   avatar-states='{"idle":"/avatars/renard.webp","sleeping":"/avatars/renard-dort.webp"}'></game-pet>
 ```
 Pour une image personnalisée, priorité à l'état exact, ensuite l'image `idle`, puis l'ancien attribut `avatar-url`, puis la mascotte intégrée. Une image introuvable déclenche le même repli. Les images sont affichées comme raster/image passive, jamais injectées dans le HTML. Les données PNG/WebP/JPEG intégrées sont limitées à 180 Ko par état ; les fichiers hébergés sont recommandés. Le paramètre `preview-mood` permet de visualiser un état sans modifier les statistiques.
+
+## Phase 4 — administration et configuration
+`npm run dev` ouvre un panneau de configuration avec aperçu isolé, sélection des packs et états, import de PNG/WebP/JPEG, thème, couleur, identité par site, largeur, superposition, coin initial, visibilité, actions, jauges et règles de progression. Enregistrement dans le navigateur, import/export JSON de version 1. La page de test utilise uniquement les réglages enregistrés ; les changements en aperçu n'affectent pas la progression du joueur.
+
+`npm run build` produit le module autonome `dist/gamepet.js` et le panneau statique `dist/admin/`. L'administration **n'est pas un back-office authentifié** : elle peut être utilisée hors production, ou hébergée derrière une protection assurée par ton CMS/serveur. Exporter le JSON, puis héberger le fichier et le module sur le site (pas de données personnelles ni de progression dans cette configuration). Pour installer sur toutes les pages, placer ce code dans le layout global / footer une seule fois :
+
+```html
+<script type="module">
+  import { mountGamePetFromFile } from '/assets/gamepet.js';
+  mountGamePetFromFile('/assets/gamepet-mon-site.json').catch(console.error);
+</script>
+```
+Le JSON est chargé depuis la même origine et validé. Chaque site peut utiliser sa configuration propre. Aucun serveur n'est nécessaire pour faire évoluer l'animal ; les réglages initiaux ne remplacent pas un état joueur déjà sauvegardé. Le stockage IndexedDB, le vrai back-office WordPress et le wrapper Next.js restent des phases futures.

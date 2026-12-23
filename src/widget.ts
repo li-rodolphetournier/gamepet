@@ -1,6 +1,7 @@
 import {advance,createPet,interact,level,mood,restorePet,STAT_KEYS,type Action,type PetState,type Stat,type Rules} from './engine.ts';
 import {DEFAULT_PLACEMENT,readPlacement,toPixels,fromPixels,type Placement} from './placement.ts';
 import {avatarSvg,normalizePack,safeImage,normalizeImages,avatarCandidates,resolveAvatarState,isAvatarState,type AvatarState} from './avatars.ts';
+import {configAttributes,initialCorner,normalizeConfig,parseConfig} from './settings.ts';
 
 const labels:Record<Stat,[string,string]>={satiety:['Satiété','🍎'],happiness:['Bonheur','⭐'],energy:['Énergie','⚡'],cleanliness:['Propreté','💧'],health:['Santé','❤️'],affection:['Affection','💜']};
 const actions:[Action,string,string][]=[['feed','Nourrir','🍎'],['play','Jouer','🎲'],['wash','Laver','💧'],['sleep','Dormir','🌙'],['wake','Réveiller','☀️'],['pet','Câliner','💜'],['heal','Soigner','🩹']];
@@ -21,8 +22,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px} h2
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}button{font:inherit;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);cursor:pointer;touch-action:manipulation;padding:7px 3px;font-weight:700;font-size:12px;transition:box-shadow .15s,transform .15s}button:hover{box-shadow:0 3px 8px #545ed633;transform:translateY(-1px)}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{opacity:.45;cursor:default;transform:none}button[hidden]{display:none}button .icon{font-size:18px;display:block}button .action-text{font-size:12px;display:block}
 .note{font-size:12px;color:var(--muted);margin:10px 0 0;min-height:34px}.save{font-size:11px;color:var(--muted);margin:0}.xp{font-size:11px;color:var(--muted)}
 @media(max-width:300px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.float-tools{display:none}
-:host([floating]){position:fixed;left:0;top:0;z-index:var(--gamepet-z-index,1000);width:min(224px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);pointer-events:none;isolation:isolate}
+.float-tools{display:none}:host([hide-stats]) .stats,:host([hide-actions]) .actions{display:none}
+:host([floating]){position:fixed;left:0;top:0;z-index:var(--gamepet-z-index,1000);width:min(var(--gamepet-width,224px),calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);pointer-events:none;isolation:isolate}
+:host([preview][floating]){position:relative;left:auto;top:auto;transform:none;width:min(var(--gamepet-width,224px),100%);pointer-events:auto;z-index:auto}
+:host([preview][floating][data-minimized]){width:92px}
+:host([preview][floating]) #drag{display:none}
 :host([floating]) .pet{padding:5px;border:none;background:transparent;box-shadow:none;border-radius:12px;max-height:calc(100dvh - 16px);overflow-y:auto;scrollbar-width:thin}
 :host([floating]) header{justify-content:flex-end;gap:4px}
 :host([floating]) header>div:first-child{margin-right:auto;min-width:0;background:var(--bg);border-radius:8px;padding:2px 6px}
@@ -91,17 +95,19 @@ export class GamePet extends HTMLElement {
     }
   };
   private get floating(){return this.hasAttribute('floating');}
+  private get preview(){return this.hasAttribute('preview');}
   private get placementKey(){return this.key+':placement';}
   private viewport(){return {width:document.documentElement.clientWidth,height:window.innerHeight};}
   private box(){return {width:this.offsetWidth,height:this.offsetHeight};}
   private loadPlacement(){
-    const fallback={...DEFAULT_PLACEMENT,minimized:this.hasAttribute('start-minimized')};
+    const fallback={...DEFAULT_PLACEMENT,...initialCorner(this.getAttribute('start-corner')),minimized:this.hasAttribute('start-minimized')};
+    if(this.preview){this.placement=fallback;return;}
     try{this.placement=readPlacement(JSON.parse(localStorage.getItem(this.placementKey)||'null'),fallback);}
     catch{this.placement=fallback;}
   }
-  private savePlacement(){try{localStorage.setItem(this.placementKey,JSON.stringify(this.placement));}catch{/* memory fallback */}}
+  private savePlacement(){if(this.preview)return;try{localStorage.setItem(this.placementKey,JSON.stringify(this.placement));}catch{/* memory fallback */}}
   private position=()=>{
-    if(!this.floating||!this.isConnected)return;
+    if(!this.floating||this.preview||!this.isConnected)return;
     const pos=toPixels(this.placement,this.viewport(),this.box());
     this.style.transform='translate3d('+pos.x+'px,'+pos.y+'px,0)';
   };
@@ -146,6 +152,7 @@ export class GamePet extends HTMLElement {
   private initFloating(){
     if(!this.floating)return;
     this.loadPlacement();
+    if(this.preview){this.placement.minimized=false;this.root.querySelector('#toggle')!.addEventListener('click',this.toggle);this.renderPlacement();return;}
     const drag=this.root.querySelector<HTMLButtonElement>('#drag')!;
     drag.addEventListener('pointerdown',this.startDrag);drag.addEventListener('pointermove',this.drag);
     for(const ev of ['pointerup','pointercancel','lostpointercapture'] as const)drag.addEventListener(ev,this.endDrag);
@@ -162,7 +169,10 @@ export class GamePet extends HTMLElement {
     this.key='gamepet:v1:'+site;
     try{const r=JSON.parse(this.getAttribute('rules')||'{}');this.rules=r&&typeof r==='object'?r:{};}catch{this.rules={};}
     const accent=this.getAttribute('accent');
-    if(accent&&/^#[a-fA-F0-9]{6}$/.test(accent)) this.style.setProperty('--accent',accent);
+    if(accent&&/^#[a-fA-F0-9]{6}$/.test(accent)){this.style.setProperty('--accent',accent);this.style.setProperty('--bar',accent);}
+    const width=this.getAttribute('widget-width'),z=this.getAttribute('z-index');
+    if(width&&/^\d+$/.test(width))this.style.setProperty('--gamepet-width',Math.min(360,Math.max(180,Number(width)))+'px');
+    if(z&&/^\d+$/.test(z))this.style.setProperty('--gamepet-z-index',String(Math.min(100000,Math.max(1,Number(z)))));
     this.state=this.read()||createPet(this.getAttribute('pet-name')||'Pixel');
     this.state=advance(this.state,Date.now(),this.rules);this.write();
     this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div><div class="float-tools"><button type="button" id="drag" aria-label="Déplacer GamePet avec la souris, le doigt ou les flèches" title="Déplacer">⠿</button><button type="button" id="toggle" aria-controls="pet-details" aria-expanded="true" aria-label="Réduire GamePet" title="Réduire GamePet">−</button></div></header><div class="scene"><div class="art"><div class="fallback"></div><img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /></div><div class="mood"></div><div class="xp"></div></div><div id="pet-details"><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}" title="${l}" aria-label="${l}"><span class="icon" aria-hidden="true">${i}</span><span class="action-text">${l}</span></button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></div></section>`;
@@ -192,8 +202,8 @@ export class GamePet extends HTMLElement {
     this.touchTap=undefined;this.lastTouch=undefined;
     window.removeEventListener('storage',this.onStorage);document.removeEventListener('visibilitychange',this.onVisibility);
   }
-  private read():PetState|null{try{const v=localStorage.getItem(this.key);return v?restorePet(JSON.parse(v)):null;}catch{this.storageAvailable=false;return null;}}
-  private write(){try{localStorage.setItem(this.key,JSON.stringify(this.state));}catch{this.storageAvailable=false;}}
+  private read():PetState|null{if(this.preview)return null;try{const v=localStorage.getItem(this.key);return v?restorePet(JSON.parse(v)):null;}catch{this.storageAvailable=false;return null;}}
+  private write(){if(this.preview)return;try{localStorage.setItem(this.key,JSON.stringify(this.state));}catch{this.storageAvailable=false;}}
   private refresh(){const stored=this.read();if(stored&&stored.updatedAt>=this.state.updatedAt)this.state=stored;this.state=advance(this.state,Date.now(),this.rules);this.write();this.render();}
   private onVisibility=()=>{if(!document.hidden)this.refresh();};
   private onStorage=(e:StorageEvent)=>{if(e.key===this.key){const s=this.read();if(s&&s.updatedAt>=this.state.updatedAt){this.state=s;this.render();}}};
@@ -252,7 +262,27 @@ export class GamePet extends HTMLElement {
       b.disabled=this.state.sleeping&&a!=='wake';
     }
     this.root.querySelector('.note')!.textContent=this.note||'Prends soin de ton petit compagnon.';
-    this.root.querySelector('.save')!.textContent=this.storageAvailable?'Sauvegarde locale · pas de compte':'Sauvegarde indisponible sur ce navigateur';
+    this.root.querySelector('.save')!.textContent=this.preview?'Aperçu · aucune progression enregistrée':this.storageAvailable?'Sauvegarde locale · pas de compte':'Sauvegarde indisponible sur ce navigateur';
   }
 }
 if(!customElements.get('game-pet'))customElements.define('game-pet',GamePet);
+
+/** Instantiate once, in the global layout; returns null when disabled. */
+export function mountGamePet(input:unknown,parent:HTMLElement=document.body,preview=false):GamePet|null {
+ const config=normalizeConfig(input);
+ if(!config.enabled&&!preview)return null;
+ const element=document.createElement('game-pet') as GamePet;
+ const attrs=configAttributes(config);
+ for(const [name,value] of Object.entries(attrs))element.setAttribute(name,value);
+ if(preview)element.setAttribute('preview','');
+ parent.append(element);
+ return element;
+}
+/** Load a versioned configuration file. No account or network is needed for the pet itself. */
+export async function mountGamePetFromFile(url:string,parent:HTMLElement=document.body):Promise<GamePet|null>{
+ const parsed=new URL(url,document.baseURI);
+ if(parsed.origin!==location.origin)throw new Error('Le fichier de configuration doit être hébergé sur le même domaine.');
+ const response=await fetch(parsed,{credentials:'same-origin'});
+ if(!response.ok)throw new Error('Configuration GamePet indisponible.');
+ return mountGamePet(parseConfig(await response.text()),parent);
+}

@@ -1,0 +1,117 @@
+import {mountGamePet} from './widget.ts';
+import {AVATAR_STATES,PACKS,avatarSvg,MAX_IMAGE_BYTES,safeImage,type AvatarState,type PackId} from './avatars.ts';
+import {defaultConfig,normalizeConfig,parseConfig,type GamePetConfig} from './settings.ts';
+import {readDemoConfig,saveDemoConfig} from './demo-storage.ts';
+
+const $=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
+const input=(id:string)=>$<HTMLInputElement>(id);
+const select=(id:string)=>$<HTMLSelectElement>(id);
+const status=$<HTMLElement>('status');
+const form=$<HTMLFormElement>('settings');
+const preview=$<HTMLElement>('preview');
+let current=readDemoConfig();
+let draft=normalizeConfig(current);
+let images={...draft.avatars};
+let generation=0;
+const states:Record<AvatarState,string>={idle:'Repos / par défaut',happy:'Heureux',hungry:'Faim',sleeping:'Sommeil',playing:'Jeu',dirty:'Sale',sick:'Malade',tired:'Fatigué',evolving:'Évolution'};
+const rules:Record<string,string>={satiety:'Satiété / h',happiness:'Bonheur / h',energy:'Énergie / h',cleanliness:'Propreté / h',affection:'Affection / h',sleepRecovery:'Récupération sommeil / h',maxOfflineHours:'Absence maximale (h)'};
+function message(s:string,error=false){status.textContent=s;status.dataset.error=String(error);}
+for(const pack of PACKS){
+ const option=document.createElement('option');option.value=pack.id;option.textContent=pack.name;select('pack').append(option);
+ const btn=document.createElement('button');btn.type='button';btn.className='pack-card';btn.dataset.pack=pack.id;btn.setAttribute('aria-pressed','false');
+ const picture=document.createElement('span');picture.className='pack-picture';picture.innerHTML=avatarSvg(pack.id,'happy');
+ const name=document.createElement('strong');name.textContent=pack.name;
+ const desc=document.createElement('small');desc.textContent=pack.description;
+ btn.append(picture,name,desc);
+ btn.addEventListener('click',()=>{select('pack').value=pack.id;input('accent').value=pack.accent;update();});$('packs').append(btn);
+}
+for(const state of AVATAR_STATES){
+ const o=document.createElement('option');o.value=state;o.textContent=states[state];select('preview-state').append(o);
+ const row=document.createElement('div');row.className='avatar-row';
+ const label=document.createElement('label');label.htmlFor='url-'+state;label.textContent=states[state];
+ const field=document.createElement('input');field.type='text';field.id='url-'+state;field.placeholder='https://… ou /images/avatar.webp';field.maxLength=2048;
+ field.addEventListener('change',()=>{
+   const value=field.value.trim();
+   if(value&&!safeImage(value,document.baseURI)){field.value='';message('URL non autorisée : '+states[state]+'.',true);}
+   if(field.value)images[state]=field.value;else delete images[state];
+   update();
+ });
+ const upload=document.createElement('input');upload.type='file';upload.id='file-'+state;upload.accept='image/png,image/webp,image/jpeg';upload.setAttribute('aria-label','Importer '+states[state]);
+ upload.addEventListener('change',async()=>{
+   const file=upload.files?.[0];if(!file)return;
+   const epoch=generation;
+   try{
+    if(!['image/png','image/webp','image/jpeg'].includes(file.type)||file.size>MAX_IMAGE_BYTES)throw new Error('Choisis un PNG, WebP ou JPEG de 180 Ko maximum.');
+    // Decode before accepting; reject broken assets, not only their extension/MIME.
+    const bitmap=await createImageBitmap(file);
+    try{if(bitmap.width>2048||bitmap.height>2048)throw new Error('Image de 2048 × 2048 pixels maximum.');}finally{bitmap.close();}
+    const data=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});
+    if(epoch!==generation)return;
+    if(!safeImage(data,document.baseURI))throw new Error('Image non valide.');
+    images[state]=data;field.value='';update();message(states[state]+' : image locale chargée. Enregistre ou exporte la configuration.');
+   }catch(e){if(epoch===generation)message(e instanceof Error?e.message:'Image invalide.',true);}
+   finally{upload.value='';}
+ });
+ const clear=document.createElement('button');clear.type='button';clear.className='secondary small';clear.textContent='Effacer';clear.addEventListener('click',()=>{generation++;delete images[state];field.value='';update();});
+ const mark=document.createElement('small');mark.id='mark-'+state;
+ row.append(label,field,upload,clear,mark);$('custom-avatars').append(row);
+}
+for(const [key,labelText] of Object.entries(rules)){
+ const wrapper=document.createElement('label');wrapper.textContent=labelText;
+ const field=document.createElement('input');field.id='rule-'+key;field.type='number';field.min=key==='maxOfflineHours'?'1':'0';field.max=key==='maxOfflineHours'?'168':'100';field.step='1';
+ wrapper.append(field);$('rule-fields').append(wrapper);
+}
+function showFields(config:GamePetConfig){
+ generation++;draft=normalizeConfig(config);images={...draft.avatars};
+ for(const key of ['siteId','name','accent','width','zIndex'] as const)input(key).value=String(draft[key]);
+ input('avatarUrl').value=draft.avatarUrl.startsWith('data:')?'':draft.avatarUrl;
+ for(const key of ['theme','pack','corner'] as const)select(key).value=draft[key];
+ for(const key of ['enabled','floating','startMinimized','showStats','showActions'] as const)input(key).checked=draft[key];
+ for(const state of AVATAR_STATES){const value=images[state]||'';input('url-'+state).value=value.startsWith('data:')?'':value;input('file-'+state).value='';}
+ for(const [key,value] of Object.entries(draft.rules.decay))input('rule-'+key).value=String(value);
+ input('rule-sleepRecovery').value=String(draft.rules.sleepRecovery);
+ input('rule-maxOfflineHours').value=String(draft.rules.maxOfflineHours);
+ drawPreview();
+}
+function readFields(){
+ const decay=Object.fromEntries(['satiety','happiness','energy','cleanliness','affection'].map(k=>[k,input('rule-'+k).valueAsNumber]));
+ const avatarUrl=input('avatarUrl').value.trim()|| (draft.avatarUrl.startsWith('data:')?draft.avatarUrl:'');
+ return normalizeConfig({version:1,siteId:input('siteId').value,name:input('name').value,accent:input('accent').value,
+ width:input('width').valueAsNumber,zIndex:input('zIndex').valueAsNumber,theme:select('theme').value,pack:select('pack').value,corner:select('corner').value,
+ enabled:input('enabled').checked,floating:input('floating').checked,startMinimized:input('startMinimized').checked,
+ showStats:input('showStats').checked,showActions:input('showActions').checked,avatars:images,avatarUrl,
+ rules:{decay,sleepRecovery:input('rule-sleepRecovery').valueAsNumber,maxOfflineHours:input('rule-maxOfflineHours').valueAsNumber}});
+}
+function drawPreview(){
+ for(const button of $('packs').querySelectorAll<HTMLButtonElement>('.pack-card'))button.setAttribute('aria-pressed',String(button.dataset.pack===draft.pack));
+ for(const state of AVATAR_STATES)$('mark-'+state).textContent=images[state]?.startsWith('data:')?'Image locale intégrée':images[state]?'Image externe renseignée':'Mascotte intégrée / repli';
+ preview.replaceChildren();
+ const pet=mountGamePet({...draft,enabled:true},preview,true);
+ pet?.setAttribute('preview-mood',select('preview-state').value);
+ $('preview-description').textContent=(draft.enabled?'Widget activé':'Widget désactivé sur le site')+' · '+(draft.floating?'Flottant':'Intégré')+' · '+draft.width+' px';
+ $('summary').textContent=JSON.stringify(draft,(key,value)=>typeof value==='string'&&value.startsWith('data:')?'[image intégrée, '+Math.round(value.length/1024)+' Ko encodés]':value,2);
+}
+function update(){draft=readFields();drawPreview();}
+form.addEventListener('input',e=>{const target=e.target;if(target instanceof HTMLInputElement&&(target.type==='file'||target.id.startsWith('url-')))return;update();});
+form.addEventListener('submit',e=>{
+ e.preventDefault();update();
+ if(!form.reportValidity())return;
+ try{saveDemoConfig(draft);current=normalizeConfig(draft);showFields(current);message('Configuration enregistrée dans ce navigateur. La page de test l’utilise maintenant.');}
+ catch{message('Stockage local saturé ou indisponible. Exporte la configuration pour ne rien perdre.',true);}
+});
+$('revert').addEventListener('click',()=>{showFields(current);message('Modifications non enregistrées annulées.');});
+$('defaults').addEventListener('click',()=>{showFields(defaultConfig());message('Valeurs par défaut chargées. Enregistre pour les appliquer.');});
+$('export').addEventListener('click',()=>{
+ update();
+ const blob=new Blob([JSON.stringify(draft,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='gamepet-'+draft.siteId+'.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),2000);
+ message('Fichier de configuration exporté. Il contient les réglages, pas la progression.');
+});
+input('import').addEventListener('change',async()=>{
+ const file=input('import').files?.[0];if(!file)return;
+ try{if(file.size>3_000_000)throw new Error('Fichier trop volumineux.');showFields(parseConfig(await file.text()));message('Configuration importée dans le formulaire. Enregistre pour l’appliquer.');}
+ catch(e){message(e instanceof Error?e.message:'Fichier non valide.',true);}
+ finally{input('import').value='';}
+});
+select('preview-state').addEventListener('change',()=>preview.querySelector('game-pet')?.setAttribute('preview-mood',select('preview-state').value));
+showFields(current);

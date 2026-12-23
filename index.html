@@ -1,16 +1,20 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>GamePet | Options du compagnon</title>
-<link rel="stylesheet" href="/demo.css"/>
-</head>
-<body>
-<nav><strong>GamePet</strong><a aria-current="page" href="/">Options</a><a href="/exemple.html">Page de test →</a></nav>
-<main><div class="tag">Prototype · Projet indépendant</div><h1>Ton compagnon,<br>partout avec toi.</h1><p>Personnalise Pixel, puis change de page : son état, sa position et ses réglages restent dans ton navigateur.</p>
-<section class="info"><h2>Options d'apparence</h2><label for="theme">Apparence</label><select id="theme"><option value="light">Claire</option><option value="dark">Sombre</option><option value="auto">Automatique</option></select><label for="pack">Mascotte intégrée</label><select id="pack"><option value="pixel">Pixel</option><option value="fox">Renard</option><option value="raccoon">Raton laveur</option><option value="flask-blue">Fiole bleue</option><option value="flask-purple">Fiole pourpre</option><option value="dragon">Dragon</option></select><label for="avatar">URL d'un avatar (optionnel)</label><input id="avatar" type="url" placeholder="https://..."/><button type="button" id="apply">Appliquer</button><small>Une image PNG ou WebP transparente est idéale. Ces options sont locales à la démonstration.</small></section>
-<section class="info"><h2>Le widget flottant</h2><p>Glisse le petit bouton ⠿ pour déplacer Pixel. Les flèches du clavier fonctionnent aussi lorsque ce bouton a le focus. Clique sur − pour réduire le compagnon et + pour le réafficher.</p><a class="link" href="/exemple.html">Essayer sur une autre page</a></section>
-</main>
-<game-pet floating site-id="demo" pet-name="Pixel" theme="light"></game-pet>
-<script type="module" src="/src/demo.ts"></script>
-</body></html>
+<html lang="fr"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>GamePet | Administration locale</title><link rel="stylesheet" href="/demo.css"/></head>
+<body><nav><strong>GamePet</strong><a aria-current="page" href="./">Administration</a><a href="./exemple.html">Page de test →</a></nav>
+<main class="admin"><div class="tag">Configuration de site · Prototype</div><h1>Crée ton compagnon.</h1><p>Choisis un univers et ses paramètres. L'aperçu ne touche pas à la progression du joueur. Enregistre tes réglages localement ou exporte un JSON pour ton site.</p>
+<div class="admin-grid"><form id="settings">
+<section class="info"><h2>1. Identité et affichage</h2><div class="fields">
+<label>Identifiant du site<input id="siteId" required maxlength="64" pattern="[A-Za-z0-9_-]+" /></label>
+<label>Nom initial du compagnon<input id="name" required maxlength="24"/></label>
+<label>Apparence<select id="theme"><option value="light">Claire</option><option value="dark">Sombre</option><option value="auto">Automatique</option></select></label>
+<label>Couleur d'accent<input id="accent" type="color"/></label>
+<label>Coin initial<select id="corner"><option value="bottom-right">Bas droite</option><option value="bottom-left">Bas gauche</option><option value="top-right">Haut droite</option><option value="top-left">Haut gauche</option></select></label>
+<label>Largeur flottante (px)<input id="width" type="number" min="180" max="360" step="1" required/></label>
+<label>Niveau de superposition<input id="zIndex" type="number" min="1" max="100000" required/></label>
+</div><div class="checks"><label><input id="enabled" type="checkbox"/> Activer le compagnon</label><label><input id="floating" type="checkbox"/> Flottant et déplaçable</label><label><input id="startMinimized" type="checkbox"/> Démarrer réduit</label><label><input id="showStats" type="checkbox"/> Jauges visibles</label><label><input id="showActions" type="checkbox"/> Actions visibles</label></div><small>La position choisie par le joueur et le nom de son animal existant sont conservés. Le coin et le nom initiaux concernent les nouveaux joueurs.</small></section>
+<section class="info"><h2>2. Packs d'avatars</h2><p>Six personnages originaux, chacun avec neuf états.</p><div id="packs" class="pack-grid"></div><label for="pack">Mascotte active</label><select id="pack"></select><details><summary>Importer mes propres images pour chaque état</summary><p>PNG, WebP ou JPEG, transparence recommandée, 180 Ko et 2048 px maximum par fichier local. Une URL d'image hébergée fonctionne aussi. L'image Repos sert de repli.</p><label>Ancienne URL d'avatar unique (facultatif)<input type="text" id="avatarUrl" maxlength="2048" placeholder="/images/mascotte.webp"/></label><div id="custom-avatars"></div></details></section>
+<section class="info"><h2>3. Rythme du jeu</h2><p>Régle les besoins perdus par heure et le temps de rattrapage hors ligne.</p><div id="rule-fields" class="fields"></div><small>0 = aucune perte sur ce besoin ; la santé varie selon les besoins critiques. Les valeurs sont bornées dans le moteur.</small></section>
+<section class="info"><h2>4. Sauvegarder et exporter</h2><div class="button-row"><button type="submit">Enregistrer localement</button><button type="button" class="secondary" id="export">Exporter JSON</button><button type="button" class="secondary" id="revert">Annuler les modifications</button><button type="button" class="secondary" id="defaults">Valeurs par défaut</button></div><label>Importer une configuration GamePet JSON<input type="file" id="import" accept=".json,application/json"/></label><p id="status" role="status" aria-live="polite"></p><small>Ce panneau fonctionne dans ton navigateur, sans authentification ni serveur. Ne pas l'exposer comme un back-office sécurisé ; pour WordPress ou Next.js, héberge le JSON exporté et protège ton espace d'administration.</small></section>
+</form>
+<aside class="preview-col"><section class="info"><h2>Aperçu en direct</h2><label>État à prévisualiser<select id="preview-state"></select></label><p id="preview-description"></p><div id="preview"></div><a class="link" href="./exemple.html">Tester le widget enregistré ↗</a></section><details class="info"><summary>Configuration JSON</summary><pre id="summary"></pre></details></aside></div>
+</main><script type="module" src="/src/admin.ts"></script></body></html>
