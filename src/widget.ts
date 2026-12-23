@@ -1,8 +1,8 @@
 import {advance,createPet,interact,level,mood,restorePet,STAT_KEYS,type Action,type PetState,type Stat,type Rules} from './engine.ts';
 import {DEFAULT_PLACEMENT,readPlacement,toPixels,fromPixels,type Placement} from './placement.ts';
 import {avatarSvg,normalizePack,safeImage,normalizeImages,avatarCandidates,resolveAvatarState,isAvatarState,type AvatarState} from './avatars.ts';
-import {avatarArtUrl} from './avatar-art.ts';
-import {normalizeStyle,STATE_BADGES} from './avatar-styles.ts';
+import {avatarArtUrl,avatarPoseUrl} from './avatar-art.ts';
+import {normalizeStyle,STATE_BADGES,posePosition} from './avatar-styles.ts';
 import {configAttributes,initialCorner,normalizeConfig,parseConfig} from './settings.ts';
 
 const labels:Record<Stat,[string,string]>={satiety:['Satiété','🍎'],happiness:['Bonheur','⭐'],energy:['Énergie','⚡'],cleanliness:['Propreté','💧'],health:['Santé','❤️'],affection:['Affection','💜']};
@@ -16,8 +16,8 @@ const sheet = `
 *{box-sizing:border-box} .pet{border:1px solid var(--line);background:var(--bg);border-radius:25px;padding:17px;box-shadow:0 12px 30px #152b5020}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px} h2{font-size:20px;margin:0;overflow-wrap:anywhere} .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:800}.level{background:var(--panel);border-radius:999px;padding:7px 10px;white-space:nowrap;font-weight:800}
 .scene{position:relative;display:grid;place-items:center;min-height:180px;background:radial-gradient(ellipse at 50% 70%,#7cc4ff33,transparent 70%),var(--panel);border-radius:19px;margin:13px 0 10px;overflow:hidden;padding:15px 8px 8px}
-.art{width:136px;height:136px;display:grid;place-items:center;animation:bob 3s ease-in-out infinite}.art{position:relative}.art .fallback{width:100%;height:100%;grid-area:1/1}.state-badge{position:absolute;right:0;top:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:800;box-shadow:0 2px 6px #32325c26}.state-badge[hidden]{display:none}.art svg,.art img{width:100%;height:100%;object-fit:contain;grid-area:1/1}.art .fallback[hidden]{display:none}.art img[hidden],.art svg[hidden]{display:none}
-.scene[data-mood=sleeping] .art{animation:none;transform:rotate(-8deg) translateY(6px)}.scene[data-mood=playing] .art{animation:hop .65s ease-in-out infinite}.scene[data-mood=evolving] .art{animation:glow 1s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-8px) rotate(7deg)}}@keyframes glow{50%{transform:scale(1.09)}}
+.art{width:136px;height:136px;display:grid;place-items:center;animation:bob 3s ease-in-out infinite}.art{position:relative}.art .fallback{width:100%;height:100%;grid-area:1/1}.raster{width:100%;height:100%;grid-area:1/1;position:relative;overflow:hidden}.art .raster img.pose-atlas{position:absolute;width:300%;height:300%;max-width:none;object-fit:fill;left:var(--pose-left,0%);top:var(--pose-top,0%)}.raster[hidden]{display:none}.state-badge{position:absolute;right:0;top:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:800;box-shadow:0 2px 6px #32325c26}.state-badge[hidden]{display:none}.art svg,.art img{width:100%;height:100%;object-fit:contain;grid-area:1/1}.art .fallback[hidden]{display:none}.art img[hidden],.art svg[hidden]{display:none}
+.scene[data-mood=sleeping] .art{animation:none}.scene[data-mood=playing] .art{animation:hop .65s ease-in-out infinite}.scene[data-mood=evolving] .art{animation:glow 1s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-8px) rotate(7deg)}}@keyframes glow{50%{transform:scale(1.09)}}
 @keyframes bob{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.art,.scene[data-mood] .art{animation:none}}
 .mood{font-weight:750;margin:4px 0 2px;color:var(--ink)}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:14px 0}
 .stat{min-width:0}.stat label{display:flex;justify-content:space-between;gap:4px;font-size:12px}.stat b{font-variant-numeric:tabular-nums}progress{display:block;width:100%;height:8px;margin:4px 0;border:0;border-radius:20px;overflow:hidden;appearance:none;background:var(--track)}progress::-webkit-progress-bar{background:var(--track)}progress::-webkit-progress-value{background:var(--bar);border-radius:20px}progress::-moz-progress-bar{background:var(--bar);border-radius:20px}.stat[data-low=true] progress::-webkit-progress-value{background:#e77667}.stat[data-low=true] progress::-moz-progress-bar{background:#e77667}
@@ -177,7 +177,7 @@ export class GamePet extends HTMLElement {
     if(z&&/^\d+$/.test(z))this.style.setProperty('--gamepet-z-index',String(Math.min(100000,Math.max(1,Number(z)))));
     this.state=this.read()||createPet(this.getAttribute('pet-name')||'Pixel');
     this.state=advance(this.state,Date.now(),this.rules);this.write();
-    this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div><div class="float-tools"><button type="button" id="drag" aria-label="Déplacer GamePet avec la souris, le doigt ou les flèches" title="Déplacer">⠿</button><button type="button" id="toggle" aria-controls="pet-details" aria-expanded="true" aria-label="Réduire GamePet" title="Réduire GamePet">−</button></div></header><div class="scene"><div class="art"><div class="fallback"></div><img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /><span class="state-badge" hidden aria-hidden="true"></span></div><div class="mood"></div><div class="xp"></div></div><div id="pet-details"><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}" title="${l}" aria-label="${l}"><span class="icon" aria-hidden="true">${i}</span><span class="action-text">${l}</span></button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></div></section>`;
+    this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div><div class="float-tools"><button type="button" id="drag" aria-label="Déplacer GamePet avec la souris, le doigt ou les flèches" title="Déplacer">⠿</button><button type="button" id="toggle" aria-controls="pet-details" aria-expanded="true" aria-label="Réduire GamePet" title="Réduire GamePet">−</button></div></header><div class="scene"><div class="art"><div class="fallback"></div><div class="raster" hidden><img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /></div><span class="state-badge" hidden aria-hidden="true"></span></div><div class="mood"></div><div class="xp"></div></div><div id="pet-details"><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}" title="${l}" aria-label="${l}"><span class="icon" aria-hidden="true">${i}</span><span class="action-text">${l}</span></button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></div></section>`;
     this.root.addEventListener('click',this.suppressTouchClick,true);
     this.root.addEventListener('click',this.onClick);
     this.root.addEventListener('pointerdown',this.touchStart as EventListener);
@@ -219,7 +219,7 @@ export class GamePet extends HTMLElement {
     this.state=r.pet;
     if(r.accepted){
       if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);
-      this.transient=level(this.state)>beforeLevel?'evolving':a==='play'?'playing':undefined;
+      this.transient=level(this.state)>beforeLevel?'evolving':a==='play'?'playing':a==='sleep'?undefined:'happy';
       if(this.transient)this.transientTimer=window.setTimeout(()=>{this.transient=undefined;this.render();},2500);
     }
     this.note=r.accepted?(a==='sleep'?'Bonne nuit !':a==='wake'?'Bonjour !':'Bien joué !'):feedback[r.reason!];
@@ -234,9 +234,12 @@ export class GamePet extends HTMLElement {
     const pack=normalizePack(this.getAttribute('avatar-pack'));
     const style=normalizeStyle(this.getAttribute('avatar-style'));
     const art=avatarArtUrl(style,pack);
+    const atlas=avatarPoseUrl(style,pack);
+    const raster=this.root.querySelector<HTMLElement>('.raster')!;
     const badge=this.root.querySelector<HTMLElement>('.state-badge')!;
     let raw:unknown={};try{raw=JSON.parse(this.getAttribute('avatar-states')||'{}');}catch{/* fallback */}
     const candidates=avatarCandidates(normalizeImages(raw,document.baseURI),state,safeImage(this.getAttribute('avatar-url'),document.baseURI));
+    if(atlas&&!candidates.includes(atlas))candidates.push(atlas);
     if(art&&!candidates.includes(art))candidates.push(art);
     const signature=JSON.stringify([pack,style,state,candidates]);
     if(signature===this.avatarSignature)return;
@@ -244,11 +247,17 @@ export class GamePet extends HTMLElement {
     const request=++this.imageRequest;
     // The fallback SVG is generated exclusively from our own constant shapes, not from user markup.
     fallback.innerHTML=avatarSvg(pack,state);
-    fallback.hidden=false;img.hidden=true;badge.hidden=true;
+    fallback.hidden=false;img.hidden=true;raster.hidden=true;badge.hidden=true;
     const tryNext=(index:number)=>{
       if(request!==this.imageRequest)return;
       if(index>=candidates.length){img.onload=null;img.onerror=null;img.removeAttribute('src');return;}
-      const show=()=>{if(request===this.imageRequest){img.hidden=false;fallback.hidden=true;badge.textContent=STATE_BADGES[state];badge.hidden=candidates[index]!==art||!STATE_BADGES[state];}};
+      const show=()=>{if(request===this.imageRequest){
+        const isAtlas=candidates[index]===atlas;
+        img.classList.toggle('pose-atlas',isAtlas);
+        if(isAtlas){const pos=posePosition(state);img.style.setProperty('--pose-left',pos.left);img.style.setProperty('--pose-top',pos.top);}
+        img.hidden=false;raster.hidden=false;fallback.hidden=true;
+        badge.textContent=STATE_BADGES[state];badge.hidden=candidates[index]!==art||!STATE_BADGES[state];
+      }};
       if(img.src===candidates[index]&&img.complete&&img.naturalWidth>0){show();return;}
       img.onload=show;
       img.onerror=()=>tryNext(index+1);

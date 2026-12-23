@@ -14,3 +14,13 @@ export function artPath(style:AvatarStyle,pack:PackId):string|null {
  return s==='vector'?null:s+'/'+normalizePack(pack)+'.webp';
 }
 export const STATE_BADGES:Record<AvatarState,string>={idle:'',happy:'♥',hungry:'🍎',sleeping:'Zz',playing:'⭐',dirty:'💧',sick:'✚',tired:'☾',evolving:'✨'};
+
+export const POSE_STATES=['idle','happy','hungry','sleeping','playing','dirty','sick','tired','evolving'] as const;
+export type PoseState=typeof POSE_STATES[number];
+export function posePath(style:AvatarStyle,pack:PackId):string|null{
+ const path=artPath(style,pack);return path?'poses/'+path:null;
+}
+export function posePosition(state:AvatarState):{column:number;row:number;left:string;top:string}{
+ const i=Math.max(0,POSE_STATES.indexOf(state));
+ return {column:i%3,row:Math.floor(i/3),left:-(i%3)*100+'%',top:-Math.floor(i/3)*100+'%'};
+}

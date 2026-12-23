@@ -7,3 +7,8 @@ export function avatarArtUrl(style:AvatarStyle,pack:PackId):string|null{
  const path=artPath(style,pack);if(!path)return null;
  return new URL(path,new URL(__GAMEPET_AVATAR_DIRECTORY__,import.meta.url)).href;
 }
+import {posePath} from './avatar-styles.ts';
+export function avatarPoseUrl(style:AvatarStyle,pack:PackId):string|null{
+ const path=posePath(style,pack);if(!path)return null;
+ return new URL(path,new URL(__GAMEPET_AVATAR_DIRECTORY__,import.meta.url)).href;
+}

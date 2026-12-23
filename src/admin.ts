@@ -1,7 +1,7 @@
 import {mountGamePet} from './widget.ts';
 import {AVATAR_STATES,PACKS,avatarSvg,MAX_IMAGE_BYTES,safeImage,type AvatarState,type PackId} from './avatars.ts';
-import {AVATAR_STYLES} from './avatar-styles.ts';
-import {avatarArtUrl} from './avatar-art.ts';
+import {AVATAR_STYLES,posePosition} from './avatar-styles.ts';
+import {avatarArtUrl,avatarPoseUrl} from './avatar-art.ts';
 import {defaultConfig,normalizeConfig,parseConfig,type GamePetConfig} from './settings.ts';
 import {readDemoConfig,saveDemoConfig} from './demo-storage.ts';
 
@@ -93,6 +93,28 @@ function readFields(){
  showStats:input('showStats').checked,showActions:input('showActions').checked,avatars:images,avatarUrl,
  rules:{decay,sleepRecovery:input('rule-sleepRecovery').valueAsNumber,maxOfflineHours:input('rule-maxOfflineHours').valueAsNumber}});
 }
+function selectPreview(state:AvatarState){
+ select('preview-state').value=state;
+ preview.querySelector('game-pet')?.setAttribute('preview-mood',state);
+ for(const button of $('pose-gallery').querySelectorAll<HTMLButtonElement>('.pose-card'))button.setAttribute('aria-pressed',String(button.dataset.pose===state));
+}
+function drawPoseGallery(){
+ const gallery=$('pose-gallery'), art=avatarPoseUrl(draft.avatarStyle,draft.pack), key=draft.avatarStyle+'/'+draft.pack;
+ if(gallery.dataset.selection!==key){
+  gallery.dataset.selection=key;gallery.replaceChildren();
+  for(const state of AVATAR_STATES){
+   const b=document.createElement('button');b.type='button';b.className='pose-card';b.dataset.pose=state;
+   const picture=document.createElement('span');picture.className='pose-thumb';
+   const pos=posePosition(state);
+   if(art){const img=document.createElement('img');img.className='pose-tile';img.src=art;img.alt='';img.loading='lazy';img.style.left=pos.left;img.style.top=pos.top;
+      img.onerror=()=>{picture.innerHTML=avatarSvg(draft.pack,state);};picture.append(img);}
+   else picture.innerHTML=avatarSvg(draft.pack,state);
+   const name=document.createElement('strong');name.textContent=states[state];b.append(picture,name);
+   b.addEventListener('click',()=>selectPreview(state));gallery.append(b);
+  }
+ }
+ for(const button of gallery.querySelectorAll<HTMLButtonElement>('.pose-card'))button.setAttribute('aria-pressed',String(button.dataset.pose===select('preview-state').value));
+}
 function drawPreview(){
  for(const button of $('styles').querySelectorAll<HTMLButtonElement>('.style-card'))button.setAttribute('aria-pressed',String(button.dataset.style===draft.avatarStyle));
  for(const button of $('packs').querySelectorAll<HTMLButtonElement>('.pack-card')){
@@ -107,6 +129,7 @@ function drawPreview(){
    }
  }
  for(const state of AVATAR_STATES)$('mark-'+state).textContent=images[state]?.startsWith('data:')?'Image locale intégrée':images[state]?'Image externe renseignée':'Mascotte intégrée / repli';
+ drawPoseGallery();
  preview.replaceChildren();
  const pet=mountGamePet({...draft,enabled:true},preview,true);
  pet?.setAttribute('preview-mood',select('preview-state').value);
@@ -135,5 +158,5 @@ input('import').addEventListener('change',async()=>{
  catch(e){message(e instanceof Error?e.message:'Fichier non valide.',true);}
  finally{input('import').value='';}
 });
-select('preview-state').addEventListener('change',()=>preview.querySelector('game-pet')?.setAttribute('preview-mood',select('preview-state').value));
+select('preview-state').addEventListener('change',()=>selectPreview(select('preview-state').value as AvatarState));
 showFields(current);

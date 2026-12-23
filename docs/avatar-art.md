@@ -10,3 +10,8 @@ Six créatures intégrales isolées sur un fond réellement transparent, grille 
 - Dessin animé : animation occidentale 3D, formes souples et exagérées, expressions joyeuses, silhouettes lisibles.
 
 Les neuf états en style bitmap utilisent une illustration de base, un indicateur graphique et les animations du widget (une image spécifique importée par état peut les remplacer). Ils ne sont pas neuf sprites séparément illustrés ; le style Original conserve ses variations SVG.
+
+## Planches d'émotions
+18 nouvelles planches transparentes originales, une par combinaison créature/style bitmap. Génération via l'outil d'image ChatGPT avec la planche d'identité existante comme référence. Une grille 3×3 représente le même personnage, dans cet ordre : calme, heureux (membres/pattes ouverts), faim (penché vers un aliment), sommeil (yeux fermés, couché), jeu (saut et ballon), sale (traces de boue), malade (posture basse et pansement), fatigué (bâillement), évolution (attitude fière et étoiles). Les fioles conservent leur bouchon et leur couleur. Le réalisme conserve les textures naturelles ; le manga l'encrage ; le dessin animé les proportions 3D.
+
+Les planches sont normalisées par `scripts/slice-pose-sheet.py`: neuf cellules de 256 px, atlas WebP avec alpha 768×768. Les dessins vectoriels reposent sur neuf transformations de posture et plusieurs expressions faciales distinctes, sans dépendance bitmap. Le widget utilise le même atlas en changeant uniquement la cellule ; galerie des neuf états dans l'administration.

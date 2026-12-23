@@ -56,13 +56,24 @@ const shapes:Record<PackId,{body:string;faceY:number;eyeX:number;faceColor:strin
 function flask(liquid:string,shine:string){
  return {faceY:78,eyeX:19,faceColor:'#21304c',body:`<path d="M31 95L15 88Q8 96 29 107M109 95L125 88Q132 96 111 107" fill="${shine}" stroke="${outline}" stroke-width="4" stroke-linecap="round"/><path d="M51 25H89V48L119 99Q133 123 106 129H34Q7 123 21 99L51 48Z" fill="#dceeff" stroke="${outline}" stroke-width="3"/><path d="M35 78Q55 62 70 79Q91 94 105 76L119 104Q126 119 106 123H34Q14 120 22 104Z" fill="${liquid}"/><path d="M50 52L28 96" fill="none" stroke="white" opacity=".8" stroke-width="6" stroke-linecap="round"/><rect x="47" y="12" width="46" height="19" rx="6" fill="#b68e64" stroke="${outline}" stroke-width="3"/><path d="M53 18h34" stroke="#e4c3a0" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="99" r="5" fill="${shine}"/><circle cx="79" cy="114" r="3" fill="${shine}"/><path d="M37 126v6m66-6v6" stroke="${outline}" stroke-width="5" stroke-linecap="round"/>`};
 }
+const VECTOR_POSES:Record<AvatarState,string>={
+ idle:'translate(70 72) scale(.96) translate(-70 -72)',
+ happy:'translate(70 68) rotate(-5) scale(.95 1.03) translate(-70 -72)',
+ hungry:'translate(66 81) rotate(12) scale(.88 .91) translate(-70 -72)',
+ sleeping:'translate(70 95) rotate(-70) scale(.73 .78) translate(-70 -72)',
+ playing:'translate(70 64) rotate(16) scale(.83) translate(-70 -72)',
+ dirty:'translate(71 83) rotate(-8) scale(.91 .86) translate(-70 -72)',
+ sick:'translate(68 87) rotate(18) scale(.85 .79) translate(-70 -72)',
+ tired:'translate(71 86) rotate(-3) scale(.98 .81) translate(-70 -72)',
+ evolving:'translate(70 65) scale(.97 1.02) translate(-70 -72)',
+};
 export function avatarSvg(pack:PackId,state:AvatarState):string{
  const v=shapes[normalizePack(pack)], y=v.faceY, left=70-v.eyeX,right=70+v.eyeX;
  const sleepy=state==='sleeping'||state==='tired';
  const sad=state==='hungry'||state==='sick'||state==='dirty';
- const eyes=sleepy?`<path d="M${left-7} ${y}q7 6 14 0m${right-left-14} 0q7 6 14 0" fill="none" stroke="${v.faceColor}" stroke-width="3" stroke-linecap="round"/>`:
+ const eyes=state==='tired'?`<g fill="${v.faceColor}"><ellipse cx="${left}" cy="${y}" rx="7" ry="4"/><ellipse cx="${right}" cy="${y}" rx="7" ry="4"/></g>`:sleepy?`<path d="M${left-7} ${y}q7 6 14 0m${right-left-14} 0q7 6 14 0" fill="none" stroke="${v.faceColor}" stroke-width="3" stroke-linecap="round"/>`:
  `<g fill="${v.faceColor}"><ellipse cx="${left}" cy="${y}" rx="7" ry="10"/><ellipse cx="${right}" cy="${y}" rx="7" ry="10"/></g><g fill="white"><circle cx="${left+2}" cy="${y-3}" r="2.5"/><circle cx="${right+2}" cy="${y-3}" r="2.5"/></g>`;
- const mouth=state==='sleeping'?'<ellipse cx="70" cy="91" rx="4" ry="3" fill="#30344d"/>':`<path d="M63 ${y+15}q7 ${sad?-7:8} 14 0" stroke="${v.faceColor}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ const mouth=state==='happy'||state==='playing'||state==='evolving'||state==='tired'?`<ellipse cx="70" cy="${y+15}" rx="${state==='tired'?5:8}" ry="${state==='tired'?7:5}" fill="${v.faceColor}"/>`:state==='sleeping'?'<ellipse cx="70" cy="91" rx="4" ry="3" fill="#30344d"/>':`<path d="M63 ${y+15}q7 ${sad?-7:8} 14 0" stroke="${v.faceColor}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
  const decoration:Partial<Record<AvatarState,string>>={
  sleeping:'<text x="109" y="19" fill="#6475d1" stroke="white" stroke-width=".5" font-size="16" font-family="system-ui" font-weight="800">Zz</text>',
  hungry:'<path d="M113 12Q121 3 129 12Q139 25 121 36Q103 25 113 12" fill="#ed695a" stroke="#903b46" stroke-width="2"/><path d="M121 11l5-7" stroke="#328c54" stroke-width="3"/>',
@@ -73,5 +84,5 @@ export function avatarSvg(pack:PackId,state:AvatarState):string{
  happy:'<path d="M117 25Q110 18 105 25Q100 33 117 44Q134 33 129 25Q124 18 117 25" fill="#ff9cba" opacity=".92"/>',
  tired:'<path d="M122 11Q109 25 124 35Q100 34 104 16Q110 4 122 11" fill="#f3c554"/>',
  };
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" aria-hidden="true" data-pack="${normalizePack(pack)}" data-state="${state}"><ellipse cx="70" cy="132" rx="43" ry="5" fill="#303c70" opacity=".14"/>${v.body}${eyes}${mouth}${decoration[state]||''}</svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" aria-hidden="true" data-pack="${normalizePack(pack)}" data-state="${state}"><ellipse cx="70" cy="132" rx="43" ry="5" fill="#303c70" opacity=".14"/><g data-pose="${state}" transform="${VECTOR_POSES[state]}">${v.body}${eyes}${mouth}</g>${decoration[state]||''}</svg>`;
 }

@@ -74,3 +74,7 @@ Choisir un personnage et son style de manière indépendante : **Original**, **H
 <game-pet floating avatar-pack="raccoon" avatar-style="manga"></game-pet>
 ```
 Le JSON exporté inclut `avatarStyle`; un ancien fichier sans ce champ conserve le style original. Lors de l'installation, copier le dossier `dist/gamepet-avatars/` à côté de `dist/gamepet.js`. Les images restent externes au module : seule la mascotte choisie est chargée par le widget. Le panneau d'administration inclut son propre dossier d'images et affiche les quatre styles, puis les six créatures du style actif.
+
+## Phase 6 — une pose par émotion
+Chaque créature dispose d'une pose et d'une expression adaptées aux neuf états. Le style vectoriel utilise des postures et expressions statiques distinctes, les trois styles bitmap utilisent une planche transparente 3×3 par personnage, avec des poses illustrées. L'image d'état importée par l'administrateur reste prioritaire ; en cas d'échec, repli sur la mascotte de base puis vectorielle.
+Le joueur télécharge au plus une planche par mascotte sélectionnée, pas l'intégralité des packs. La planche est ensuite affichée cellule par cellule sans nouvelle requête à chaque émotion. L'aperçu des réglages permet d'inspecter chaque état ; les animations respectent les préférences de mouvement réduit.
