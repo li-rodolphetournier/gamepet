@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {foxMotion,foxIdlePath,foxFrameAt,framePosition,FOX_IDLE_DURATION,FOX_IDLE_TIMELINE,foxIdleKeyframes} from '../src/fox-animation.ts';
+import {foxMotion,foxIdlePath,foxFrameAt,framePosition,FOX_IDLE_DURATION,FOX_IDLE_TIMELINE,foxIdleKeyframes,FOX_BREATH_DURATION,FOX_BREATH_SCALE_X,FOX_BREATH_SCALE_Y} from '../src/fox-animation.ts';
 test('only the cartoon fox gets the first natural animation',()=>{
  assert.equal(foxMotion('fox','cartoon','idle',false,false),'idle');
  assert.equal(foxMotion('fox','cartoon','happy',false,false),'idle');
@@ -24,3 +24,5 @@ test('the idle atlas contains six transparent lightweight frames',()=>{
  assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.equal(bytes.toString('ascii',12,16),'VP8X');
  assert.equal(bytes[20]&0x10,0x10);assert.equal(bytes.readUIntLE(24,3)+1,768);assert.equal(bytes.readUIntLE(27,3)+1,512);assert.ok(bytes.length<120_000);
 });
+
+test('sleep breathing remains visible at compact scale without horizontal sliding',()=>{assert.equal(FOX_BREATH_DURATION,3200);assert.ok(FOX_BREATH_SCALE_Y>=1.09&&FOX_BREATH_SCALE_Y<=1.12);assert.ok(FOX_BREATH_SCALE_X<1.04);});

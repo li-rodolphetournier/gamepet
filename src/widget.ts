@@ -4,7 +4,7 @@ import {avatarSvg,normalizePack,safeImage,normalizeImages,avatarCandidates,resol
 import {avatarArtUrl,avatarPoseUrl,avatarIdleUrl} from './avatar-art.ts';
 import {normalizeStyle,STATE_BADGES,posePosition} from './avatar-styles.ts';
 import {configAttributes,initialCorner,normalizeConfig,parseConfig} from './settings.ts';
-import {foxMotion,foxIdleKeyframes,FOX_IDLE_DURATION,FOX_BREATH_DURATION} from './fox-animation.ts';
+import {foxMotion,foxIdleKeyframes,FOX_IDLE_DURATION,FOX_BREATH_DURATION,FOX_BREATH_SCALE_X,FOX_BREATH_SCALE_Y} from './fox-animation.ts';
 
 const labels:Record<Stat,[string,string]>={satiety:['Satiété','🍎'],happiness:['Bonheur','⭐'],energy:['Énergie','⚡'],cleanliness:['Propreté','💧'],health:['Santé','❤️'],affection:['Affection','💜']};
 const actions:[Action,string,string][]=[['feed','Nourrir','🍎'],['play','Jouer','🎲'],['wash','Laver','💧'],['sleep','Dormir','🌙'],['wake','Réveiller','☀️'],['pet','Câliner','💜'],['heal','Soigner','🩹']];
@@ -23,8 +23,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px} h2
 .scene[data-micro-motion=idle] .art{animation:none}
 .art .raster img.fox-idle-atlas{position:absolute;width:300%;height:200%;max-width:none;object-fit:fill;left:0;top:0;animation:fox-idle-frames ${FOX_IDLE_DURATION}ms steps(1,end) infinite}
 @keyframes fox-idle-frames{${foxIdleKeyframes()}}
-.scene[data-micro-motion=breathing] .art{transform-origin:50% 87%;animation:fox-sleep-breath ${FOX_BREATH_DURATION}ms ease-in-out infinite}
-@keyframes fox-sleep-breath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.035)}}
+.scene[data-micro-motion=breathing] .art{transform-origin:50% 94%;animation:fox-sleep-breath ${FOX_BREATH_DURATION}ms ease-in-out infinite}
+@keyframes fox-sleep-breath{0%,100%{transform:scale(1,1)}50%{transform:scale(${FOX_BREATH_SCALE_X},${FOX_BREATH_SCALE_Y})}}
 :host([data-motion-paused]) .art,:host([data-motion-paused]) img.fox-idle-atlas{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.art,.scene[data-mood] .art,.scene[data-micro-motion] .art,.art .raster img.fox-idle-atlas{animation:none;transform:none}.art .raster img.fox-idle-atlas{left:0;top:0}}
 .mood{font-weight:750;margin:4px 0 2px;color:var(--ink)}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:14px 0}

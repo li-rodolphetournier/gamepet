@@ -93,9 +93,19 @@ function readFields(){
  showStats:input('showStats').checked,showActions:input('showActions').checked,avatars:images,avatarUrl,
  rules:{decay,sleepRecovery:input('rule-sleepRecovery').valueAsNumber,maxOfflineHours:input('rule-maxOfflineHours').valueAsNumber}});
 }
+const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
+function updateMotionInfo(){
+ const info=$('motion-info'),state=select('preview-state').value;
+ const applicable=draft.pack==='fox'&&draft.avatarStyle==='cartoon'&&(state==='idle'||state==='sleeping');
+ info.hidden=!applicable;
+ if(!applicable)return;
+ info.textContent=motionQuery.matches?'Mouvement réduit activé : les animations sont désactivées par la préférence du navigateur.':state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,2 secondes.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).';
+}
+motionQuery.addEventListener('change',updateMotionInfo);
 function selectPreview(state:AvatarState){
  select('preview-state').value=state;
  preview.querySelector('game-pet')?.setAttribute('preview-mood',state);
+ updateMotionInfo();
  for(const button of $('pose-gallery').querySelectorAll<HTMLButtonElement>('.pose-card'))button.setAttribute('aria-pressed',String(button.dataset.pose===state));
 }
 function drawPoseGallery(){
@@ -133,6 +143,7 @@ function drawPreview(){
  preview.replaceChildren();
  const pet=mountGamePet({...draft,enabled:true},preview,true);
  pet?.setAttribute('preview-mood',select('preview-state').value);
+ updateMotionInfo();
  $('preview-description').textContent=(draft.enabled?'Widget activé':'Widget désactivé sur le site')+' · '+(draft.floating?'Flottant':'Intégré')+' · '+AVATAR_STYLES.find(s=>s.id===draft.avatarStyle)?.name+' · '+draft.width+' px';
  $('summary').textContent=JSON.stringify(draft,(key,value)=>typeof value==='string'&&value.startsWith('data:')?'[image intégrée, '+Math.round(value.length/1024)+' Ko encodés]':value,2);
 }
