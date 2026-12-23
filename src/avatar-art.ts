@@ -12,3 +12,8 @@ export function avatarPoseUrl(style:AvatarStyle,pack:PackId):string|null{
  const path=posePath(style,pack);if(!path)return null;
  return new URL(path,new URL(__GAMEPET_AVATAR_DIRECTORY__,import.meta.url)).href;
 }
+import {foxIdlePath} from './fox-animation.ts';
+export function avatarIdleUrl(style:AvatarStyle,pack:PackId):string|null{
+ const path=foxIdlePath(pack,style);if(!path)return null;
+ return new URL(path,new URL(__GAMEPET_AVATAR_DIRECTORY__,import.meta.url)).href;
+}
