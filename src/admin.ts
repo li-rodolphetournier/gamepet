@@ -36,6 +36,7 @@ for(const style of AVATAR_STYLES){
  b.addEventListener('click',()=>{select('avatarStyle').value=style.id;update();});$('styles').append(b);
 }
 for(const category of PACK_CATEGORIES){
+ const filterOption=document.createElement('option');filterOption.value=category.id;filterOption.textContent=category.name;select('pack-category-filter').append(filterOption);
  const group=document.createElement('optgroup');group.label=category.name;group.dataset.category=category.id;
  const section=document.createElement('section');section.className='pack-category';section.dataset.category=category.id;
  const heading=document.createElement('h3');heading.id='pack-category-'+category.id;heading.textContent=category.name;
@@ -53,6 +54,15 @@ for(const category of PACK_CATEGORIES){
  }
  select('pack').append(group);section.append(heading,grid);$('packs').append(section);
 }
+function filterPacks(){
+ const id=select('pack-category-filter').value;
+ for(const section of $('packs').querySelectorAll<HTMLElement>('.pack-category'))section.hidden=!!id&&section.dataset.category!==id;
+}
+select('pack-category-filter').addEventListener('change',filterPacks);
+select('pack').addEventListener('change',()=>{
+ const category=select('pack').selectedOptions[0]?.parentElement?.dataset.category;
+ if(select('pack-category-filter').value&&category){select('pack-category-filter').value=category;filterPacks();}
+});
 for(const state of AVATAR_STATES){
  const o=document.createElement('option');o.value=state;o.textContent=states[state];select('preview-state').append(o);
  const row=document.createElement('div');row.className='avatar-row';
@@ -175,7 +185,7 @@ function drawPreview(){
  $('summary').textContent=JSON.stringify(draft,(key,value)=>typeof value==='string'&&value.startsWith('data:')?'[image intégrée, '+Math.round(value.length/1024)+' Ko encodés]':value,2);
 }
 function update(){draft=readFields();drawPreview();}
-form.addEventListener('input',e=>{const target=e.target;if(target instanceof HTMLInputElement&&(target.type==='file'||target.id.startsWith('url-')))return;update();});
+form.addEventListener('input',e=>{const target=e.target;if(target===select('pack-category-filter'))return;if(target instanceof HTMLInputElement&&(target.type==='file'||target.id.startsWith('url-')))return;update();});
 form.addEventListener('submit',async e=>{
  e.preventDefault();update();
  if(!form.reportValidity())return;

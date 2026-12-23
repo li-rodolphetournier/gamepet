@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GamePet — aperçu privé
  * Description: Configuration et test du compagnon GamePet, réservés aux administrateurs. Aucun affichage public.
- * Version: 0.3.1
+ * Version: 0.4.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * License: MIT
@@ -34,7 +34,7 @@ function gamepet_preview_image($value) {
 function gamepet_preview_config($raw) {
     $d = gamepet_preview_defaults();
     if (!is_array($raw)) { return $d; }
-    $enum = array('theme'=>array('auto','light','dark'),'pack'=>array('pixel','fox','raccoon','flask-blue','flask-purple','dragon','capybara','cat','dog','horse','tortoise','shark','velociraptor','unicorn','parrot'),'avatarStyle'=>array('vector','realistic','manga','cartoon'),'corner'=>array('bottom-right','bottom-left','top-right','top-left'));
+    $enum = array('theme'=>array('auto','light','dark'),'pack'=>array('pixel','fox','raccoon','flask-blue','flask-purple','dragon','capybara','cat','dog','horse','tortoise','shark','velociraptor','unicorn','parrot','mouse','hamster','rat','lemming','pig','boar','peacock','owl','eagle','bear','lion','panther','giraffe','gorilla','python','alligator','axolotl','tardigrade','stegosaurus','trex','diplodocus','ankylosaurus','snail','ant','butterfly','ladybug','spider'),'avatarStyle'=>array('vector','realistic','manga','cartoon'),'corner'=>array('bottom-right','bottom-left','top-right','top-left'));
     foreach ($enum as $key=>$values) { if (in_array($raw[$key] ?? null, $values, true)) { $d[$key] = $raw[$key]; } }
     foreach (array('enabled','floating','startMinimized','showStats','showActions') as $key) { if (is_bool($raw[$key] ?? null)) { $d[$key] = $raw[$key]; } }
     foreach (array('width'=>array(180,360),'zIndex'=>array(1,100000)) as $key=>$bound) { if (is_numeric($raw[$key] ?? null)) { $d[$key] = (int)max($bound[0], min($bound[1], round($raw[$key]))); } }
@@ -74,7 +74,7 @@ add_filter('wp_robots', function ($robots) {
 });
 add_action('wp_enqueue_scripts', function () {
     if (!gamepet_preview_allowed() || !function_exists('wp_enqueue_script_module')) { return; }
-    wp_enqueue_script_module('gamepet-private-preview', plugins_url('assets/preview.js', __FILE__), array(), '0.3.1');
+    wp_enqueue_script_module('gamepet-private-preview', plugins_url('assets/preview.js', __FILE__), array(), '0.4.0');
 });
 add_action('wp_footer', function () {
     if (!gamepet_preview_allowed()) { return; }
