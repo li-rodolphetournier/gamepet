@@ -1,11 +1,15 @@
 """Extract and encode generated, transparent N × 3 avatar sprite sheets.
 Usage: python scripts/slice-bestiary.py SHEET STYLE ID [ID ...]
 Each row is a creature; columns are calm, happy and sleeping. No background alteration.
+Optional --rows=Y1,Y2,... supplies checked row boundaries for uneven sheets.
 """
 from pathlib import Path
 import sys
 from PIL import Image
 source, style, *names = sys.argv[1:]
+manual_rows=None
+if names and names[-1].startswith('--rows='):
+    manual_rows=list(map(int,names.pop().split('=',1)[1].split(',')))
 assert style in ('cartoon','manga','realistic') and 1 <= len(names) <= 6
 assert all(n.replace('-', '').isalnum() for n in names)
 sheet=Image.open(source).convert('RGBA')
@@ -28,7 +32,8 @@ def cuts(mask,axis,n):
         result.append(candidate)
     return result+[length]
 root=Path(__file__).resolve().parents[1]/'public'/'gamepet-avatars'
-rows=cuts(alpha,'y',len(names))
+rows=[0,*manual_rows,h] if manual_rows is not None else cuts(alpha,'y',len(names))
+assert len(rows)==len(names)+1 and all(a<b for a,b in zip(rows,rows[1:]))
 for i,name in enumerate(names):
     row=sheet.crop((0,rows[i],w,rows[i+1]))
     cols=cuts(row.getchannel('A'),'x',3)
