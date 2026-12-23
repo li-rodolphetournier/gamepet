@@ -5,3 +5,5 @@ body{margin:0;font:500 16px/1.6 system-ui,sans-serif;background:#e9ecff;color:#1
 .motion-info{font-size:12px;color:#4b5571;background:#e6e9ff;border-radius:8px;padding:7px 9px;margin:6px 0 10px}.motion-info[hidden]{display:none}@media(prefers-color-scheme:dark){.motion-info{color:#dbe4ff;background:#263451}}
 
 #motion-test[hidden]{display:none}#motion-test{margin:0 0 12px}#motion-test[aria-pressed=true]{border:2px solid #6f74eb;background:#7876ff19}
+
+.pose-indicator{position:absolute;z-index:1;right:1px;top:1px;background:#fff;color:#263052;border-radius:20px;min-width:18px;padding:2px 3px;font-size:10px;font-weight:800;line-height:1.2;box-shadow:0 1px 3px #0003}

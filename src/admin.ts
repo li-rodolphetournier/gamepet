@@ -1,6 +1,6 @@
 import {mountGamePet} from './widget.ts';
 import {AVATAR_STATES,PACKS,avatarSvg,MAX_IMAGE_BYTES,safeImage,type AvatarState,type PackId} from './avatars.ts';
-import {AVATAR_STYLES,posePosition} from './avatar-styles.ts';
+import {AVATAR_STYLES,atlasPosition} from './avatar-styles.ts';
 import {avatarArtUrl,avatarPoseUrl} from './avatar-art.ts';
 import {defaultConfig,normalizeConfig,parseConfig,type GamePetConfig} from './settings.ts';
 import {readDemoConfig,saveDemoConfig} from './demo-storage.ts';
@@ -132,8 +132,9 @@ function drawPoseGallery(){
   for(const state of AVATAR_STATES){
    const b=document.createElement('button');b.type='button';b.className='pose-card';b.dataset.pose=state;
    const picture=document.createElement('span');picture.className='pose-thumb';
-   const pos=posePosition(state);
-   if(art){const img=document.createElement('img');img.className='pose-tile';img.src=art;img.alt='';img.loading='lazy';img.style.left=pos.left;img.style.top=pos.top;
+   const pos=atlasPosition(state,draft.pack);
+   if(art){const img=document.createElement('img');img.className='pose-tile';img.src=art;img.alt='';img.loading='lazy';img.style.left=pos.left;img.style.top=pos.top;img.style.height=`${pos.rows*100}%`;picture.style.transform=pos.posture;
+      if(pos.badge){const badge=document.createElement('span');badge.className='pose-indicator';badge.textContent=pos.badge;picture.append(badge);}
       img.onerror=()=>{picture.innerHTML=avatarSvg(draft.pack,state);};picture.append(img);}
    else picture.innerHTML=avatarSvg(draft.pack,state);
    const name=document.createElement('strong');name.textContent=states[state];b.append(picture,name);

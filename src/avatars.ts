@@ -1,3 +1,4 @@
+import {EXTRA_SHAPES} from './extra-avatar-shapes.ts';
 import type {Mood} from './engine.ts';
 
 export const AVATAR_STATES=['idle','happy','hungry','sleeping','playing','dirty','sick','tired','evolving'] as const;
@@ -10,10 +11,21 @@ export const PACKS=[
  {id:'flask-blue',name:'Fiole bleue',description:'Créature de laboratoire',accent:'#2378d5'},
  {id:'flask-purple',name:'Fiole pourpre',description:'Créature de laboratoire',accent:'#b15ce2'},
  {id:'dragon',name:'Dragon',description:'Familier fantastique',accent:'#248d82'},
+ {id:'capybara',name:'Capybara',description:'Compagnon zen au bord de l’eau',accent:'#b37a48'},
+ {id:'cat',name:'Chat',description:'Petit félin curieux',accent:'#e8a34f'},
+ {id:'dog',name:'Chien',description:'Fidèle compagnon joueur',accent:'#bf8849'},
+ {id:'horse',name:'Cheval',description:'Poulain des grands espaces',accent:'#b87e58'},
+ {id:'tortoise',name:'Tortue',description:'Exploratrice tranquille',accent:'#69994c'},
+ {id:'shark',name:'Requin',description:'Petit nageur des océans',accent:'#6797b7'},
+ {id:'velociraptor',name:'Vélociraptor',description:'Aventurier préhistorique',accent:'#6bab63'},
+ {id:'unicorn',name:'Licorne',description:'Compagne enchantée',accent:'#b28cdb'},
+ {id:'parrot',name:'Perroquet',description:'Oiseau tropical coloré',accent:'#ec6655'},
 ] as const;
 export type PackId=typeof PACKS[number]['id'];
 export const MAX_IMAGE_BYTES=180_000;
 export function isAvatarState(x:unknown):x is AvatarState{return AVATAR_STATES.includes(x as AvatarState);}
+export const LEGACY_PACKS=['pixel','fox','raccoon','flask-blue','flask-purple','dragon'] as const;
+export function isExtendedPack(pack:PackId):boolean{return !LEGACY_PACKS.some(p=>p===pack);}
 export function normalizePack(x:unknown):PackId{return PACKS.some(p=>p.id===x)?x as PackId:'pixel';}
 // Local custom files are raster-only, bounded, and never injected as markup.
 // HTTP/HTTPS assets are rendered as ordinary <img> elements, never as inline SVG.
@@ -46,6 +58,7 @@ export function resolveAvatarState(normal:Mood,transient?:AvatarState):AvatarSta
 
 const outline='#30344d';
 const shapes:Record<PackId,{body:string;faceY:number;eyeX:number;faceColor:string}>={
+ ...EXTRA_SHAPES,
  pixel:{faceY:72,eyeX:20,faceColor:'#292d48',body:`<path d="M37 54Q19 27 33 14Q46 12 53 43M88 43Q98 8 111 19Q123 38 103 58" fill="#8bbfff" stroke="${outline}" stroke-width="3"/><path d="M41 43Q23 19 70 21Q118 20 113 68Q134 95 106 120Q70 139 33 119Q7 96 24 68Z" fill="#8b8bfa" stroke="${outline}" stroke-width="3"/><path d="M41 43Q36 26 70 26Q107 25 109 52" fill="none" stroke="#bde3ff" stroke-width="5" stroke-linecap="round"/><ellipse cx="70" cy="106" rx="33" ry="18" fill="#e1efff"/><path d="M70 97l3 5 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffca55"/>`},
  fox:{faceY:65,eyeX:20,faceColor:'#392a32',body:`<path d="M90 105Q137 117 126 80Q138 101 116 125Q102 137 70 119Z" fill="#e87939" stroke="${outline}" stroke-width="3"/><path d="M119 90Q136 108 116 125L106 128Q117 110 119 90" fill="#fff1d7"/><ellipse cx="68" cy="108" rx="32" ry="24" fill="#e87939" stroke="${outline}" stroke-width="3"/><path d="M29 52L24 15Q29 9 53 37M111 52L116 15Q111 9 87 37" fill="#e87939" stroke="${outline}" stroke-width="3"/><path d="M34 38L32 23Q39 28 45 37M106 38L108 23Q101 28 95 37" fill="#ffc8bd"/><path d="M27 58Q38 35 70 35Q102 35 113 58L116 76Q99 104 70 106Q41 104 24 76Z" fill="#f39444" stroke="${outline}" stroke-width="3"/><path d="M27 75Q48 70 70 92Q92 70 113 75Q100 99 70 103Q40 99 27 75" fill="#fff0d5"/><ellipse cx="70" cy="83" rx="6" ry="4" fill="#3e2930"/><path d="M49 121h12m18 0h12" stroke="#6b3b33" stroke-width="5" stroke-linecap="round"/>`},
  raccoon:{faceY:66,eyeX:20,faceColor:'#181e30',body:`<path d="M95 105Q135 88 135 111Q135 132 94 124" fill="#879aab" stroke="${outline}" stroke-width="3"/><path d="M108 101l5 22m9-26 5 22" stroke="#475568" stroke-width="7"/><ellipse cx="69" cy="108" rx="33" ry="25" fill="#8b9aaa" stroke="${outline}" stroke-width="3"/><ellipse cx="70" cy="111" rx="22" ry="17" fill="#d9e3ea"/><circle cx="33" cy="34" r="15" fill="#778a9a" stroke="${outline}" stroke-width="3"/><circle cx="107" cy="34" r="15" fill="#778a9a" stroke="${outline}" stroke-width="3"/><circle cx="33" cy="34" r="8" fill="#e6c2c6"/><circle cx="107" cy="34" r="8" fill="#e6c2c6"/><path d="M24 64Q23 35 70 35Q117 35 116 64Q122 96 70 105Q18 96 24 64Z" fill="#a2afbb" stroke="${outline}" stroke-width="3"/><path d="M28 58Q51 46 66 64L66 82Q47 92 31 76ZM112 58Q89 46 74 64L74 82Q93 92 109 76Z" fill="#445067"/><ellipse cx="70" cy="88" rx="24" ry="13" fill="#dfebef"/><ellipse cx="70" cy="83" rx="6" ry="4" fill="#252c38"/>`},

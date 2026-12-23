@@ -2,7 +2,7 @@ import {advance,createPet,interact,level,mood,restorePet,STAT_KEYS,type Action,t
 import {DEFAULT_PLACEMENT,readPlacement,toPixels,fromPixels,type Placement} from './placement.ts';
 import {avatarSvg,normalizePack,safeImage,normalizeImages,avatarCandidates,resolveAvatarState,isAvatarState,type AvatarState} from './avatars.ts';
 import {avatarArtUrl,avatarPoseUrl,avatarIdleUrl} from './avatar-art.ts';
-import {normalizeStyle,STATE_BADGES,posePosition} from './avatar-styles.ts';
+import {normalizeStyle,STATE_BADGES,atlasPosition} from './avatar-styles.ts';
 import {configAttributes,initialCorner,normalizeConfig,parseConfig} from './settings.ts';
 import {foxMotion,foxIdleKeyframes,FOX_IDLE_DURATION} from './fox-animation.ts';
 import {breathAt,createFoxBreath} from './fox-breathing.ts';
@@ -18,7 +18,7 @@ const sheet = `
 *{box-sizing:border-box} .pet{border:1px solid var(--line);background:var(--bg);border-radius:25px;padding:17px;box-shadow:0 12px 30px #152b5020}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px} h2{font-size:20px;margin:0;overflow-wrap:anywhere} .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:800}.level{background:var(--panel);border-radius:999px;padding:7px 10px;white-space:nowrap;font-weight:800}
 .scene{position:relative;display:grid;place-items:center;min-height:180px;background:radial-gradient(ellipse at 50% 70%,#7cc4ff33,transparent 70%),var(--panel);border-radius:19px;margin:13px 0 10px;overflow:hidden;padding:15px 8px 8px}
-.art{width:136px;height:136px;display:grid;place-items:center;animation:bob 3s ease-in-out infinite}.art{position:relative}.art .fallback{width:100%;height:100%;grid-area:1/1}.raster{width:100%;height:100%;grid-area:1/1;position:relative;overflow:hidden}.art .raster img.pose-atlas{position:absolute;width:300%;height:300%;max-width:none;object-fit:fill;left:var(--pose-left,0%);top:var(--pose-top,0%)}.raster[hidden]{display:none}.state-badge{position:absolute;right:0;top:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:800;box-shadow:0 2px 6px #32325c26}.state-badge[hidden]{display:none}.art svg,.art img{width:100%;height:100%;object-fit:contain;grid-area:1/1}.art .fallback[hidden]{display:none}.art img[hidden],.art svg[hidden]{display:none}
+.art{width:136px;height:136px;display:grid;place-items:center;animation:bob 3s ease-in-out infinite}.art{position:relative}.art .fallback{width:100%;height:100%;grid-area:1/1}.raster{width:100%;height:100%;grid-area:1/1;position:relative;overflow:hidden}.art .raster img.pose-atlas{position:absolute;width:300%;height:var(--pose-height,300%);max-width:none;object-fit:fill;left:var(--pose-left,0%);top:var(--pose-top,0%)}.raster{transform:var(--pose-posture,none)}.raster[hidden]{display:none}.state-badge{position:absolute;right:0;top:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:800;box-shadow:0 2px 6px #32325c26}.state-badge[hidden]{display:none}.art svg,.art img{width:100%;height:100%;object-fit:contain;grid-area:1/1}.art .fallback[hidden]{display:none}.art img[hidden],.art svg[hidden]{display:none}
 .scene[data-mood=sleeping] .art{animation:none}.scene[data-mood=playing] .art{animation:hop .65s ease-in-out infinite}.scene[data-mood=evolving] .art{animation:glow 1s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-8px) rotate(7deg)}}@keyframes glow{50%{transform:scale(1.09)}}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .scene[data-micro-motion=idle] .art{animation:none}
@@ -293,7 +293,7 @@ export class GamePet extends HTMLElement {
     const request=++this.imageRequest;
     // The fallback SVG is generated exclusively from our own constant shapes, not from user markup.
     fallback.innerHTML=avatarSvg(pack,state);
-    fallback.hidden=false;img.hidden=true;raster.hidden=true;badge.hidden=true;delete scene.dataset.microMotion;img.classList.remove('fox-idle-atlas','pose-atlas');
+    fallback.hidden=false;img.hidden=true;raster.hidden=true;badge.hidden=true;delete scene.dataset.microMotion;raster.style.removeProperty('--pose-posture');img.classList.remove('fox-idle-atlas','pose-atlas');
     const tryNext=(index:number)=>{
       if(request!==this.imageRequest)return;
       if(index>=candidates.length){img.onload=null;img.onerror=null;img.removeAttribute('src');return;}
@@ -305,10 +305,10 @@ export class GamePet extends HTMLElement {
         if(isIdle)scene.dataset.microMotion='idle';
         else if(isAtlas&&motion==='breathing')scene.dataset.microMotion='breathing';
         else delete scene.dataset.microMotion;
-        if(isAtlas){const pos=posePosition(state);img.style.setProperty('--pose-left',pos.left);img.style.setProperty('--pose-top',pos.top);}
+        const pos=atlasPosition(state,pack);if(isAtlas){img.style.setProperty('--pose-left',pos.left);img.style.setProperty('--pose-top',pos.top);img.style.setProperty('--pose-height',`${pos.rows*100}%`);raster.style.setProperty('--pose-posture',pos.posture);}
         img.hidden=false;raster.hidden=false;fallback.hidden=true;
         if(isAtlas&&motion==='breathing'){this.breathRender=createFoxBreath(canvas,img)??undefined;this.syncBreath();}
-        badge.textContent=STATE_BADGES[state];badge.hidden=candidates[index]!==art||!STATE_BADGES[state];
+        badge.textContent=isAtlas?pos.badge:STATE_BADGES[state];badge.hidden=!(isAtlas&&pos.badge||candidates[index]===art&&STATE_BADGES[state]);
       }};
       if(img.src===candidates[index]&&img.complete&&img.naturalWidth>0){show();return;}
       img.onload=show;
