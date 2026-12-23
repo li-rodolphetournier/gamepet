@@ -2,9 +2,6 @@ import type {AvatarState,PackId} from './avatars.ts';
 import type {AvatarStyle} from './avatar-styles.ts';
 
 export const FOX_IDLE_DURATION=14_000;
-export const FOX_BREATH_DURATION=3200;
-export const FOX_BREATH_SCALE_X=1.032;
-export const FOX_BREATH_SCALE_Y=1.11;
 // Atlas: open, half blink, closed / tail left, middle, right.
 export const FOX_IDLE_TIMELINE=[
  [0,0], [3600,1], [3660,2], [3740,1], [3800,0],

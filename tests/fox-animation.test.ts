@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {foxMotion,foxIdlePath,foxFrameAt,framePosition,FOX_IDLE_DURATION,FOX_IDLE_TIMELINE,foxIdleKeyframes,FOX_BREATH_DURATION,FOX_BREATH_SCALE_X,FOX_BREATH_SCALE_Y} from '../src/fox-animation.ts';
+import {foxMotion,foxIdlePath,foxFrameAt,framePosition,FOX_IDLE_DURATION,FOX_IDLE_TIMELINE,foxIdleKeyframes} from '../src/fox-animation.ts';
 test('only the cartoon fox gets the first natural animation',()=>{
  assert.equal(foxMotion('fox','cartoon','idle',false,false),'idle');
  assert.equal(foxMotion('fox','cartoon','happy',false,false),'idle');
@@ -25,4 +25,14 @@ test('the idle atlas contains six transparent lightweight frames',()=>{
  assert.equal(bytes[20]&0x10,0x10);assert.equal(bytes.readUIntLE(24,3)+1,768);assert.equal(bytes.readUIntLE(27,3)+1,512);assert.ok(bytes.length<120_000);
 });
 
-test('sleep breathing remains visible at compact scale without horizontal sliding',()=>{assert.equal(FOX_BREATH_DURATION,3200);assert.ok(FOX_BREATH_SCALE_Y>=1.09&&FOX_BREATH_SCALE_Y<=1.12);assert.ok(FOX_BREATH_SCALE_X<1.04);});
+import {breathAt,breathSourceY,BREATH_POSES,BREATH_AREA,FOX_BREATH_DURATION} from '../src/fox-breathing.ts';
+test('four breathing poses and smooth transitions return to rest',()=>{
+ assert.equal(BREATH_POSES.length,5);assert.equal(breathAt(0),0);assert.equal(breathAt(1500),1);
+ assert.equal(breathAt(FOX_BREATH_DURATION),0);assert.equal(breathAt(720),.58);assert.ok(breathAt(360)>0&&breathAt(360)<.58);
+});
+test('the head, paws, tail and patch borders are locked at every breathing pose',()=>{
+ for(const [,amount] of BREATH_POSES)for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+  if(x<=BREATH_AREA.left||x>=BREATH_AREA.right||y<=BREATH_AREA.top||y>=BREATH_AREA.bottom)assert.equal(breathSourceY(x,y,amount),y);
+ }
+ assert.equal(breathSourceY(200,88,1),98);assert.equal(breathSourceY(200,98,0),98);
+});
