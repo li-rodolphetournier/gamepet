@@ -11,7 +11,15 @@ const select=(id:string)=>$<HTMLSelectElement>(id);
 const status=$<HTMLElement>('status');
 const form=$<HTMLFormElement>('settings');
 const preview=$<HTMLElement>('preview');
-let current=readDemoConfig();
+type WordPressStudio={config:GamePetConfig;defaultConfig:GamePetConfig;ajaxUrl:string;nonce:string;previewUrl:string;adminUrl:string};
+const wpConfigNode=document.getElementById('gamepet-wp-settings');
+const wpStudio:WordPressStudio|null=wpConfigNode?JSON.parse(wpConfigNode.textContent||'null'):null;
+let current=wpStudio?normalizeConfig(wpStudio.config):readDemoConfig();
+if(wpStudio){
+ input('siteId').readOnly=true;
+ for(const a of document.querySelectorAll<HTMLAnchorElement>('a[href="./exemple.html"]')){a.href=wpStudio.previewUrl;a.target='_blank';a.rel='noopener';}
+ const home=document.querySelector<HTMLAnchorElement>('nav a[aria-current]');if(home)home.href=wpStudio.adminUrl;
+}
 let draft=normalizeConfig(current);
 let images={...draft.avatars};
 let generation=0;
@@ -73,7 +81,7 @@ for(const [key,labelText] of Object.entries(rules)){
  wrapper.append(field);$('rule-fields').append(wrapper);
 }
 function showFields(config:GamePetConfig){
- generation++;draft=normalizeConfig(config);images={...draft.avatars};
+ generation++;draft=normalizeConfig(config);if(wpStudio)draft.siteId=wpStudio.config.siteId;images={...draft.avatars};
  for(const key of ['siteId','name','accent','width','zIndex'] as const)input(key).value=String(draft[key]);
  input('avatarUrl').value=draft.avatarUrl.startsWith('data:')?'':draft.avatarUrl;
  for(const key of ['theme','pack','avatarStyle','corner'] as const)select(key).value=draft[key];
@@ -106,7 +114,7 @@ function updateMotionInfo(){
  button.textContent=motionTest?'Arrêter le test des animations':'Tester les animations';
  button.setAttribute('aria-pressed',String(motionTest));
  if(!applicable)return;
- const detail=state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,2 secondes.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).';
+ const detail=state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,6 secondes.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).';
  info.textContent=canTest?(motionTest?'Test actif dans cet aperçu seulement. '+detail:'Mouvement réduit activé par ton système. Clique sur « Tester les animations » pour voir le mouvement dans cet aperçu uniquement.'):detail;
 }
 $('motion-test').addEventListener('click',()=>{motionTest=!motionTest;updateMotionInfo();});
@@ -158,14 +166,25 @@ function drawPreview(){
 }
 function update(){draft=readFields();drawPreview();}
 form.addEventListener('input',e=>{const target=e.target;if(target instanceof HTMLInputElement&&(target.type==='file'||target.id.startsWith('url-')))return;update();});
-form.addEventListener('submit',e=>{
+form.addEventListener('submit',async e=>{
  e.preventDefault();update();
  if(!form.reportValidity())return;
- try{saveDemoConfig(draft);current=normalizeConfig(draft);showFields(current);message('Configuration enregistrée dans ce navigateur. La page de test l’utilise maintenant.');}
- catch{message('Stockage local saturé ou indisponible. Exporte la configuration pour ne rien perdre.',true);}
+ const button=form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+ if(button.disabled)return;
+ button.disabled=true;
+ try{
+  if(wpStudio){
+   const payload=new URLSearchParams({action:'gamepet_preview_save',nonce:wpStudio.nonce,config:JSON.stringify(draft)});
+   const response=await fetch(wpStudio.ajaxUrl,{method:'POST',credentials:'same-origin',body:payload});
+   const result=await response.json();
+   if(!response.ok||!result.success)throw new Error(result.data?.message||'Enregistrement refusé. Recharge les réglages et réessaie.');
+   current=normalizeConfig(result.data.config);showFields(current);message('Configuration enregistrée dans WordPress. L’aperçu privé du site l’utilise maintenant.');
+  }else{saveDemoConfig(draft);current=normalizeConfig(draft);showFields(current);message('Configuration enregistrée dans ce navigateur. La page de test l’utilise maintenant.');}
+ }catch(e){message(wpStudio?(e instanceof Error?e.message:'Enregistrement WordPress impossible.'):'Stockage local saturé ou indisponible. Exporte la configuration pour ne rien perdre.',true);}
+ finally{button.disabled=false;}
 });
 $('revert').addEventListener('click',()=>{showFields(current);message('Modifications non enregistrées annulées.');});
-$('defaults').addEventListener('click',()=>{showFields(defaultConfig());message('Valeurs par défaut chargées. Enregistre pour les appliquer.');});
+$('defaults').addEventListener('click',()=>{showFields(wpStudio?wpStudio.defaultConfig:defaultConfig());message('Valeurs par défaut chargées. Enregistre pour les appliquer.');});
 $('export').addEventListener('click',()=>{
  update();
  const blob=new Blob([JSON.stringify(draft,null,2)],{type:'application/json'});
