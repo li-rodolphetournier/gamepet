@@ -132,3 +132,5 @@ Pixel, Fiole bleue et Fiole pourpre : mouvements des oreilles, expressions et li
 
 ## Amplitude et aperçu animé (0.4.15)
 Le widget compact affiche la mascotte à 84 px : les petites déformations étaient parfois imperceptibles. Les mouvements éveillés sont renforcés en respectant les profils, les ailes, les nageoires et les pattes. Les actions comportent un déplacement propre (saut, vol, nage ou déplacement au sol), pas le simple balancement de repos. La respiration reste une déformation locale sans translation du personnage, ni déformation de la carapace ou du verre. Les illustrations détaillées des animaux domestiques et de ferme dans les trois styles raster sont conservées, avec un renforcement local de la respiration du cochon hyperréaliste. Le studio présente un aperçu agrandi et les neuf vignettes animées, avec possibilité de les mettre en pause. Le visiteur conserve le respect de `prefers-reduced-motion`.
+
+L’archive WordPress ne duplique pas les anciennes planches statiques désormais remplacées par les atlas animés ; les images d’origine restent dans GitHub. Le renard Dessin animé conserve sa planche dédiée au sommeil.

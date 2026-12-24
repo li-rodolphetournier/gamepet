@@ -18,6 +18,11 @@ with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:
     # The existing studio bundles resolve atlas URLs from their module URL.
     # WordPress frontend and studio share the same-origin raster files.
     for path in (studio / 'gamepet-avatars').rglob('*.webp'):
+        relative = path.relative_to(studio / 'gamepet-avatars').as_posix()
+        # The complete animation atlas replaces the old static emotion atlas.
+        # Keep the detailed fox sleep source; all originals remain in GitHub.
+        if relative.startswith('poses/') and relative != 'poses/cartoon/fox.webp':
+            continue
         add(path, 'studio/' + path.relative_to(studio).as_posix())
     add(studio / 'demo.css', 'studio/demo.css')
     html = (studio / 'index.html').read_text(encoding='utf-8')
