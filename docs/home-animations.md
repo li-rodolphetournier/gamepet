@@ -18,3 +18,6 @@ Le cheval et le cochon réutilisent le moteur d'animations à trois cadres pour 
 
 ## Extension aux animaux sauvages (0.4.7)
 Onze espèces : ours, sanglier, capybara, hermine, renard, girafe, gorille, lemming, lion, panthère et raton laveur. Les quatre styles disposent des dix mouvements. Les séquences détaillées du renard Dessin animé restent prioritaires et inchangées. Les 43 nouvelles combinaisons (430 séquences / 1 290 cadres / 86 atlas) réutilisent les illustrations existantes et animent les zones anatomiques localement ; les accessoires sont générés par code, et les animaux historiques à neuf poses conservent leurs accessoires illustrés. Le script reproductible de rendu raster est `scripts/render-wild-animations.py` (Pillow, NumPy et SciPy). Une déformation à support compact du buste conserve les pixels hors de sa zone pendant la respiration, avant compression WebP. Les images du style Original utilisent les formes SVG existantes. Pas de nouvelle planche IA pour chaque état, ni de remplacement des designs d'animaux.
+
+## Oiseaux (0.4.8)
+Cinq espèces, 20 combinaisons, 200 séquences et 600 cadres. Les planches sont rendues à partir des illustrations existantes, avec mouvement local des ailes et du bec. Les scripts de rendu et de validation acceptent désormais une catégorie en argument.

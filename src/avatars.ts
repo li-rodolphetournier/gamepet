@@ -153,6 +153,11 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  const color=v.faceColor;
  let body=v.body;
  const amount=[0,1.8,3.8][frame];
+ if(['eagle','owl','snowy-owl','peacock','parrot'].includes(pack)&&(motion==='happy'||motion==='playing'||motion==='evolving')){
+  const lift=[0,15,23][frame];
+  body=body.replace('M39 80Q10 59 12 95Q25 124 48 109M101 80Q130 59 128 95Q115 124 92 109',`M39 80Q10 ${59-lift} 12 ${95-lift}Q25 124 48 109M101 80Q130 ${59-lift} 128 ${95-lift}Q115 124 92 109`);
+  body=body.replace('M44 76Q10 56 13 95Q25 124 46 112M96 76Q130 56 127 95Q115 124 94 112',`M44 76Q10 ${56-lift} 13 ${95-lift}Q25 124 46 112M96 76Q130 ${56-lift} 127 ${95-lift}Q115 124 94 112`);
+ }
  // Farm animals retain their original markings; their tail and hooves move independently.
  if(pack==='horse'&&motion==='idle')body=body.replace('M98 103Q139 100 124 126','M98 103Q'+(139-3*frame)+' '+(100-3*frame)+' '+(124+2*frame)+' '+(126-3*frame));
  if(pack==='pig'&&motion==='idle')body=body.replace('M100 112q40 0 25-18q-12-9-13 6','M100 112q'+(40-2*frame)+' '+(-frame*2)+' 25-18q-12-9-13 6');

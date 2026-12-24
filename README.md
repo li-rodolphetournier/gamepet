@@ -105,3 +105,6 @@ Version 0.4.6 : le cheval et le cochon disposent de dix animations (neuf états 
 
 ## Animaux sauvages animés
 Version 0.4.7 : les onze animaux sauvages sont animés dans les quatre styles (440 séquences, dont les dix animations détaillées déjà présentes du renard Dessin animé). Pour les 430 nouvelles séquences, le moteur réutilise les poses illustrées existantes et anime les régions anatomiques, les expressions vectorielles et les accessoires. La respiration des animaux au repos déforme localement le buste sans déplacer le sprite entier.
+
+## Oiseaux animés
+Version 0.4.8 : aigle, chouette, harfang des neiges, perroquet, paon, dix mouvements dans les quatre styles (200 séquences). Les ailes ont des mouvements propres et les animaux endormis ne changent pas globalement de taille.

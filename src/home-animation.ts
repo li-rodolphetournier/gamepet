@@ -5,7 +5,15 @@ export const HOME_PETS=['cat','dog','hamster','mouse','rat'] as const;
 export type HomePet=typeof HOME_PETS[number];
 export const FARM_PETS=['horse','pig'] as const;
 export const WILD_PETS=['bear','boar','capybara','ermine','fox','giraffe','gorilla','lemming','lion','panther','raccoon'] as const;
-export const SPRITE_PETS=[...HOME_PETS,...FARM_PETS,...WILD_PETS] as const;
+export const BIRD_PETS=['eagle','owl','snowy-owl','parrot','peacock'] as const;
+export const MARINE_PETS=['shark'] as const;
+export const REPTILE_PETS=['alligator','axolotl','python','tortoise'] as const;
+export const PREHISTORIC_PETS=['ankylosaurus','diplodocus','stegosaurus','trex','velociraptor'] as const;
+export const MINI_PETS=['spider','snail','ant','ladybug','butterfly','tardigrade'] as const;
+export const FANTASY_PETS=['dragon','unicorn'] as const;
+export const ORIGINAL_PETS=['flask-blue','flask-purple','pixel'] as const;
+export const ADDITIONAL_ANIMATED_CATEGORIES={birds:BIRD_PETS} as const;
+export const SPRITE_PETS=[...HOME_PETS,...FARM_PETS,...WILD_PETS,...Object.values(ADDITIONAL_ANIMATED_CATEGORIES).flat()] as const;
 export type SpritePet=typeof SPRITE_PETS[number];
 export const HOME_GROUPS={
  care:['idle','happy','eat','playing','sleeping'],

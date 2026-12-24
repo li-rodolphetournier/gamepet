@@ -1,4 +1,4 @@
-import {hasSpriteAnimation,isSpritePet,WILD_PETS} from './home-animation.ts';
+import {hasSpriteAnimation,isSpritePet,WILD_PETS,BIRD_PETS} from './home-animation.ts';
 import {mountGamePet} from './widget.ts';
 import {AVATAR_STATES,PACKS,PACK_CATEGORIES,avatarSvg,MAX_IMAGE_BYTES,safeImage,type AvatarState,type PackId} from './avatars.ts';
 import {AVATAR_STYLES,atlasPosition} from './avatar-styles.ts';
@@ -140,7 +140,9 @@ function updateMotionInfo(){
  const homeDetails:Record<string,string>={idle:'Repos : clignements naturels et pauses.',happy:'Joie : expression et mouvement de la patte.',hungry:'Faim : petit regard suppliant vers le bol vide.',feeding:'Repas : trois images de dégustation.',sleeping:'Sommeil : trois poses de respiration lente.',playing:'Jeu : trois poses avec le ballon.',dirty:'Sale : mouvement de la patte couverte de boue.',sick:'Malade : mouvement lent du visage et des oreilles.',tired:'Fatigué : bâillement.',evolving:'Évolution : petites lueurs dorées.'};
  const wild=(WILD_PETS as readonly string[]).includes(draft.pack);
  const wildDetails:Record<string,string>={...homeDetails,idle:'Repos : petits mouvements de tête et d’oreilles.',sleeping:'Sommeil : respiration localisée au buste, tête et pattes immobiles.',feeding:'Repas : inclinaison du museau et mastication.',dirty:'Sale : mouvement de tête et de la patte.'};
- const detail=isSpritePet(draft.pack)&&!(draft.pack==='fox'&&draft.avatarStyle==='cartoon')?(wild?wildDetails[state]:homeDetails[state]):stateDetails[state]??(state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,6 secondes.':state==='feeding'?'Repas : six images successives, du premier croc à la mastication.':state==='playing'?'Jeu : six images de mouvement avec le ballon.':state==='happy'?'Joie : six images, sourire et petit geste de la patte.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).');
+ const bird=(BIRD_PETS as readonly string[]).includes(draft.pack);
+ const birdDetails:Record<string,string>={...wildDetails,happy:'Joie : mouvement des ailes et du bec.',playing:'Jeu : battement des ailes et mouvement du corps.',idle:'Repos : petits mouvements de tête.',feeding:'Repas : inclinaison du bec.'};
+ const detail=isSpritePet(draft.pack)&&!(draft.pack==='fox'&&draft.avatarStyle==='cartoon')?(bird?birdDetails[state]:wild?wildDetails[state]:homeDetails[state]):stateDetails[state]??(state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,6 secondes.':state==='feeding'?'Repas : six images successives, du premier croc à la mastication.':state==='playing'?'Jeu : six images de mouvement avec le ballon.':state==='happy'?'Joie : six images, sourire et petit geste de la patte.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).');
  info.textContent=canTest?(motionTest?'Test actif dans cet aperçu seulement. '+detail:'Mouvement réduit activé par ton système. Clique sur « Tester les animations » pour voir le mouvement dans cet aperçu uniquement.'):detail;
 }
 $('motion-test').addEventListener('click',()=>{motionTest=!motionTest;updateMotionInfo();});

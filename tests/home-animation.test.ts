@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {AVATAR_STATES,PACK_CATEGORIES,homeVectorFrameSvg} from '../src/avatars.ts';
 import {AVATAR_STYLES} from '../src/avatar-styles.ts';
-import {HOME_PETS,FARM_PETS,WILD_PETS,HOME_MOTIONS,homeMotion,homeDuration,homeFrameAt,homeFramePosition,homeGroup,homePath,homeRow,homeKeyframes,hasSpriteAnimation} from '../src/home-animation.ts';
+import {HOME_PETS,FARM_PETS,WILD_PETS,ADDITIONAL_ANIMATED_CATEGORIES,HOME_MOTIONS,homeMotion,homeDuration,homeFrameAt,homeFramePosition,homeGroup,homePath,homeRow,homeKeyframes,hasSpriteAnimation} from '../src/home-animation.ts';
 
 test('animations match all five home pets in all four styles',()=>{
  const category=PACK_CATEGORIES.find(c=>c.id==='home')!;
@@ -104,4 +104,26 @@ test('wild family supports ten motions in all four styles, with original cartoon
    assert.equal(new Set(([0,1,2] as const).map(f=>homeVectorFrameSvg(pet,m,f).replace(/data-frame="[0-2]"/,''))).size,3,pet+':'+m);
  }
  assert.equal(paths.size,86);
+});
+
+test('each additional animated family is complete in all four styles',()=>{
+ for(const [id,pets] of Object.entries(ADDITIONAL_ANIMATED_CATEGORIES)){
+  const category=PACK_CATEGORIES.find(c=>c.id===id)!;
+  assert.deepEqual([...pets].sort(),[...category.packs].sort());
+  const paths=new Set<string>();
+  for(const pet of pets)for(const {id:style} of AVATAR_STYLES){
+   assert.ok(hasSpriteAnimation(pet,style));
+   for(const state of AVATAR_STATES)assert.equal(homeMotion(pet,style,state,false,true),state);
+   assert.equal(homeMotion(pet,style,'happy',true,false,'feed'),'eat');
+   for(const motion of HOME_MOTIONS){
+    const path=homePath(pet,motion,style)!;paths.add(path);
+    const bytes=readFileSync(new URL('../public/gamepet-avatars/'+path,import.meta.url));
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.equal(bytes.toString('ascii',12,16),'VP8X');
+    assert.equal(bytes[20]&0x10,0x10);
+    assert.equal(bytes.readUIntLE(24,3)+1,768);assert.equal(bytes.readUIntLE(27,3)+1,1280);
+    assert.ok(bytes.length<500000,path);
+   }
+  }
+  assert.equal(paths.size,pets.length*8,id);
+ }
 });
