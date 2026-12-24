@@ -120,3 +120,6 @@ Ankylosaure, diplodocus, stégosaure, T-Rex et vélociraptor : mouvements de tê
 
 ## Petites créatures (0.4.12)
 Araignée, escargot, fourmi, coccinelle, papillon et tardigrade : mouvements localisés des ailes, antennes, pattes et parties souples. 240 séquences dans les quatre styles. Les catégories précédentes restent disponibles.
+
+## Créatures fantastiques (0.4.13)
+Dragon et licorne : mouvements du corps, des ailes du dragon et des expressions ; les poses détaillées du dragon sont conservées. 80 séquences dans les quatre styles. Les catégories précédentes restent disponibles.

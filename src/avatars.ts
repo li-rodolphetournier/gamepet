@@ -153,6 +153,12 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  const color=v.faceColor;
  let body=v.body;
  const amount=[0,1.8,3.8][frame];
+ if(pack==='dragon'&&(motion==='happy'||motion==='playing'||motion==='evolving'||motion==='idle')){
+  const lift=[0,10,20][frame];
+  body=body.replace('M42 88L15 69L18 105L47 109M98 88L125 69L122 105L93 109',`M42 88L15 ${69-lift}L18 ${105-lift/2}L47 109M98 88L125 ${69-lift}L122 ${105-lift/2}L93 109`);
+ }
+ if(pack==='unicorn'&&(motion==='idle'||motion==='happy'||motion==='playing'))body=body.replace('M100 101Q141 98 123 127',`M100 101Q${141-4*frame} ${98-frame*2} ${123+2*frame} ${127-frame*3}`);
+
  // Movement of anatomical parts for non-mammals and original mascots.
  if(pack==='shark'){
   const f=[0,4,-3][frame];
