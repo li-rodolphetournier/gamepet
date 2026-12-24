@@ -25,6 +25,7 @@ const ACTION_TIMELINES={
 export function isFoxActionMotion(motion:FoxMotion):motion is FoxActionMotion{
  return motion!==null&&FOX_ACTION_MOTIONS.includes(motion as FoxActionMotion);
 }
+export const foxActionTimeline=(motion:FoxActionMotion)=>ACTION_TIMELINES[motion];
 export const foxActionDuration=(motion:FoxActionMotion)=>ACTION_TIMELINES[motion].at(-1)![0];
 export function foxActionPath(motion:FoxActionMotion){return 'animations/cartoon/fox-'+motion+'.webp';}
 export function foxActionFrameAt(motion:FoxActionMotion,ms:number){

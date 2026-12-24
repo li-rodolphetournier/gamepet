@@ -50,6 +50,7 @@ const TIMELINES={
  tired:[[0,0],[500,1],[1000,2],[1700,1],[2400,0],[4200,0]],
  evolving:[[0,0],[450,1],[1020,2],[1600,1],[2100,0],[2350,0]],
 } as const satisfies Record<HomeMotion,readonly (readonly [number,number])[]>;
+export const homeTimeline=(motion:HomeMotion)=>TIMELINES[motion];
 export function homeDuration(motion:HomeMotion):number{return TIMELINES[motion].at(-1)![0];}
 export function homeFramePosition(motion:HomeMotion,frame:number){
  return {left:-Math.max(0,Math.min(2,Math.floor(frame)))*100+'%',top:-homeRow(motion)*100+'%'};

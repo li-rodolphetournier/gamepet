@@ -1,0 +1,3338 @@
+{
+  "description": "Additional raster in-betweens rendered from distinct original illustrated poses; source atlases preserved. Not newly drawn key poses.",
+  "tile": 192,
+  "homeCols": 12,
+  "foxCols": 6,
+  "foxPairs": {
+    "breathing": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "eat": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "play": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "happy": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "hungry": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "dirty": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "sick": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "tired": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "evolving": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "idle": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ]
+  },
+  "atlases": {
+    "cartoon/alligator-care.webp": {
+      "source": "07a5869b709361e002ab10686b87104185719f90473cfd254837a76708743f3e",
+      "atlas": "9b123b073944369386ca1bfcc88a6ab303b906274488ae4f5b34252142683458",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 420586
+    },
+    "cartoon/alligator-needs.webp": {
+      "source": "1caac8e49f86ed1f5a08a100417645dbcb399d7e4fdc0afbc4a1eb74b3154e08",
+      "atlas": "bbcc634052b003805ec0f4327d480aa912dadfb3c248c1fe6c601931c1f5abfd",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 429230
+    },
+    "cartoon/ankylosaurus-care.webp": {
+      "source": "192a31c5248fcbcb2232a2485ae66f341e3b1a8e9dd2dfcbe38b33d36b753468",
+      "atlas": "699e2f16c0346bea8371f0708ed49fe81285d0739704cde811c717cf581f721d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 435292
+    },
+    "cartoon/ankylosaurus-needs.webp": {
+      "source": "8ee3c58be6dbe990dbeecaf836ca8a4f0a873efd5f410528978f9744f7a186f5",
+      "atlas": "37d9d6de47f330b14a5ead954757c412d22359131c1dc12a3013622d564c9408",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 408484
+    },
+    "cartoon/ant-care.webp": {
+      "source": "295c8dbda57fee1e1fddaefaef6755c1bd210167fcd87b9faf1e2a4bf9726987",
+      "atlas": "0c3531f78caf3488faaa59ac4d010171c984d1699a18208ae76c76d7a7e85ef1",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 575778
+    },
+    "cartoon/ant-needs.webp": {
+      "source": "9ced65174a767d73e041e05d2355fc02d732c485baff417cb125255b00a9b7e0",
+      "atlas": "e2572e6627bee01812d48de30206671af1efee6488ead268ec4f3195e7b722e5",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 558764
+    },
+    "cartoon/axolotl-care.webp": {
+      "source": "4ccb3fe65540ca13acb3671fd225e4ef6d9fb1801622141c0cc2b7021db40d95",
+      "atlas": "c95c729f13bad69bafe175b3dbf0c630fd4dd57e32a83e480c2226dae8989c17",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 408304
+    },
+    "cartoon/axolotl-needs.webp": {
+      "source": "085cf40c103bb91a0ca0097f6d3968a1a34375c5962dc4a38e16093897ffe97a",
+      "atlas": "b89798dd56c63d0d7cb5ed6ba5eaf70c1cf3ae34ca41e01951d3ab008fac9cf7",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 432064
+    },
+    "cartoon/bear-care.webp": {
+      "source": "c299cb90288044feaaf71b77984918bcae7f0a2cd26e410e4b190ee6a99a8dc0",
+      "atlas": "ab711874d6bfd1d57207d92c027f0a0c3b243ca3dd0e98246c2b9cac2b346875",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 429034
+    },
+    "cartoon/bear-needs.webp": {
+      "source": "484fb7b1c45bb854ef38535f9a13fa37ae2f3fdf16956743ba2b5f235313f6fe",
+      "atlas": "b64e0b54c569f8261427888a80c584446a19a39b95a8f4ab82bd7fc6f168d6c6",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 455460
+    },
+    "cartoon/boar-care.webp": {
+      "source": "50dccc0aaaaece5180d39032574e7ac1373367bd80a636ac8783a962636853af",
+      "atlas": "354c8da7d348136a313768791586faec93383a71918bee32c4bf6797e69ed021",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 457988
+    },
+    "cartoon/boar-needs.webp": {
+      "source": "a98d25d50a40b47926415de4e92e336491262994089d14a0fedb43c543afc323",
+      "atlas": "35abf01657db675e81b0dbd5abbd59a418bbbb53aa71f4cda5032fba886e998b",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 469214
+    },
+    "cartoon/butterfly-care.webp": {
+      "source": "11fc6d68bff592fdc80b703795a6dff8060406e3342722b5212c301929530bdd",
+      "atlas": "00532affc58617c77f082bd6ce5b5b7de6124f3481b3382a760fc18c26cf6498",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 600814
+    },
+    "cartoon/butterfly-needs.webp": {
+      "source": "5f62c3ad1526110135e981acaecdb287aa6dfffb94d8f97d6b889d0686a41379",
+      "atlas": "cd69bedfecc582750b78b3411754ef2672611fd138e49cb8cfbe7f6851ee88c8",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 565352
+    },
+    "cartoon/capybara-care.webp": {
+      "source": "65e1e051718466b1d4887a8b10aa7668552bcb82d5693d6f79fa8d44a212f88d",
+      "atlas": "ef65a78065b2653a19fd087795d81d08400ee907997caf3070fb78ccd052a70b",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 475754
+    },
+    "cartoon/capybara-needs.webp": {
+      "source": "db9f1cce3dc3dd5578f27e890c40a3ed529c9568618794079454c340e2cf3148",
+      "atlas": "b125f506aacecef91e637c82b46fd1bb17a9c1ffbe04c1315bcea41ffb6535f1",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 496414
+    },
+    "cartoon/cat-care.webp": {
+      "source": "658d6814bcdfe3ea4fa02cf317c3cb6c4ef075c0a5f00515fd538044a1e4d76f",
+      "atlas": "dc459cd941820090ab23c5abf6c76c0164b2a9f9354d6b1fe1c0f687290cb67b",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 630892
+    },
+    "cartoon/cat-needs.webp": {
+      "source": "b349d37cba67b191a7a2d4009f2a1833b494ba06e9e2728090f01c8aaa80ea4f",
+      "atlas": "ae2378217f9f291f4cb6a0a63965b951482c55d49fa2ece2f0e627707b569f2e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 572614
+    },
+    "cartoon/diplodocus-care.webp": {
+      "source": "6c01f6a8ec3114e9dac3eb19fa1c6641e6f860d9e090951f902ba5a517fa6e5a",
+      "atlas": "451f35df092d96b33afcb0af80be53439dfa6a23226f6fc4b0dd3ccf97d20dc9",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 392702
+    },
+    "cartoon/diplodocus-needs.webp": {
+      "source": "58797e0d69e956e0a5511180d665dd7d56ecf7195a388b8ca6b14ddc737be30c",
+      "atlas": "4613ea212ce491e0bb5169e5b80a6560e6d7e4c4400d79a536462cb5a5403d76",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 392312
+    },
+    "cartoon/dog-care.webp": {
+      "source": "00f6a526eea8399cb6bd3ce3846582a47259b75ebf07acee47af83e8b680a638",
+      "atlas": "ced4abf8f52d6a2ac18747980955b3f970854e67db942335016c1512c46d6db6",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 581236
+    },
+    "cartoon/dog-needs.webp": {
+      "source": "98a5b19fb1c8f2b2904121b555b60072e7f0a4c12b9fd9db03b277cac4305083",
+      "atlas": "9d42363a875c1c2483d4eea509e09046fdfa708d92a4d5dbd1db120a368636fe",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 552064
+    },
+    "cartoon/dragon-care.webp": {
+      "source": "45e89bea41255cf0ea7fb20b38f291640f70deedac9c48964be135ac56683176",
+      "atlas": "b78c43f0b273e6fb41364fb1e9763cd3bb3376f2f4406bacbd7cc19025d43a84",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 556288
+    },
+    "cartoon/dragon-needs.webp": {
+      "source": "61929bb1bc756e37d59c96d2669557dcf8f2ccc05c359c41afcac7d227a93d8f",
+      "atlas": "8e72280196c7b9aa1fed4597c416e50c508a925c60f07a7af510cc520896e1bc",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 527096
+    },
+    "cartoon/eagle-care.webp": {
+      "source": "bfa89c73c4609ca9adb8f6846b5aa56f12c64c19a3168783969b850dbd1f3aad",
+      "atlas": "369c8bdd9a7d6a854b1f635204e77897c8b10936e0196aadd43932787c181526",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 477802
+    },
+    "cartoon/eagle-needs.webp": {
+      "source": "ffc5385d4c084de6c57beb29580cee7fc707be1063d13b9e7cc0a1abfe4a5706",
+      "atlas": "02e2301d61a005a4191c3b0e08ec6e27b1dad172ef8fd923a33ac9df7e0ef9a8",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 435884
+    },
+    "cartoon/ermine-care.webp": {
+      "source": "cc4b6ce98cb8ebda0779f5d39e797664caf6cc7c1ddd2f94f9cbe477cbe923ed",
+      "atlas": "4510fe14399f6170ab2dbb0cc655e6e63681e1e0c9aca0023fbfd61e851d7cd6",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 368448
+    },
+    "cartoon/ermine-needs.webp": {
+      "source": "0e970f56e5c7815cd2780e81dcf136655676fbc361d95252e9da26a7e5f34e8c",
+      "atlas": "45f514228cf6ffb6b62a36311dbc439d7533808956564508376f31fa5c107979",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 367736
+    },
+    "cartoon/flask-blue-care.webp": {
+      "source": "fda82d09a1bcff9c78181abc712e991999fc1934fe87e7c2862bec342757b293",
+      "atlas": "5128e5e6256c06317e3f68adc813928de7f4d65682503c2bb37525edec9fbe6d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 478812
+    },
+    "cartoon/flask-blue-needs.webp": {
+      "source": "87883610f11c7e60dfe23eb1ad419a07568cdcc2f3d2c4732213fe625c533ac5",
+      "atlas": "22f155ba7538a4fddaa0fb400992821b8d3714de291ce6433baf538b459fd0dc",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 503662
+    },
+    "cartoon/flask-purple-care.webp": {
+      "source": "dc3a5dbf7dd6c97ba935f0c958d101ebb241ac85ec076a952de60144c1273db1",
+      "atlas": "e48af626d81504945e7fb3b80d15d24c7b11cefd376094c8e4295873462aa83e",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 455674
+    },
+    "cartoon/flask-purple-needs.webp": {
+      "source": "df3589bf58851e66e5e0f30091f2055cd18d29715888c382e1df4924f379f0eb",
+      "atlas": "e997c8cdce832e01ad4cc6d050c98a6c43680211fb571a04e6496a9769cc9ad3",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 458974
+    },
+    "cartoon/fox-breathing.webp": {
+      "source": "24286d0afe6821555e99a71e0ff2a6ee60a60f45b9b9d84395c3880bb4213a2e",
+      "atlas": "325bcd283894eb7b28c2116e359ffb24363defc60c68ccca0c975120b431efc0",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "bytes": 154362
+    },
+    "cartoon/fox-dirty.webp": {
+      "source": "1a26b514c613a0871827892643f31fe0f5705b4c77e356091b503695685d880d",
+      "atlas": "0b220be179d8cc13a147f2d38663ad2b743510a15f2049435baeae02738bffd9",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "bytes": 312570
+    },
+    "cartoon/fox-eat.webp": {
+      "source": "e88c2137968c5c46423c3f1fde75f721585042b3fdedd11861ddf7cf1f2d0c48",
+      "atlas": "1090231ecba216f17d912eaf82745e6c1e56eba8d4d424044e76a9fea7ccddac",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "bytes": 253246
+    },
+    "cartoon/fox-evolving.webp": {
+      "source": "1a0e9cb5ddeff241b00535e902dc1e193d5bec2031062f9bd6562dbc03adcfe4",
+      "atlas": "d901b97d1ba400ec24c8ebd4df8c4038da4eb2ef2fb4410e726af3d9431c85fe",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "bytes": 346900
+    },
+    "cartoon/fox-happy.webp": {
+      "source": "a400175768a8ab3cc1ddf92a7cff4ab36d67236ebba9e48a65e8f1fc5d2ac2cc",
+      "atlas": "52218a13e2337427a3401f52bdc68f05555006d8b5d1441faaf7b7409d3fbbd8",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "bytes": 254460
+    },
+    "cartoon/fox-hungry.webp": {
+      "source": "153edee89f8c1bb105cafeb19f723c8344c9415f9edc6d8e651697f9e4cc8d2a",
+      "atlas": "61e5e2f4503c4d5c8d3e8d1bac5fe96ee12561ffda4c115ed2a0c8b440ab8888",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "bytes": 257328
+    },
+    "cartoon/fox-idle.webp": {
+      "source": "32945de2cc62e53134df577bb8393c33654b0eada194f4ff4e1dda5afa8c0a79",
+      "atlas": "49b0bb394b1889beaa57a5319654addcefc23392c97df837e40516b9eadbfb00",
+      "width": 1152,
+      "height": 768,
+      "frames": 21,
+      "bytes": 228020
+    },
+    "cartoon/fox-play.webp": {
+      "source": "8526cdda0018c6f2d59214da2da14b8f99ae6db8792be47621bf2c1583ad592e",
+      "atlas": "23e2a67cc1af1503ddd9ccd9c53e065491b40fe9c884abc9766f45f00a4f67a0",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "bytes": 268118
+    },
+    "cartoon/fox-sick.webp": {
+      "source": "c1dc93471280f25d960e8d0ead3d24194343c66178f909d1c2bd0611d442e1a5",
+      "atlas": "08892c0a03a8b5babf4c23de8ddc7887f26be9edee3084b54d366db890261a89",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "bytes": 199014
+    },
+    "cartoon/fox-tired.webp": {
+      "source": "d5e10402654471c1e2979ed62e76128fa6dd52bc6271fd174a312737f54c6708",
+      "atlas": "8524ccf13bbe959b8c3630dbf0183f93369283bbf830f8d0af0064e206f3b33d",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "bytes": 263634
+    },
+    "cartoon/giraffe-care.webp": {
+      "source": "6ab92054c8be5e5c028b3a20fc74c422eb134bfb9b78c9287af5079cc008d1b5",
+      "atlas": "1f12b1da9107f708ac7f3a068b30d4593705514f511e522126ddda0d5823472f",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 563152
+    },
+    "cartoon/giraffe-needs.webp": {
+      "source": "9cf38c4aa9c7bcc820655b5fc8f3e487421114602bcf4a314e7db6a1dcece473",
+      "atlas": "5f4cf8ab69ae9be63c95f2d3be0b4d94733c5f59fd2677a41ccdc385413f83ea",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 583354
+    },
+    "cartoon/gorilla-care.webp": {
+      "source": "a60fd22cf54cf5c3bcf06349322be8a8294d3d3c52d0eff65aab5f0c2cb3d912",
+      "atlas": "4d08b19798cee3c94cf10fddd22bd341d0e30bd89b0de30bc4268abed4c67dff",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 387330
+    },
+    "cartoon/gorilla-needs.webp": {
+      "source": "fc5577ac0e5ec34897e51e895cceb567e386ed5ef9c2a6fee4cf7f9137fe7062",
+      "atlas": "09e524d3b4ca500e5515282738e41a3489c59acbbe868116601e5398eec50384",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 437356
+    },
+    "cartoon/hamster-care.webp": {
+      "source": "025a957d43c8956a3d5075fb0439feb690afdf9ec8b456b5c30e5833b3b5f335",
+      "atlas": "45606cdda52d63bc7f9d7c5191218414e3284017c54a1c6532d473fa479f14b0",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 475266
+    },
+    "cartoon/hamster-needs.webp": {
+      "source": "6d0e406b39cce8764a9817887fb52852faf2999e5df43cb69e998e9e46877d46",
+      "atlas": "5df75a87aadafefd226188fa4d694764ff2611ddf19458ec2a6ab69dd431506c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 475378
+    },
+    "cartoon/horse-care.webp": {
+      "source": "5091271989d04d53cc1a9813701d0fc3a1a59d4b553e3d9a13bac378b3b3d15b",
+      "atlas": "a122d14262b3dd73c766ef5690fa8bfea1615deb24cdddb238759d4a4d4defd9",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 606384
+    },
+    "cartoon/horse-needs.webp": {
+      "source": "09aaaab2bd3fb0910e679cd39665f1e96a872f468087aac935b0d95ac833642a",
+      "atlas": "186aa61633eafe25e19f6b1a3b84a6e81091064411d84ee24de69f5b6f6e21f0",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 599038
+    },
+    "cartoon/ladybug-care.webp": {
+      "source": "3488246353b9f7322eb21372690f9294972c2fb4fb8f0350272a8e2aaf047b59",
+      "atlas": "495f791cf5433ad146292a28d2b30ea2a022222d9ed3d282cd208759297fef81",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 492150
+    },
+    "cartoon/ladybug-needs.webp": {
+      "source": "3d62abe6e63ce2ba8c3f199d64aba23b453ff1b1914c74d7e4c00e3cd23f5e9e",
+      "atlas": "235f3b0a9636f6f88cf2d1cc56057f30d6f27c6e16e8465236e5b2e38fd42070",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 493134
+    },
+    "cartoon/lemming-care.webp": {
+      "source": "fffc4cde3f40787a206dd0c5249d5a5882549503d102250d9f2d473926fa121b",
+      "atlas": "7cf9d591ba95844b80221cce25a930b21b03ee2a9b82ca9a71750f1bc897c3b6",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 412790
+    },
+    "cartoon/lemming-needs.webp": {
+      "source": "d6c2fffd6e1d2657d9039a6e4fc3a16d36d1ba7e377aa8dc7cd245b9b58ce1a7",
+      "atlas": "a2da14a7bab8430f9b8bf60a6fb08bc2b91f2f2a2f2175107c205e350d9d8b69",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 417710
+    },
+    "cartoon/lion-care.webp": {
+      "source": "3d3203e627a689f0cb82b45112c184eaf8fb0081fe9e606877fbddbb5264a3b5",
+      "atlas": "4accfba0d8d096cc166a6ccb04e6a2058a7cb3cf65fcf737a8d6926eb5c393b0",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 522896
+    },
+    "cartoon/lion-needs.webp": {
+      "source": "dc9d632110da6f5eb501639a0102aefd68ed018dff5f1ad4c4f98cc13e28bd5c",
+      "atlas": "7afc6695cb637403c63ef2b9c29794ec7b01b114f390d3f3b0f044b9a689d118",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 534574
+    },
+    "cartoon/meerkat-care.webp": {
+      "source": "20400bf1b60e74d26bdd0832b11c52915d8de4ddbe55481fe88d78ad9a270eb9",
+      "atlas": "dd81d66eb9665cba9f5b145749a11cd77b0e565c0cd76c3b2e9ac9e19ba5722a",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 451902
+    },
+    "cartoon/meerkat-needs.webp": {
+      "source": "5b145c24eceeb8039e46b7ec98d132af59781f60446a9f24f4228ce742d4b4a6",
+      "atlas": "c52354b2bf9cd533db74a03618deb832e88cb9109d2835e88190efc571166822",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 484982
+    },
+    "cartoon/mouse-care.webp": {
+      "source": "7d8130b8d1ca44cd1999baaec9dd51dbc5337482a1cbfac87f14592a78d36717",
+      "atlas": "6b963d3c4740e7f74508cdaea89ca146e1082936b77a2c465b0fa24055e20d2d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 415554
+    },
+    "cartoon/mouse-needs.webp": {
+      "source": "c71a49c361ed92d6bbbe0651ec4958b6d27628fd03bcc01be8cf6ae684ac0992",
+      "atlas": "6d239eb63b4432fd13c4f02e2b2f761ca3c97583b74663859141b6aad21539c3",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 468850
+    },
+    "cartoon/owl-care.webp": {
+      "source": "e71829839638912602b7a1823547e373b3f9f26a53da744272ae2a4d2b12018c",
+      "atlas": "a514f0d8c9308a0a5a9476def8e860e0ae86900875a01449297141e52dcd9101",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 500690
+    },
+    "cartoon/owl-needs.webp": {
+      "source": "6e4f5f114af198aad13435e5a83085fe8d3a11a3e16d8248f2166c3d4b51d3fe",
+      "atlas": "22848523f5f4438ef20017f28e7df9a7d1a0a95ff83b643989b8e100b205505e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 467732
+    },
+    "cartoon/panda-care.webp": {
+      "source": "46b97de9a2250dbd95c90e4b64166a365c2ec1ab5890815991ef6398cd788925",
+      "atlas": "d6d60f6c8b4f15f391aecdb7e05df149f197a13e46ef4988cb7630a699dabb92",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 383586
+    },
+    "cartoon/panda-needs.webp": {
+      "source": "5b222ac1b9c4b6e455f5db39e89ce0087c598a38708dafc25988ddac60510d09",
+      "atlas": "3332b4ce4a5c8735a842cc9e6f4de913826eefc11d5ad52198106a614c997032",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 402212
+    },
+    "cartoon/panther-care.webp": {
+      "source": "a59ca18bf843375f965a5ccc22177667309117e1b8ef785ed68da9422c9fdfb8",
+      "atlas": "50abdd9e343810156c1642168ecadd57be0ea00c6460775ab547adb35377d724",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 424460
+    },
+    "cartoon/panther-needs.webp": {
+      "source": "c8a50a98a1e5231ca6aa62420da056be9bdd5ec7b692ba2a8ead38b535060dca",
+      "atlas": "ed6b7abb3b1afffbd1f58045f64efcf1325fc9a61f683d005848f3218dcbc5c0",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 444502
+    },
+    "cartoon/parrot-care.webp": {
+      "source": "3707a4c1a77bfcc5fe4828c9f6e6627b5e593a9a47a20e2142929ec52f492836",
+      "atlas": "12b5f68158d2fc2813cf1f6fd40feb35bbb7f7bee448146b8565f5cf12fb6ca1",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 500844
+    },
+    "cartoon/parrot-needs.webp": {
+      "source": "b43a31db6dea59b471b6f28f864cb6b80eae405813a1f22c722520e1d8ac0759",
+      "atlas": "15475da2ef7e8866b49449f4fa3bbda2f27805271e66965c156482d98a1ae2f0",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 472476
+    },
+    "cartoon/peacock-care.webp": {
+      "source": "98f0c6fc32ef069f3cda770850a744e21e99b4d8ec628792b123d5d1c62c1e6c",
+      "atlas": "fb6a7bd4d77c0c68bf9dd27d7dda22803b8de92606722c414b04ee51e22ef944",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 537976
+    },
+    "cartoon/peacock-needs.webp": {
+      "source": "45109179392a086118cbc3803f23aa1cf9a13462edd0c379bbf5e3d28175b240",
+      "atlas": "2dc05bfe436a7867f3df9e809482f1269d68a65e55f6afe6ecd45ca19be69b9e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 507810
+    },
+    "cartoon/pig-care.webp": {
+      "source": "dced7e6a38fff16c65b63ec6a8548adcbd7e1e43641805c8cb1653f5ba3b9dc8",
+      "atlas": "bbe691d83414425542b8a678a03aaa53265f536a2cb556ed5df4a64d1a824617",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 512378
+    },
+    "cartoon/pig-needs.webp": {
+      "source": "89ce3cdd6d643bbed68f34591f8d50900c08a004dddb8ff2dabaeae65b371058",
+      "atlas": "00f09b973e62e8f2a405a89f0cba0a99c0c25374325d3d2e79f9007d8209d1f4",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 586524
+    },
+    "cartoon/pixel-care.webp": {
+      "source": "6d727fe50b4c44f06842c1ab59720d694a89252b89268262d0960b5783c4f62c",
+      "atlas": "d3cfd8e6eeeb0fa8dc22eefa27b982fd9863595671bcae30398a58d77c9d735d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 443426
+    },
+    "cartoon/pixel-needs.webp": {
+      "source": "1d07c64f3de87e851676c2d2d52b7cfcc0b79be367f7624b9f150cc6e75b32ce",
+      "atlas": "647dd792638176dc504591c8e1fb5307e8f1d43f4b0c985d0f9d3b0d23791f24",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 448268
+    },
+    "cartoon/python-care.webp": {
+      "source": "6db50c40d209508405e5186d172040e4c5d7d45aa23776640529d7d972943868",
+      "atlas": "4db4bca573352a732d5348442fff92e2665fed3cad17135417b48729e0b2a148",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 459710
+    },
+    "cartoon/python-needs.webp": {
+      "source": "fca7324a3bf95d95bf6da4d4839aec77dc6df69935e9198acd4248f35cbd48b2",
+      "atlas": "379c006af8d92f1592e321ff7f9c4e97e058614f4d1a4066c3cd50ecf29e71c9",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 471148
+    },
+    "cartoon/raccoon-care.webp": {
+      "source": "406e627b1cf8a18968b323d8956cf1b7f3f1fef83be961759e67205531ee3597",
+      "atlas": "3dfbd24d3f92c6ef84a16fa04c6aefa723fbeed29d0fe98b5db2cfa366598321",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 436304
+    },
+    "cartoon/raccoon-needs.webp": {
+      "source": "9a502c1a0773470409776a55de39ead6e78e604cbf35c7fc81fa5a55c10df086",
+      "atlas": "20b090b6685c89b2a3a561b364d3fdb6ed6f7ce5c9fe16c7a401254d84dc904c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 468796
+    },
+    "cartoon/rat-care.webp": {
+      "source": "5e1d836e3ed8af1941abd26d8fee06dc77b509a4023d5a8d23c816d535f04288",
+      "atlas": "06409b19790d5fa485592ff67181369a37ecc572564dcb1ee511287b4024f170",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 475660
+    },
+    "cartoon/rat-needs.webp": {
+      "source": "aa22be6c79d1be64be20efd38373f0247139846b154c5180fddeb7aa9b64fece",
+      "atlas": "d2955f44533833b8bf9d2b5e2c2ec6a619663cff2caf0acd4180ca6b70f1fcac",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 546684
+    },
+    "cartoon/red-panda-care.webp": {
+      "source": "9af38c7998fb155b7fe5d5d770f6ffe0d7ac4f3b79fb64adc71307401c42dac9",
+      "atlas": "d418c386d3c3f33be262c06a9d316d207122414fec370ae142014dfd34703e3c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 456654
+    },
+    "cartoon/red-panda-needs.webp": {
+      "source": "a78fa35b43e16125a8ea34ea1b5d81ccac1fe0efc6d3dd6fcffb189c446e7587",
+      "atlas": "f03c29c86a2e2c73a76710a993d0d613ffe1049a9880c85f18b9ca3eea1d69a2",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 458970
+    },
+    "cartoon/shark-care.webp": {
+      "source": "45f7efd0a66d49f4bf5e93a987b58025412e9725023451cb5db6d6863c34a8fe",
+      "atlas": "3d33e9a3e6a6de1a04b73134ec954dfb19ad65880776358076b665170798a654",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 324988
+    },
+    "cartoon/shark-needs.webp": {
+      "source": "977d85e12bc3ff3a3102717f51b644747a0fa01fc22804de31e3b3dc12f32421",
+      "atlas": "00cc28cc87db482af849093e21ed997ec5a9036c949618e75e35f783f76cf998",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 332548
+    },
+    "cartoon/snail-care.webp": {
+      "source": "85c1c5fcf248faf904bde5a794e3651910899b14def223e049303049255c5993",
+      "atlas": "026ce12d6eaa27a8ce0134b7eadd2fbf343c76f7bd553d826ecdbbcd8e9ce3c6",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 463696
+    },
+    "cartoon/snail-needs.webp": {
+      "source": "f123323fd00ba1550f10f6c5a448c93a141b8e0f36aece5daaa1f0ffbad3b9ce",
+      "atlas": "cfdc1d3b683a9bd392dc40ee4b1341cb1560f7b44f58bf99a95c1df242ad4ce8",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 459716
+    },
+    "cartoon/snowy-owl-care.webp": {
+      "source": "3afbd9efc50f5da7ad1a7123d19520390a9f7c92773986e314fb754ba0e96605",
+      "atlas": "1186322ef164ebc7ac7429286550f2121ab961dacf607e5a8b05251db82796d0",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 474408
+    },
+    "cartoon/snowy-owl-needs.webp": {
+      "source": "d90e1d2585b54cead436f58613eabe4dc7ddee26c14c29e03da369201df3460a",
+      "atlas": "078b7925c714cb5bfe83ab27c351a59f9215c2f98948b2296435065c8479ae0c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 418622
+    },
+    "cartoon/spider-care.webp": {
+      "source": "ba53719f16d1bf1343b9da8db2c0aa3760ae12fd9a09204f8e83295cc1a86c34",
+      "atlas": "5bd2c387f92c14af0d9e1a66654fe21dc484978c46056d2bd442fcef112d80e3",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 526132
+    },
+    "cartoon/spider-needs.webp": {
+      "source": "42532a8088bcf1920b202c7068ead925a43669d36af32a163e7f7f6758c2e828",
+      "atlas": "73c198e4b35538b7786f8b167efdc711db9f939a480fd4dd4d2691c733208a05",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 542824
+    },
+    "cartoon/stegosaurus-care.webp": {
+      "source": "841d685ece95be867814847e166334e5c7c69227d329405198d900381279bc55",
+      "atlas": "7cadbc77f5c9b9c7ba749e3253854356d3d4ad1ad6d6e0e257ecd3b9d2796b1a",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 420154
+    },
+    "cartoon/stegosaurus-needs.webp": {
+      "source": "1f4ed9305a585499171931ab522726d553716bf19c45830f1e18357c609f1b06",
+      "atlas": "012e1b7d3702bcb230497b5bca7b2f42919f47b30453a96bebd6aa6efaa9ff2c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 430332
+    },
+    "cartoon/tardigrade-care.webp": {
+      "source": "2fa23b9c2fae0a556ec59645bebfce581dbf9685770dd1bed8557de47c73145c",
+      "atlas": "a6a82df5f8abffaed431e54032c07f247ae6ce0a7ba902a06535bff1015438e5",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 397438
+    },
+    "cartoon/tardigrade-needs.webp": {
+      "source": "d8706b2a67ebfd762339d8ab66d421d155246a0b42ed118420c86a62572dd9d0",
+      "atlas": "263cee0c8a46de7c87ade4ac7eae913b4314ded54e214f7848afcf86d077baba",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 419256
+    },
+    "cartoon/tortoise-care.webp": {
+      "source": "0091ba670ef1f30e835a97f6d1f0f4e8396633b0c576db1220a1f2d5af23e2f7",
+      "atlas": "d817da2790cfca95c3d26b92a674c3cb101993a0adb259be4e734ca7f142e3b9",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 481226
+    },
+    "cartoon/tortoise-needs.webp": {
+      "source": "d894ae51e96dd3f6cc03be89faf1409122dc6f3d9e70439e2b31ad74573d1f47",
+      "atlas": "fab68b8c23776fb51655a96611bde0d26b0508b23925c7908e99ec596e469f0e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 464768
+    },
+    "cartoon/trex-care.webp": {
+      "source": "649e2e42a528a5346ab6f4bb9f9a34fe88e9bffb0ab4f1df3ee427f4f511a0a5",
+      "atlas": "89cbbe47c43e32f7d1929de098d6ea8b81912f08037a3053e92e147e6ddcf10d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 491230
+    },
+    "cartoon/trex-needs.webp": {
+      "source": "c497820e1f9db515d671731f1b2e577acda2a39593cea4d1ff05d0869fad931f",
+      "atlas": "71cb6ad6ed79c0cb56692578b9f200e51730429fc5e67fc6bc90f20058ec88a1",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 477742
+    },
+    "cartoon/unicorn-care.webp": {
+      "source": "661de952c1653f3dbfda21125c2e1d6e462c141f2a0439d976b2d756d7106930",
+      "atlas": "f0639c54c8d181f3e9b415e6e692871a31f4c1ed474f13c78da91e469269dcec",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 494678
+    },
+    "cartoon/unicorn-needs.webp": {
+      "source": "14e60835562a41cb69c70c8c108bc748fac21c8ea8ab195bb3f4684cecd8fb97",
+      "atlas": "f2724dc8565a643e02de302c879be92ce238d59eb08952b9d3d989848b67b522",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 513550
+    },
+    "cartoon/velociraptor-care.webp": {
+      "source": "e06338df709f2e031826239009cf7602ea4281ec06a6a47400b3d546bb94df45",
+      "atlas": "9921657af2cfb737485db6f5705833f5c1cd65246100c1cb635d8a3ab45e7076",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 461648
+    },
+    "cartoon/velociraptor-needs.webp": {
+      "source": "5ae709e2e156447bc7533020b69941a3018fc43533c9b69f214adc1f85842830",
+      "atlas": "d8c3a57576fb6a50d3a70da095e201d73bae17a1d2bbd90796ee3d5e560d06f1",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 435394
+    },
+    "manga/alligator-care.webp": {
+      "source": "e52678a17c4f4b2dfeec0578e3d37b601a92ca364722b619aa7e115d3ff676a9",
+      "atlas": "df076b56ee157f1a95d3365875948c3171f567cba8c2ccfb49b1d6e05d236ff5",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 441790
+    },
+    "manga/alligator-needs.webp": {
+      "source": "8f6c377428557dc53179b6e115556a57a835bfc44bc1baac43f022818089b422",
+      "atlas": "c759dffc62b023cf73b64c83204f0fa0f29b1a72c9f22e42ccd59ecf947e7e59",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 438292
+    },
+    "manga/ankylosaurus-care.webp": {
+      "source": "0375d9a1807055d48a20b96c424ced9556386436dfee8d2b2a7e29930cf86883",
+      "atlas": "ede05b717cb668f2002a5222f8380780901b5c07f0c86db0eaad36f3cc1af9af",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 519232
+    },
+    "manga/ankylosaurus-needs.webp": {
+      "source": "7a6c09a706bfbb7de851041482a660263948d44e907ab11281d734ea77d2b9aa",
+      "atlas": "7f62fb50daafc5798174d379fcd2d390af54a20bbbbe86740b54d5227d7fe4ad",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 519242
+    },
+    "manga/ant-care.webp": {
+      "source": "3c18cf595a6d416a05cff3a047d9cd3917e9b45c85c17de704fad4379b2e0e19",
+      "atlas": "926c6157e7a732527e7b14ad6bb16ce8175abc02592a54d9808361ab51831b04",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 614990
+    },
+    "manga/ant-needs.webp": {
+      "source": "f0811e3816c54815097f7cd207014406283ca54aa3fc8831d0cf4abdf8217754",
+      "atlas": "8a1ea00fcd36e73b4b2007d678f9264d994f639637bde9834c4fcd1643fe7e57",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 608720
+    },
+    "manga/axolotl-care.webp": {
+      "source": "a94d4d6046b266e875eea8da2b4f496d49fd607c868b86d8e819c7b69a3f2dc8",
+      "atlas": "f0350f230322723ce0f7b739b0ffe59bf80747dfd963ab921eb383c47be6e5b0",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 491270
+    },
+    "manga/axolotl-needs.webp": {
+      "source": "3827572ef9f3086a173a7997040804f8337bbe386d667288d29aa216571dea7d",
+      "atlas": "8ff81454a59be0330072042a6c393d548e7f1d496c3fff1d5cab1ba214442e01",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 481056
+    },
+    "manga/bear-care.webp": {
+      "source": "27677a5ff45b92ea5b714ddf909cfb7e122c68ce2f44a7a846b5b7c845df26ee",
+      "atlas": "0bf031efc5c669479e10727dad70a6b72a42564470a648ad103998d11ee7f172",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 468606
+    },
+    "manga/bear-needs.webp": {
+      "source": "71b8c89dad4f242ab9d238e79f634616f66d1d3656c4b428b3571fb74ad974c1",
+      "atlas": "2ef1b678fbdf82b0eaf78bd12ab9b35356413c7f8d4f5b79f83e71ab2452882c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 524004
+    },
+    "manga/boar-care.webp": {
+      "source": "de5ded5c36cc40fd81b4ce936a4e973fe10cd05dc2abfee059e6cc2ed82d207f",
+      "atlas": "ab56161a1f1b975639576cbb53e26d676cb916225e128628fee15dc015e45889",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 511800
+    },
+    "manga/boar-needs.webp": {
+      "source": "320541f6e10e4243bcacd15dcbd01af7c88120decbc7a9bef710c3c521fcfb16",
+      "atlas": "495167ae8440d532f0b39494e2b572030ee99068ae8de6c837bcc270b59051bc",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 508692
+    },
+    "manga/butterfly-care.webp": {
+      "source": "328d79ce3568d9a7b7ec121edef1e8cb5ae2da2880dad3caeade7ed94cb6ef0b",
+      "atlas": "b991d8a1c175042e0b514b6e5b78c962f96509691d882dce8f3e9bc87eeb2019",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 564130
+    },
+    "manga/butterfly-needs.webp": {
+      "source": "f1d900202e35edb7c9ef365d7cedcf79487cd6e84a45e568cc8f01971e12246e",
+      "atlas": "44d04edb159b12aa7bf6433e7548bc579b9a4300f734ed5878cd53920081cf01",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 556288
+    },
+    "manga/capybara-care.webp": {
+      "source": "450000226c981b68ccd8615de53a7974cbdebf156d91f9f4f1ee18350a6bfdc7",
+      "atlas": "41de3956c60f11a95b8d8b852a96e65c34983deab1788befeaaeb7732410ac85",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 465190
+    },
+    "manga/capybara-needs.webp": {
+      "source": "ae9ed28a8651bd9a49b66971a77f5c17d2a7e1d4fed1ec5ed6311e16fd4af750",
+      "atlas": "e58b8885b7aba0483bcb337a5e9d3fc39eacdad9911d775d5cff48c612223763",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 476940
+    },
+    "manga/cat-care.webp": {
+      "source": "360e5b7f8a122977ddc2e0780bf3092b336f1f7405639c590d5c590bc4ae7695",
+      "atlas": "472556db20ea6a989fd94117612df0cc675af23b46e7f30a8be805b460e20442",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 574290
+    },
+    "manga/cat-needs.webp": {
+      "source": "51108c576ff54a0d89c2458b92437e29ca76ca2d41cfd20b999f646bf9f2e999",
+      "atlas": "84bcf1d2604a25ecaa1a2f27ea7a523efee2b085b5c6df5062a4905e82f381ec",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 622786
+    },
+    "manga/diplodocus-care.webp": {
+      "source": "4cbfadf146c724c63069a1d5bc1496292f222cc6d4207c154c252a325da0b88e",
+      "atlas": "6709bc5b5df749ae0fa607a2120cc94dd34ad0920c1b1a2156bff8bfae01686d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 482022
+    },
+    "manga/diplodocus-needs.webp": {
+      "source": "eba0c7585f181fb51ca8a84f2810fe2afb7f2b4d10d71a99c298adbcf654d868",
+      "atlas": "4e0ca09fcd8d877d3c09212c3e7ffc59c6c1c6fabeb3568624d928ff5baaa027",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 444380
+    },
+    "manga/dog-care.webp": {
+      "source": "d249207ff90af5c02df1993d7519e340dfc47b145ba80e9fa86a76a216fc5292",
+      "atlas": "5de69fad0da41fca8335a97ae53f792770cb3781a85375711c15fefd65f18b6c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 539102
+    },
+    "manga/dog-needs.webp": {
+      "source": "c7309e1e56e0b85e9cffc1bb926ed8a8911dcf43b1926bee33d27ef620c31680",
+      "atlas": "9da392830a119437fb54b0a4bc424f7e398476979ac2f9b995fdc683ad5c346a",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 515078
+    },
+    "manga/dragon-care.webp": {
+      "source": "26a9b2a47e056b6729f2e5f2f75d9d5cb735bb25b16ce602b8bee7ad85a7136b",
+      "atlas": "6563f5d9faee7fb985cb1d72f133b3c8f4fa93668635ec6df2a24a7d4cd5cec7",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 613732
+    },
+    "manga/dragon-needs.webp": {
+      "source": "534da5cb8ada204ef8e7c913d9fbfeb7b18f5e7037692c86e4b266936a0b8000",
+      "atlas": "1584de69ceda0a2b558977235953e6197af208f3de7b8d8d9c6d76ce2bcff32d",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 589158
+    },
+    "manga/eagle-care.webp": {
+      "source": "e087a2d502498ff7bec84fa26f8ada2ec16ae3d1e41968bd6ca85723babf948d",
+      "atlas": "62ea70adfeb67dc47d43c9304bd4d9e52bfb7841eb7963c30a398d63c6f16852",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 547526
+    },
+    "manga/eagle-needs.webp": {
+      "source": "2ca3aa8f57b810a4181e87b719e649f47f60bccd2da434c6b2713f0dcd1d829a",
+      "atlas": "f126bf78ddb933e757a71a31e80cdb1e6dda7300412f197f7b1a5c90434cd734",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 482824
+    },
+    "manga/ermine-care.webp": {
+      "source": "8b5e027d0ed54cdd603ee7d9ffd47b4d75fb3fd994d78921f47a72d93d4ee3a8",
+      "atlas": "816f200d5766c085458fc1f244e70f68604a903c37e50d968e4989d4f12b4ed2",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 406670
+    },
+    "manga/ermine-needs.webp": {
+      "source": "70205063689e72010e847ce91677f19e8a59205f3ddbbddabdaf15076cc0512b",
+      "atlas": "6881e7110b68c6897a7ffc0058e1aff87d7555631df49f6b4d499a9c1ddeccd6",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 467890
+    },
+    "manga/flask-blue-care.webp": {
+      "source": "ae9d12e9faf026a42d62315c2b8ce164d05363e5eb804932b3cee7726934ee07",
+      "atlas": "3dbe65be5f8606e6ae764c21670bda611ed1706357727b6cd10dd9d36e208a88",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 500484
+    },
+    "manga/flask-blue-needs.webp": {
+      "source": "b03e834c807b62ff31884c143c44df5c892c39a6860f6cc116041cba256f5d1b",
+      "atlas": "0e66a5efa86dad77bea2333af349b84e64f58129e9ab2a2f5913f1aa12abfa7c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 520182
+    },
+    "manga/flask-purple-care.webp": {
+      "source": "1c04549dc41e8e13ef391cf526ac19febbecc9fe43673ce9fce6cda260ae8a75",
+      "atlas": "cb6f6b24c78ecf78ea1db6322192efcace437db4c126a6f6831d518cdb04750b",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 495912
+    },
+    "manga/flask-purple-needs.webp": {
+      "source": "2749ac3eb5c0b80c012c685fdf619f5ad9040e215d6d5d600555cd78c8b4f492",
+      "atlas": "a3ad565c7ba58d892328f4c8bcaf49e94ca0a2f0123ec601485f1ba9f2604627",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 504350
+    },
+    "manga/fox-care.webp": {
+      "source": "3bf0246627bdd82f6c5030978eb0efbb18eb489b1aac4e35a8e995f45861399d",
+      "atlas": "67ce88cf0bfcfd42f837e06d885efa27e78ef2fc2235efe25bbb119536d5b5b4",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 655410
+    },
+    "manga/fox-needs.webp": {
+      "source": "79621bacafc43458e1e6388e474301ce48804639079c6ad2ddc70cb93aadf1f6",
+      "atlas": "bdc84bf508f7f97319726659bace46fc2160cb9c88827da110757431662d68d3",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 670484
+    },
+    "manga/giraffe-care.webp": {
+      "source": "b6bf66165d5d99954ca1db1f02c8f6fdab881e7f19f1d6c709b6d71820016ff1",
+      "atlas": "5a51267ca90353dfae4bc83d9a03c7868fdb5c7f8473a6b66f49018657e595de",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 595710
+    },
+    "manga/giraffe-needs.webp": {
+      "source": "08c9df0f9ac42b49ea199ec8aec2b8ed77e5ad34e3fb14efd6b4fab5a5a240d2",
+      "atlas": "9fb3d2748aa77282fb1f03c1ca792fb201c1af5a34ca7051cdb12e52d73e7975",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 619182
+    },
+    "manga/gorilla-care.webp": {
+      "source": "7d2d8071c04f5d44798fc4bf45ebf6d33451b21a4e6160a1d0df9bc12fb71402",
+      "atlas": "bc40fd7a1c7208224b1a952f9a110d39c2b3fca8c8bd1e4549c7b2d63904c9c8",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 432216
+    },
+    "manga/gorilla-needs.webp": {
+      "source": "5fd66a62b6e9102053940719684efc6b300a5dbdfd965a66e9dabf5fa79dbe35",
+      "atlas": "6e2eff721399454a4c1f64c23e2567ef23956e7cc8e4130dab0c666eff7bf91c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 464062
+    },
+    "manga/hamster-care.webp": {
+      "source": "4ee02bcd9eea7eb9856f6d153910c4874cab1fe79ba342c09857b530be0a95e0",
+      "atlas": "41bba24b2ebc9290f0c6396f6b99e5ff4405f0a732e4b55ffe6de0c3dda01e75",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 553192
+    },
+    "manga/hamster-needs.webp": {
+      "source": "a96502957d006929ddb7768eff64c42c90ced42fb89d92f1f412edd504649fc0",
+      "atlas": "7d64f29ed2d160ffab7f522c1a1c6132a5b6cab992ef6c31b380942aa9f6a0bb",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 556486
+    },
+    "manga/horse-care.webp": {
+      "source": "abff677ebb2f6c886ab086f2c0ad044279960aa87e685ae830b587c5247af28b",
+      "atlas": "d70b91f2b86427a079e9223c0f1fca974d852879828d38500fa16e2308da78ce",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 599560
+    },
+    "manga/horse-needs.webp": {
+      "source": "4de1e68e3ba500053de64fe1273f7e1876e12514f83324d436303e439c1cffcd",
+      "atlas": "f993e828f7c6d0c31d05553d25d58d8561b28a4156ce0857c7c06d62d169f129",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 629522
+    },
+    "manga/ladybug-care.webp": {
+      "source": "b5be458e1e1e6259e1d21eb764f5d294254df4f952d7decfe5bee3db35c63f63",
+      "atlas": "1f66af933ddda032ae3638897b50a689ac631dd7fd665b1d9df00507c0a6a39d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 494572
+    },
+    "manga/ladybug-needs.webp": {
+      "source": "2abd4380027caf213ebc10cffa5e25ebab8a8cd6dbd4616a8e8c481b26aa9f04",
+      "atlas": "6f72bb9478250e901cd21e61d62efdf9ab705e9e10f3f2c591306b10a200c17a",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 519202
+    },
+    "manga/lemming-care.webp": {
+      "source": "71fc082a7182475411a15431a275e0b39c82bb2c55d1529cd59cb9b43d5557e4",
+      "atlas": "6b8beff37c0a0214faa303a27821efe31393263a7020cd5354de39415c6debd9",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 503644
+    },
+    "manga/lemming-needs.webp": {
+      "source": "3d74fbfbaf234ced4a898f3b4e94076c470fba64772ae520f8552c7b2cbe87c2",
+      "atlas": "7777ac4f894442941184dcf199740b9dd93bea46b023a7c37146c1f836ff05bc",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 514864
+    },
+    "manga/lion-care.webp": {
+      "source": "d3ba878db5aea9c7122dad5c886c8ba6985a2f29b502a736246a60e2133632ca",
+      "atlas": "1a30c82bb561ab194cb1d337ab6c24a4e6a59841365b7e19d97fc74f4656739b",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 589370
+    },
+    "manga/lion-needs.webp": {
+      "source": "1db062a166df8b87d4e52f68404b79402595a34a6597dec6e71629f88922569e",
+      "atlas": "ba5d86399b2980f69ca273d0aa7cdb6fe982038f012bc858d423daa6d1459d82",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 621950
+    },
+    "manga/meerkat-care.webp": {
+      "source": "b2b6398ca2aa7c81a1574479efe0a40254b61c3ac85ff150d5a4e91fc179f9df",
+      "atlas": "e12ed7bc34c9252674cdb93f1b1800e25167649a5387753e8bdb147f3cf39383",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 516142
+    },
+    "manga/meerkat-needs.webp": {
+      "source": "48afe9a070d7c037203f1a97920c24c4db209b54ac10d359c57f88ebc0853f5f",
+      "atlas": "7940e2bc09a3225a22a40c1928f5645348900a32d15b378cd9dfe5357e60c584",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 539372
+    },
+    "manga/mouse-care.webp": {
+      "source": "0c20bbb5f586b430d8bf01266f67fb05fb3449803cc448db1fd8eedf578b0c4b",
+      "atlas": "5c29b93eb394d873f19057569acaea8e345b969b34feb324301b4bac3bc63c70",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 576484
+    },
+    "manga/mouse-needs.webp": {
+      "source": "d90858c35271043bddd37a00e9591450a1ccd476da36c8b9e5721ab6f8d947fd",
+      "atlas": "6b020b629fe019acdeede85ae22431d3c17439e02569836e3215380910e0ffce",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 592008
+    },
+    "manga/owl-care.webp": {
+      "source": "19c0f79f6d1441a172cfebd9ffb1f04887785d97fb9411d1c6aeac9994a9f060",
+      "atlas": "073a133a65d310eb9013d735c1428601718b2fa435cd8096112478197f30f1ab",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 529314
+    },
+    "manga/owl-needs.webp": {
+      "source": "28afddb8d3dc93e21a8977fa425c20f9c93ea706791c5aca9c6e244635762d08",
+      "atlas": "8b1e44e643302730059d4ee537040e8c06d9819e57eb5d34753fb4d9bec62ab4",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 474628
+    },
+    "manga/panda-care.webp": {
+      "source": "0e69f8927186f2f4d0b428f73c4f1a0538ea7748e9fe198085a52bcd2b49678a",
+      "atlas": "99b1e1f6c734790012be6e7493fed762f8ad6b0a70075f1da2086e194ad0c846",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 439396
+    },
+    "manga/panda-needs.webp": {
+      "source": "20612325a745e531c6ec083d0c8b9f41e7e2c934e730ffb0a12fe2958c208637",
+      "atlas": "165d5530ce6c62e5b2e10507524f96ea33f58f8b59b494506df08be31e8b0947",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 476450
+    },
+    "manga/panther-care.webp": {
+      "source": "ffff1d2ffe7c9901a00e1725dd6f7ab43ab60a91081ec7937454e5c5065b6871",
+      "atlas": "18b13179298835ecac9c3e7f2d94a4aa67a4f11e6a52fc800a0513ceb3dd4244",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 448702
+    },
+    "manga/panther-needs.webp": {
+      "source": "ec7a4bea3948bbf9999f97879be30a0396ede25a9fe20aa75c7f1141ad553f26",
+      "atlas": "db9132d17f5c762580abe8ba9c1f51659bdeb2f95aff54851846013f1b6284b4",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 484872
+    },
+    "manga/parrot-care.webp": {
+      "source": "b95a27dd5cc6d49d78f0d8ecae54ad987717f850bf67d88c891a00103c7127d4",
+      "atlas": "c1d153e501f3bd2c797da0dd6b93019264c329082ed2b8067b197dac79283017",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 479774
+    },
+    "manga/parrot-needs.webp": {
+      "source": "5795ca5e68f3fecaeb36a2783deafead7a045c944146b81adc441917ef39b716",
+      "atlas": "f563795482acaad35ca34e6272519e9060a7dd952a27f2bb748fe93d67c4522c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 441238
+    },
+    "manga/peacock-care.webp": {
+      "source": "257cf229fffb1b6e45484d33afb5b7633c7866cff9a38e37d455e538019cb7ed",
+      "atlas": "c84a932faf56dc91a653ec65b90fceb5e3d3c034d3e24d6334d3b39335411c5e",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 678162
+    },
+    "manga/peacock-needs.webp": {
+      "source": "0aa7c61db5aee2d2f13fe214572d3bd18c56a18be9499d1022eaf46f99ad77fa",
+      "atlas": "275dc900efc72da46394e70a3dc3056f00a9c18434d939668b50a9b8bdea24bf",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 612574
+    },
+    "manga/pig-care.webp": {
+      "source": "1b9e39519d8d2bd464d55d914447967e9c0d4db8412f8d8bb1dc6a58150cbc78",
+      "atlas": "c4b6b1ed529364175c1b87f127924fddeecf18a563ff8c96137df1ef267f6f7f",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 726834
+    },
+    "manga/pig-needs.webp": {
+      "source": "defeb83a644e891e2acc34e4dd6d4119c0d73e9706bce8609b0c46bcacd7840e",
+      "atlas": "fb0012b36c72929a11f92032f03c39af358dc8e26b6d022bc2c8c66aa41495dc",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 681740
+    },
+    "manga/pixel-care.webp": {
+      "source": "95f5dee1ef5307358008bad0b7e8317472e2878757fc4b687282616a258c3799",
+      "atlas": "4f583b4d1f62fa11761f9aadad82f843c8a1a27f7c1e39be80384812229f7364",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 577414
+    },
+    "manga/pixel-needs.webp": {
+      "source": "7f2a501bd303ca85ea7adab2d83187569413d1804247a678a24e64c9a8c5945d",
+      "atlas": "4f2b23cd3ff7350b7b6e642b9cfe5322de369c8d7b846ce31acd8fc5e4e0048e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 556382
+    },
+    "manga/python-care.webp": {
+      "source": "9fba55f6f53f66554d1d8b55af14a377c682d2f557aea5947d8dd9d246d490d9",
+      "atlas": "ee1cc25cf6db5ff6600c2e8b085eae8bb5b37b74ec1e8e0e304d4c0d10571045",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 476506
+    },
+    "manga/python-needs.webp": {
+      "source": "a4558018906715409ff6866c1c2880a1b692662b3d3dd9fd541337981f20f6c0",
+      "atlas": "2475b618a041e6a276b57bc05bd719a2939ca34f68672fb93dc86a0f07d778e2",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 512452
+    },
+    "manga/raccoon-care.webp": {
+      "source": "d10575209c8b1d9d1005ab39ae4ce7e40f470b831f9bb7a30d07e2acdabbe618",
+      "atlas": "34546f26e90650ab2f6aa3e02eeec8ba37909806ce9a1acf80cb2c179b75fc98",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 532668
+    },
+    "manga/raccoon-needs.webp": {
+      "source": "d242d92a1992c0c4754d15b0500784dd02ea962c821ba800a8d9d924c9b2337e",
+      "atlas": "efdd0c2c942c25333a95493a65f96e194a9532e244d0572d400f1a7458cd9e4b",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 570280
+    },
+    "manga/rat-care.webp": {
+      "source": "e51cfcc53cc99988668dcd5b83429ef5e2149d0b1b04f1174fa45e9c485835a3",
+      "atlas": "1e87f8a49d554e0a1fba07d2862270949008b311e41bcacc476aabb047ee3204",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 554874
+    },
+    "manga/rat-needs.webp": {
+      "source": "07e33331ee70e627431ddb96b5524b9a3a4372e750ff8768e2e5816e22d4a801",
+      "atlas": "f1ff997d39e20d2146a3c1aa763844ce2d371464a6c5e80391955272e54be07f",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 473356
+    },
+    "manga/red-panda-care.webp": {
+      "source": "f79a4b285bd8bb5cf3cec280c8fb65511d7ab4e704a5f30706d57d5f2031aa5e",
+      "atlas": "fdbea641246d1083ced9719cf4d9c6795e90293e53cc85e6f4867eea87b4802c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 482792
+    },
+    "manga/red-panda-needs.webp": {
+      "source": "fa64b0083cbf503d5343c55a1c06dbbf25b7bf26fdd0095612dc986f3099e969",
+      "atlas": "a291dd800e2486dd5277cce4d3a6f40e2fd5dfab3336e777cb4f44b65cc4d76e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 496170
+    },
+    "manga/shark-care.webp": {
+      "source": "73c7bc8fa439f4d8c9f5fc13fde95bdf849f31bc44e327ed519947f42e969f00",
+      "atlas": "7a4c75e325f5831a253645e418076eb1b5a8a5e279eaadb6458943b7a4555785",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 428892
+    },
+    "manga/shark-needs.webp": {
+      "source": "1869d36aef96b924ac2feb09b7e75a92050d490315a67f383f21f3aebb119082",
+      "atlas": "a379160663fa518f14cfac8461d1b471063667dfe9ab1166534e28bba141085d",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 427220
+    },
+    "manga/snail-care.webp": {
+      "source": "2b7ed366dd9a768585b9b8ce002160d77bd606d641ca57af48dae8ae648f84bf",
+      "atlas": "321ab2cf2837068be99333868cccca401eb28171287c97d82a16677529951839",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 557934
+    },
+    "manga/snail-needs.webp": {
+      "source": "389207968becbc436e1645a0db9304ac4aa2126f9efdc91de18c0d0a232fd5c4",
+      "atlas": "e9ad2f0e7c94e7fee669007a8cb982c8cf2df2b0739246e441e8c5a77ea221e5",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 514524
+    },
+    "manga/snowy-owl-care.webp": {
+      "source": "7662a9579c270ceadabf17f3081f8d3472066fd9c1e3e77c7d93f107e98732cf",
+      "atlas": "27a5cb86e396f27f9c7480279b6a56578a47c0271acab95adecefc4af611a0cc",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 475418
+    },
+    "manga/snowy-owl-needs.webp": {
+      "source": "cd647cb44f3c38dac93f58922e0faaf12acb9e6a68d058b12e77c2fcee9c885a",
+      "atlas": "66cb86e5c9c30b3d0547fc5b4a7e38920504b76315db6ec9d77c8c5e64dbb763",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 453452
+    },
+    "manga/spider-care.webp": {
+      "source": "2c34215bba5f431c5d3e89765d1d8db6ef0ff1d4a592570e3ad44347c7145d7d",
+      "atlas": "012ac102246972094f6bba31b89b3fd93c9b67d7298a0a7df51b1929a2e43b5b",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 586546
+    },
+    "manga/spider-needs.webp": {
+      "source": "b9eebd897a0ff9dbac6fe63b3db3064a1b0b14b4bcf52643525ff06be5576489",
+      "atlas": "045072518c53883d1e4259b25c5dd8b622070354820fadc6339fd51b336bcf86",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 588530
+    },
+    "manga/stegosaurus-care.webp": {
+      "source": "0a4c984d7b5c398aee3f30415b8cc989d4d7e7fa6d64787c7f8aa6deca44d0c3",
+      "atlas": "0266cd7bc1695f510e31abb6759ff9969c6d62a92875bbe03db2ac738f8f4dad",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 485084
+    },
+    "manga/stegosaurus-needs.webp": {
+      "source": "b4b96e95b14c16c32685eeffcd54c6743af0170b6a2b5ade85cfa1e5844d7f5a",
+      "atlas": "f356c92d5d9b3bb403adef2dacf51da84789dc20ffd1d62008e435fc18e96614",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 488790
+    },
+    "manga/tardigrade-care.webp": {
+      "source": "e369513a145a7648e0ea50159f12146a94b3fdccc5fdb5a717cff31c177bc317",
+      "atlas": "0b11ce66bb33bffea15652c59e11ba19e94395b6ba5f939498bf0da102db5f36",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 484538
+    },
+    "manga/tardigrade-needs.webp": {
+      "source": "a848f82d5b4ab7286fe27202a37e8890725a1d519b17efe7aea654ef4a9eae75",
+      "atlas": "2464c80fc8f0f00bab2c38efb979823ed1d34ab52d40887dbb3ef7307abf2fb6",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 461920
+    },
+    "manga/tortoise-care.webp": {
+      "source": "e2529615917cab916c4077b7b18850dea2baf8018d7512a57b1928d569c96413",
+      "atlas": "2f4fa8fccec3bef5163769229cdc1be3cfba83469ef7aa045290dad1bae87ca9",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 522212
+    },
+    "manga/tortoise-needs.webp": {
+      "source": "5ab832fee75b1e61566bf82e7e9f7315a8cfe5c2c88c678f471b2cfe6ac6d9ad",
+      "atlas": "99e83aa17beba4a24f581af1cb7283232f8a4dde043bea181923fb484a06e6d1",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 493482
+    },
+    "manga/trex-care.webp": {
+      "source": "991a440203673ff7887d750ef3a0429dca12613bf5ce912dbcad9d8b5618d417",
+      "atlas": "7034bdec728ae7c7747b50c98bf16d75c88e311d006b05c43000d370d15d109a",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 494224
+    },
+    "manga/trex-needs.webp": {
+      "source": "dcf558a37fe4adfee31463c601f655c391e1cc41b5274fabe31895c86afc9c2f",
+      "atlas": "2e9d9d89e9d274c4ded5160e4ea46962cd8c1a3aaba80f1e2a2845e04da0962c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 490670
+    },
+    "manga/unicorn-care.webp": {
+      "source": "4e8ad6ef6c187e6696c1e112428d49736966ba887f929c689a2322aa519b6d2f",
+      "atlas": "e42070849e09b34dd840084e7f1dbfa5de313e4e15a0e43e15fae9d6a81851ac",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 601912
+    },
+    "manga/unicorn-needs.webp": {
+      "source": "869e4fbba6d22c902cbfa4526714fe51747f1209f94b33c85d739e8c87fe5549",
+      "atlas": "3b10d36f99d36cb275f764a7cbecd8ca891df47838d9b43322580e2249648bf9",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 577464
+    },
+    "manga/velociraptor-care.webp": {
+      "source": "4d06a8920920eb7eb3bcacdfe1a06882c5af66ed2c37c3efa52ca00a1b1fd84a",
+      "atlas": "8eaf39ec10bf06c174474b74c562f861069d0777de2b23f41cfa0fe9c9baec51",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 466266
+    },
+    "manga/velociraptor-needs.webp": {
+      "source": "aff531df9061f436120ef6b84c7f9c43431c59c8e21207c15cb6d4b80413190d",
+      "atlas": "76dadd436c2e3894c8d22296e4a2c6ecebd1fe1297841d5587d530ebf337a83d",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 446708
+    },
+    "realistic/alligator-care.webp": {
+      "source": "85388644de9084c631a06415f6f3972747010a557b5c227fedd4697197694742",
+      "atlas": "7975cf04c3047c7fa1b7041dce299e6d2365b4c335b9c745ed630914097ed43b",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 436806
+    },
+    "realistic/alligator-needs.webp": {
+      "source": "b28b42e05553df623a418faecda7310ec6332495b774f09ac3a43765f370b28f",
+      "atlas": "5e9a5ad0d132c7a9e40f4737cfc5c5677f53265f4110c59898a67dd884c0d181",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 423026
+    },
+    "realistic/ankylosaurus-care.webp": {
+      "source": "73df907fc444d5b209cfa5516838a602d19e3d167a73057dbce37f406ccc7d39",
+      "atlas": "cb3e365636d814746124a73fcae9866bdff09e1bf84d1b4059215e95a983df71",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 413442
+    },
+    "realistic/ankylosaurus-needs.webp": {
+      "source": "79149a42f6a08596c39ac138103652e20edc9d171355fc9e6dfe10d0f00dfaa8",
+      "atlas": "956e8488e8073dca5dfcdaac159834266bb88bc71e187368737f1c7211c37389",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 382076
+    },
+    "realistic/ant-care.webp": {
+      "source": "05f91aaf27513afa5649d7b2e9483f768ec1fc2d6d74ad3bb30894d077f549b7",
+      "atlas": "d8a15b60a8b2b635484cdb48176fc2aa21652cea92afe9fdc6f255eecd16998a",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 526282
+    },
+    "realistic/ant-needs.webp": {
+      "source": "8ee4321cdb2e932845eb78fbc54c81b65c4cf9b1218c74f67e7d0a83e51a1c37",
+      "atlas": "3d6b04bdc915c3ecbd7ef8cbe079f30eb67baf4dbe312e1cbade1cd861e9895c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 493408
+    },
+    "realistic/axolotl-care.webp": {
+      "source": "3414cacd20015adf0a6140c4ffda7b0d041def0f28d6fb29f34db40cccc69fd4",
+      "atlas": "6cf78c6c7a93eaf6fa4294a4034c753ab8b3c59268b83be48e6b45e19c3859bd",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 451778
+    },
+    "realistic/axolotl-needs.webp": {
+      "source": "17127cdf605a375d3a0f450cd6a561ec0b5497be923eb634e9bfb6bec724199a",
+      "atlas": "529e78ca8e6f3e76e120dc5e5600746b50d41651920514cb0a9273fb6a965be7",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 447620
+    },
+    "realistic/bear-care.webp": {
+      "source": "17cb5aeb82cbf656b380bb637f869db5c0c12efc3de897006a4133f798ceb15d",
+      "atlas": "9e1eec2f7c71d3fe08df2fd803c011ddc9b9110e8bcb97b5bfbf44e3e1b29c36",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 444670
+    },
+    "realistic/bear-needs.webp": {
+      "source": "140c647fe768d632271ca35afa1233977f48a62210d8ca1ce39b368b7c0f2304",
+      "atlas": "48623121eaee77554b4c1f7c29cea7099b95018819adef5a4cf98779363d0668",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 455166
+    },
+    "realistic/boar-care.webp": {
+      "source": "f05311421b72652f315743bc3fedb2daf8b217df7b43f4c41d4decc45cf5d7e3",
+      "atlas": "5ae436ccc3142104c749a5ea904af81817cfdec2bd1c7b939e3d63f5747fa3db",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 538828
+    },
+    "realistic/boar-needs.webp": {
+      "source": "46ed894c5f14a3581208b6a0edcede76c674fd6376c4b94be4496db31471cd5c",
+      "atlas": "fc19564eac7965bca38f83768f10a9c03e4d4d16167079aa240033642ba9cbc4",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 534278
+    },
+    "realistic/butterfly-care.webp": {
+      "source": "f646fe240facd944be041f1353d41ddec14c03cca9a598b9879760c4123a28b3",
+      "atlas": "1d6f615302753e9ff086daf8eeccb30837b8e923a9a59db7a193671b76d579cf",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 580444
+    },
+    "realistic/butterfly-needs.webp": {
+      "source": "acedbc42acc0bf5feb5f077af53727e83cc9bce908336c8a6b661c8af6d36d0b",
+      "atlas": "8009144b480e6444f6219b9914e66dc78fbc58a72b60434121fd5f033e0bda98",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 501968
+    },
+    "realistic/capybara-care.webp": {
+      "source": "2916d774c5b8677e192906558f35127ef9954598d678d59991949a1035d09b61",
+      "atlas": "f387e0b98913b6b8bf4d42d03577e1c9f76ac5e33c82e98fe1fe3ea2f1a935f7",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 471444
+    },
+    "realistic/capybara-needs.webp": {
+      "source": "3dc7f1360322ba516ddaa4082f10e21de0cd3b179f350949ab73f5ddd9f75811",
+      "atlas": "41c2b4ded5e9d3acacdfc1f836f059df10c013c7c38c1a0924486fb910fc658e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 524736
+    },
+    "realistic/cat-care.webp": {
+      "source": "d9cb925025f83f6d17824caa3a8aae7dae1bc3b648532bf703a8b63e31a6f17b",
+      "atlas": "9bcfd16c263784ae406b0d5790de9f63c8b520f2089cd51fba06132f17aa5ce2",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 516378
+    },
+    "realistic/cat-needs.webp": {
+      "source": "28d98877b6833b9ac6273e446bb877dbdcef49e954f4a4880baacfb7ecd55c67",
+      "atlas": "198f94e03a68cfb6eadc383394b98622eb06d9b00add2830999b084bf0838008",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 548282
+    },
+    "realistic/diplodocus-care.webp": {
+      "source": "f8077634e5374d40be9651c92cd03a072a114c00017895229da99887e418de7a",
+      "atlas": "a677f511c3e77075adda650f3c80e4e455d695f81bc55182d7c881989565338a",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 345938
+    },
+    "realistic/diplodocus-needs.webp": {
+      "source": "f4200d66709ac44669e3ca906a363e7401f1a26727f19c5f440c9bd4247dcb5b",
+      "atlas": "c0f401453ca6d4062c935cc8f2a85f3d08f7712122aa0431a2695b5661b37cfa",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 330596
+    },
+    "realistic/dog-care.webp": {
+      "source": "805f258606d5d36faa5e1eb31af55326e6bf66e5c009488c0b47a01a4fc08dd6",
+      "atlas": "959a57826cf2d9d8a34f77433c9d2fcc25f75edbd6090e80f06a935c90e69f70",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 545604
+    },
+    "realistic/dog-needs.webp": {
+      "source": "c711ff8dfb52ed8d9d50a92417d93b59101785d3f6ec339585aa29d6ae59836c",
+      "atlas": "bd62b667d116ef54ffe8e1b82de081bf529df90a12bde8841c3b9375dfaf66aa",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 506392
+    },
+    "realistic/dragon-care.webp": {
+      "source": "742fb45a9ddf541cf93d872f9a04c0b88522c8ae2f9734851e2195bbb0395668",
+      "atlas": "2d776966b3d9efbf9d6e544664346ce743c32668ddcd5bea8b8b8bd49a35bbc9",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 609864
+    },
+    "realistic/dragon-needs.webp": {
+      "source": "3dd6dfc234291f2681a3b85691f6f7525d979b664054d4a903345ebdefe08a2d",
+      "atlas": "64206b56fd519a214a3921e5b0c61e54352d949441ed06480fad98ad0d9c2324",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 583098
+    },
+    "realistic/eagle-care.webp": {
+      "source": "a7709b2be24e9dd462a0e51d6fd899f10840b5a5896864b70810a8ed560d792a",
+      "atlas": "ae1c1fa60d7963e9f790c9dc503758beb0feac0cf08c5b199733702c42f8795c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 501388
+    },
+    "realistic/eagle-needs.webp": {
+      "source": "87de06061777c2233c7d58c37528cbac23e5cbda4f101e3c6eb97d3c138aee90",
+      "atlas": "11fe2b4cf967e7d7f332120ea4ca865059da5f189aac8102a70f075132f4b499",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 464472
+    },
+    "realistic/ermine-care.webp": {
+      "source": "ac1f47ebfe94bb8502257c7905280bc02fe43660288e6fef380430a7d4e10df2",
+      "atlas": "4eead8c56ea7e75f8db313d724c4e3bb04441ec2da196df80cd1413fde2f8b8c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 409964
+    },
+    "realistic/ermine-needs.webp": {
+      "source": "26019f67d68dba00fc4adc61ec2768b67a1fe8d4bf7d3a81b0a401d670f08a08",
+      "atlas": "fde160dd1b3531187f4554dfe49ef92ecd0fb947f77a7a83eda400c316cb3545",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 398346
+    },
+    "realistic/flask-blue-care.webp": {
+      "source": "b366b970ba0e77504167f4da0b745da6b522d62fb52e5c954900c88905da2f92",
+      "atlas": "813dd7aa6308dff25711e05e8a967d3d2f54a8ba7190cb693dec1ab07f610d09",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 455630
+    },
+    "realistic/flask-blue-needs.webp": {
+      "source": "f9c3ac36426e0a99eed27e59db79e65602031eec42c1c5a350a63f4758896f77",
+      "atlas": "577450a0edb0693b04f58bd4992420190fd800f303491f21b1b63efac96507a0",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 459326
+    },
+    "realistic/flask-purple-care.webp": {
+      "source": "b3fdba8233c8151cc1934d936815dddb276fe7907f7b983a0bacf8fe1288afda",
+      "atlas": "af606b8744a01a6dd46fe65d2268dcd764aa3ab5632fa55604ab90c98b3e049c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 479236
+    },
+    "realistic/flask-purple-needs.webp": {
+      "source": "07b3bea82ad22f541b605274774321eafbd4711714e9261fa7d821d1335add35",
+      "atlas": "f022873bc51a9a6aa8a8c6b80ad6a27ee0e78df007f6e03fca48c1aec24c0bb2",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 508316
+    },
+    "realistic/fox-care.webp": {
+      "source": "2300cf75e8a7fa12f545254685b15d135bf0aa2e9a506f54823dc6ec786fb41f",
+      "atlas": "9640f6eceb6dc215a00cbeefd914f19c42d9e404066cfdd424926ef0d56d6edb",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 780516
+    },
+    "realistic/fox-needs.webp": {
+      "source": "1060eeeef0302c1231471828195c6c97412d6252a2b3a663387e4c18c5e0e826",
+      "atlas": "3c8c79efa8ea8a1f11f5e620615dd46f102af2ac1bfbf94105088ccb1e9b7150",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 814070
+    },
+    "realistic/giraffe-care.webp": {
+      "source": "1fe8cccb45ab0c9b82b8ca15d46df11717020c3fa5427788fc70aa443f409086",
+      "atlas": "ec55098d71cc9a46442fa3a27e6e5ff8d97c8b6822b62afab61fc249d77aa4c8",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 442854
+    },
+    "realistic/giraffe-needs.webp": {
+      "source": "c7c9df2194a32cf69663c138e7043d84719cbee604b823c8ebb9a976c1450901",
+      "atlas": "335e1de5433579c4a3911fa9e8c403dd35763a536ef6f52e539276e937b6f2ce",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 470906
+    },
+    "realistic/gorilla-care.webp": {
+      "source": "6bae5c63054a7990f15b16730ebf4e3bc93f92be7ea6f7ded36402bc06714771",
+      "atlas": "6b121f87bcbd76bb45e76fe585d759c2a52ebfd9c40bd6b7df9f7c7d7573cb1b",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 392688
+    },
+    "realistic/gorilla-needs.webp": {
+      "source": "23eff7732eebf74a3f2d8d4b73da0d3225d8e88388c5c456109203128fe9f865",
+      "atlas": "1d88d58a362253ee3419f08188ba73b27c96e8092a87e827b75d380ff3717ee0",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 427160
+    },
+    "realistic/hamster-care.webp": {
+      "source": "7b40de295ddd8a5b159beaba25d978d1740ab2c5e7d04e3d22ef8699badcdf6e",
+      "atlas": "1c24bdba4e6e69b190ac6eaa8931d1157d60b84805ed96ad09aac2ed710e1bec",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 504156
+    },
+    "realistic/hamster-needs.webp": {
+      "source": "3e877e7d563729800fd4a9e79f8e659973e399838401d52fe5b7c4f3e7b6387d",
+      "atlas": "b4519fe4ed744395e83685098131b836c430b71a1d7b8fc546e3d6789a47797b",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 631870
+    },
+    "realistic/horse-care.webp": {
+      "source": "a69ce8b2e37a4ef7d4d90d0a295cb38bef75136894dbbe9b188a3014af957716",
+      "atlas": "27974bf0144a3c2e35b531c1c1c65cd0650026dd6271100a8a6646e23486d736",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 713134
+    },
+    "realistic/horse-needs.webp": {
+      "source": "997527f555a9839ad258fcc0ffbf68e3c85826fbb4affd7ec1162f0c4a065ab2",
+      "atlas": "fa9be036154c62e1eeeaad4ef84f4abd78e91cb43150457722097615829701a0",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 617002
+    },
+    "realistic/ladybug-care.webp": {
+      "source": "cff79d81bb0b54b4d0fbcaa1389ef5262a52edf9e92888e06922cdf0df20190e",
+      "atlas": "a85b2a424101a0bfca785bbc6e9c219096e4a6d2ef3120a4bb4e50b37daa72d0",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 483800
+    },
+    "realistic/ladybug-needs.webp": {
+      "source": "05b35e247baee38024919255669b1186f741147f63109c81bbf35d02ee4739a9",
+      "atlas": "a279643e28eb210484a85ee78bce558bb67dd32edd7ebc886fa61260610fdaa6",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 474422
+    },
+    "realistic/lemming-care.webp": {
+      "source": "e2e8d179c5c28cebd639c109678a0e9bd90aa0e9825fa59e7ea3418aa427eff3",
+      "atlas": "885bafac1ee4e4b5fb19cd20937121b0d50b19fbdc92fcb56307c606d42ecd29",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 445316
+    },
+    "realistic/lemming-needs.webp": {
+      "source": "9caa94ea2542ddef34601abad3074d201fa60695a23f34177ecad101d9f9754d",
+      "atlas": "d0954472ee20bbbddcf03569a9b30b50c3a385f505664f5e8ac8c8424c522641",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 451818
+    },
+    "realistic/lion-care.webp": {
+      "source": "48a4c651e265fcb3c1a07da99e08b7680f1e9b1f76e03be4d45370db82ae7df9",
+      "atlas": "06b29b69f0ce256283caf7964f84cab0a2cab4ed92f57d291c89dfd1af6d1ad3",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 507866
+    },
+    "realistic/lion-needs.webp": {
+      "source": "9c398aaf702221765714f79ed7df4000c5e72d0e14bc94d270c07f57bac4361f",
+      "atlas": "31482985846e3092bdaf6a8171fc7cbbb9a0de2c927b4b8049c63c3d94e61dd5",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 522486
+    },
+    "realistic/meerkat-care.webp": {
+      "source": "b5a0639842c9b857d3602aeb6b3d53ab0dac60466b638f852f001439e99cbcf2",
+      "atlas": "3dfb91c9a9bef41bbee1ccfe7cddf46a8d2e5b41e4ce1f0f6cb851254ef3f152",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 425366
+    },
+    "realistic/meerkat-needs.webp": {
+      "source": "de616307455759c7c61688e627d7358d79aef2b8a87054497eb519ee8a844e3e",
+      "atlas": "40c88a9728367f241675cd2d482de55c27795e15e0d3ad70d66b134871e76f8b",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 448078
+    },
+    "realistic/mouse-care.webp": {
+      "source": "836d9b651c7333815cc779c97b73e11471a22bb15629412970db3cc8261d0342",
+      "atlas": "137b742d5737dc69e11cdc1f8f5dee612db2230b76848707902ae51c341bd820",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 449500
+    },
+    "realistic/mouse-needs.webp": {
+      "source": "cd6413843959aaf245227d6ef0f9652db2af6d2561391cd2b9bf1a61b2aa61d5",
+      "atlas": "07deaef567097deddc9e745e9b45e077687671a7f0024f7732affaffd7140350",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 446172
+    },
+    "realistic/owl-care.webp": {
+      "source": "d6ce0182a84bffdbf2799157f0f65765adbc72f5a34180802d2ec25dc7dd2f96",
+      "atlas": "c274ae50bcf112f687c0312c343f2e58c055291a500a50ce656bf06dd3368bb3",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 514764
+    },
+    "realistic/owl-needs.webp": {
+      "source": "9d57fc970ef33030c149263942cc8c3577701e33b5e920d0ccb4d5be4e592ecb",
+      "atlas": "6038b417a7266d7c36e33014fc114b760ed3dedd4473810460504a3598b6c585",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 494294
+    },
+    "realistic/panda-care.webp": {
+      "source": "1d77f3ac0639986cc1bd335c9dd2cdf019c71a42932542349aeffa87a0646521",
+      "atlas": "2fa493606c6123ed7bf70476f6d0c9b84c341ece4c2147a06512fdce135d14bd",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 381400
+    },
+    "realistic/panda-needs.webp": {
+      "source": "cddf0ca57037750b4f8322d89962c24c23bd0c83d6189bd234063cd6cc94f09c",
+      "atlas": "ec2495d22ab8bdff5c25b7b15fde4ded5cc31637ad036af5aa9b19cfbe7bca3d",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 395466
+    },
+    "realistic/panther-care.webp": {
+      "source": "4dfba907c401ea9797185fafe31fbbb3c4c35c87aa13658383cc871e5abb5e58",
+      "atlas": "52fc58cec517fc7206bdb6d21c1019a4a343fc1c8f8a4307f38b31915ef69d33",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 391362
+    },
+    "realistic/panther-needs.webp": {
+      "source": "948bef1bec96cedbb72983c2c804477fb88306ae320468852e4723eb5934a71e",
+      "atlas": "9f6f33d4e3eabcd67ea186f9f4de85c42b28d9a3494ee5e640ab0c4c673fd2d1",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 428260
+    },
+    "realistic/parrot-care.webp": {
+      "source": "60c0520dc41f5ebeae7d98d683d552fc277c28ca9fbbfebc0be9d09cdc439693",
+      "atlas": "cfc1e19a6dc47a5d800c0d41b83cfadd00d12c921384099a1b757b95dee6aec2",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 429870
+    },
+    "realistic/parrot-needs.webp": {
+      "source": "60e194f386980b971f91ded4465fe93e4d95ab970b14a0be9bef46a0720e7183",
+      "atlas": "f6a47d11a87ec0ff10fee1366365183bb2806305b0219b981c14125f423afcb8",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 399984
+    },
+    "realistic/peacock-care.webp": {
+      "source": "bbde2c17d7df6606ad48a93ef21f9f23e6a4396df2004129f45951837765461c",
+      "atlas": "ca2b6a58b126864c7c8b7dbd3a0fbd1de22f94b0629985112422e2886b9f209d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 555358
+    },
+    "realistic/peacock-needs.webp": {
+      "source": "fe4102264bd2ee5bee876651df6162bcbcdbf5fb85b143d4169332ab11d1e854",
+      "atlas": "73b33f78380b673508e4210d9760792ebc5398bbcbcd6cd46284d057ee389ab9",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 505684
+    },
+    "realistic/pig-care.webp": {
+      "source": "0f6d76053cd927660fc2be1b5e643b434edc452bacdc73c555fda5e9024f7728",
+      "atlas": "22a6064aed5707d17e8edf0cd63ce951c59f9256993fbf021aeb05d3a80dcf1a",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 665592
+    },
+    "realistic/pig-needs.webp": {
+      "source": "ccd226c28c677298799a9f3acf71e91a8c72c342c9dc691bcb6fc4bb43da0827",
+      "atlas": "4133d3352559ad828b5909e6f44b322386cc2c6b4a3743699712341070bdad14",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 593574
+    },
+    "realistic/pixel-care.webp": {
+      "source": "d2dc5d5fd023c3cd8a56565620d6294728262fb406f43eafcc43d4d88653131f",
+      "atlas": "3f48db5de5fc2d2b76745826c6e8eed487d43ea4f07eaa5fa59d4ecc75eaf7cf",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 403312
+    },
+    "realistic/pixel-needs.webp": {
+      "source": "e3f7e4592052deb11345dca59a6ca2e8e0531a3320789e9151c748578b3b61c1",
+      "atlas": "8b98077110959c1d4c178d27697de9ae84dfc71f647ba0884e1a0102ff5f08bf",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 418048
+    },
+    "realistic/python-care.webp": {
+      "source": "d76122a7b1bb9d639ab4a6b60ee74c89768dc4273862dfff35d9f8f3d99769e9",
+      "atlas": "498af8a8fc56027fad71beaa3ddf7da60f26f35f331b4426b08e836196b87afb",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 405330
+    },
+    "realistic/python-needs.webp": {
+      "source": "5ee80001019c9c59386130e810c5fe6b9c059f4f40ac2ba87608774dff82e05d",
+      "atlas": "8595fbcb22e5e2909c2ef6fc3a84a3ec7698e60fbc2722db4944cd3edce0f4ed",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 419960
+    },
+    "realistic/raccoon-care.webp": {
+      "source": "4d42eead50e981ebb0ddeabe1ae57d782ff73915f6082f058adcfe08788eacd9",
+      "atlas": "fe07f75a826866884998242bb204e757633d2225b923a1d5b999deea266181b4",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 468208
+    },
+    "realistic/raccoon-needs.webp": {
+      "source": "6cce4aa205c08a227a258aa7f456e40e9d6e4c4efd799f0668754e8dc8bd9577",
+      "atlas": "3e33d35b00e741b06ca635d4043991c9e428da8c979c900231945c600492b3b9",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 496484
+    },
+    "realistic/rat-care.webp": {
+      "source": "ec8eace37ab4b010fe36c67a121f98ae9a0077a39c6f58a63d8a0bc63b9c3ca7",
+      "atlas": "4a699787333acf6a6f1157ae53b21f80f656fdc6ff4a6534db29ffc8971dec5d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 415636
+    },
+    "realistic/rat-needs.webp": {
+      "source": "61f4cef47e21f60dcb13f9061f8f926e14f282d4024ae6438b0135df93371da5",
+      "atlas": "a5b8f05af527b3a808645aab697f6b7e3cd04b64db447aa41efaa2c36469064c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 505100
+    },
+    "realistic/red-panda-care.webp": {
+      "source": "5c1c5a5b2fc369cea3ee13a804894056a0178f88a9c971459034711294c83555",
+      "atlas": "2e30d5e2b328ed8ef5297f58f4eb026445a14d3996d26bbfdf71454efc945d08",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 450848
+    },
+    "realistic/red-panda-needs.webp": {
+      "source": "44ec24c96e9281f5e193491de3ef587017323c3dcf61db87274424fb7f5eecb1",
+      "atlas": "9172a1615984078d5c38d76dce6c60004779eeada6f1f0b764ac438eb99e723f",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 468890
+    },
+    "realistic/shark-care.webp": {
+      "source": "74fe4f862ab6757d1f2cf51580272f3ee03138ab55ee6dfafcaf04c7d2dedfd9",
+      "atlas": "91c2dc3c3751e4898cc49163436e951fea89bd505cf300b22ce5dd46622ce7fc",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 339338
+    },
+    "realistic/shark-needs.webp": {
+      "source": "37fecf3940c961cef70f024b687c7e757772e5a9ec299a5abb3dc3a54a5e1856",
+      "atlas": "ad8484c60e89203c6efc321c30e49b7578a6499740c521d09e76e5899c39d9b3",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 332808
+    },
+    "realistic/snail-care.webp": {
+      "source": "8063e0e13eb2029fb6064deddb7e7a014677db3d38e4daf19f7a15a463759732",
+      "atlas": "8fa6f84d318ecd2b5cce38426719fe9fbd9987213630bd2472e8e2d152be7223",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 435350
+    },
+    "realistic/snail-needs.webp": {
+      "source": "41df6272e84e1ba6bf933c707f8c1bf4a1be3d686ad605702ebd2c3dd2da0eec",
+      "atlas": "98731cfe3b6ef2d5bbcd13b3bb08e9ecaca63fa99b8e01ab17bf6bad181fbd1a",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 412300
+    },
+    "realistic/snowy-owl-care.webp": {
+      "source": "736917927801a4b3048bf70848a9e3f1b4edfd7f878eec9d46f062a67691ad81",
+      "atlas": "32544060bcc24fdb1cbe5d498daa665cce20f88741a78a0a16c1bf746c6682a9",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 436168
+    },
+    "realistic/snowy-owl-needs.webp": {
+      "source": "58c3ec5628233dbeb25d91b6e6ca0b09b71e621f5c1509cbba48a646b680951c",
+      "atlas": "28e23bf09df87f81563b20efff461137bce4e014483a236f3e8531388d216ef8",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 421802
+    },
+    "realistic/spider-care.webp": {
+      "source": "7978c3bca7c287584bbf6aa20da32be27ffaad27990e0e33a25babbffe6956ef",
+      "atlas": "4d18ced55270dfb2e19f025129b3d15de243ed7d65cfe05e147ea8c5ee766e79",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 554632
+    },
+    "realistic/spider-needs.webp": {
+      "source": "890f792dd7330f177de6e6f5d768292e046c051b3cf6942c2880d1e904b81526",
+      "atlas": "a95e967e208591298980295c9f815271a59d89339f4b697361583bfb2afa678a",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 561962
+    },
+    "realistic/stegosaurus-care.webp": {
+      "source": "55a2a6b58beb767c610438b3e2f050e3fdc0371f10e0de2734715c46c94e126e",
+      "atlas": "0a4e30311e5d2f7098dd1d3ed9eb4b92631fd60b1038151ce8649aa508025943",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 464672
+    },
+    "realistic/stegosaurus-needs.webp": {
+      "source": "a87a097591b9259ed2eea244f9cbb0c9a9edda573057b8fde2139ef145b79ec5",
+      "atlas": "551c795b950d6a47258d2047075c1da8960825aa55964db99cbf8425e59e22fd",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 434894
+    },
+    "realistic/tardigrade-care.webp": {
+      "source": "18b5bfa8c0fd6ba016233734236f688bb0513ddddb376a5602b4abd1d807f812",
+      "atlas": "7c0a9d3d3a0b2c5d7628e5191540ccf570224a23cddfa5fc73ddbfac6b541616",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 435878
+    },
+    "realistic/tardigrade-needs.webp": {
+      "source": "24c2dbed379a5a8a0d218c9ea7435991d72990f51a3864e184e30159bc244d3d",
+      "atlas": "d8c9f5d99654837e9be5b208d158afd8fb804a8409d4f772c50ed78d9e76b900",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 421528
+    },
+    "realistic/tortoise-care.webp": {
+      "source": "e2ea2a44d24ea16244af49fe5ac19635be8b375c91a456980e88458abe6356b4",
+      "atlas": "50ed2d084afed806adc8e8c8bfab6d67cbb83359d8d1a69c64b4c3f1994b6807",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 449844
+    },
+    "realistic/tortoise-needs.webp": {
+      "source": "8c06166b7d95fe7778116e1b34f3d4e8b69daa6fa960f71df3a400d4069b68ca",
+      "atlas": "d974fd7c56575fa143a3104be5a92062399d7098bc48b4b1306fe67032608ee1",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 442892
+    },
+    "realistic/trex-care.webp": {
+      "source": "6d2018ab47635727c06003d6d4018dad71c021d25af6a11e1c9abd48f54e1639",
+      "atlas": "c2af61f4cd9cef4979ba1870298aa9042ddda69dffa3997cb4f465aba7c550a1",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 415074
+    },
+    "realistic/trex-needs.webp": {
+      "source": "e5ef5657a896be6b9f9d2965b87c57b9e472775ae4356f0968be33a3614acd26",
+      "atlas": "55c62f3fbcc4c80035f3c296b50369a2f7279942ff500436b00e7b09f9c48bd8",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 397924
+    },
+    "realistic/unicorn-care.webp": {
+      "source": "0dfef22951f13d20c07921e68baffa5fe73567ad9c006603a0394684039952ef",
+      "atlas": "5ee5a4233f5c5b5e043ec9b1cf5d81f4f8cc5af348a346e8b3854260d477323d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 560642
+    },
+    "realistic/unicorn-needs.webp": {
+      "source": "e879711b8c31f69e5543a884a137855760f9500e6d181b53002acd43eac1ff6f",
+      "atlas": "027ffc9b01fdbe4fd93223004ecc8828ce939a088788298d7079f9fa19f12f5a",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 567634
+    },
+    "realistic/velociraptor-care.webp": {
+      "source": "7bb8f63bc11c00bf667fa875ed6b9c8e74b59fee0c1e0d3ea415290395e499ff",
+      "atlas": "a4166ada78f1bab5f39aaa910505e255e5a9eb11db61ce94b54b884c4efd604c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 416652
+    },
+    "realistic/velociraptor-needs.webp": {
+      "source": "c524f93053f9497ffbdf42f46f49c96cc56b5908e6bf9b24e5ae71e3b3a079b9",
+      "atlas": "7d6aa1f3ef8d7849256e66ee4dd47f3f5c0abbe2785384f6f88fe42208a3c9f7",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 431672
+    },
+    "vector/alligator-care.webp": {
+      "source": "42c659e7e38bdd33a4d02a930db6b572ad573fa228aaea2afda187c52e56b594",
+      "atlas": "998823bcf28b075e20a030867ebe233fb3870b42d873d45b03d6d3bd97475812",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 411130
+    },
+    "vector/alligator-needs.webp": {
+      "source": "51064d1bf1918acd06ba8091bcf8c15ee5b1ce311b4d8b05a8190749ca851ebb",
+      "atlas": "a3a5ed7e856a188b1a7ac6740e03107b37e6a837e2c1955cf69bbc5f8597e233",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 424588
+    },
+    "vector/ankylosaurus-care.webp": {
+      "source": "0cfb0a4263c771eaec406d580e30b19f26bbab5c911adf935836215f10cca6c2",
+      "atlas": "369596d5837d22d90e99a5dc74f9787088f58004995b96702951153d94860601",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 366158
+    },
+    "vector/ankylosaurus-needs.webp": {
+      "source": "c16b5f665a280e070e5c65258ecde585d085b95c562917df02e0708ebc79b06e",
+      "atlas": "3641576e5beecdd442b6f196b3fdafd77bb392a9c7ad3071a015bde818f0f267",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 354778
+    },
+    "vector/ant-care.webp": {
+      "source": "a0976e688d67116cce12d3fe5b9f9261063d47fa75d5082a30724fd4d3e557d1",
+      "atlas": "28cc5bd0538fdd4e40985652f6b0d2070e4dd97edcc8e48a8570bb86baed58a0",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 558402
+    },
+    "vector/ant-needs.webp": {
+      "source": "c6d931cf6183671e0f24cfb6ec0e0027abd2007a74aeebacb213cc2893d9bc7d",
+      "atlas": "a9090005b5b1b06915d62c24f4c6ab63e93cd8385d2b80d8b48309446a6fcc91",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 556686
+    },
+    "vector/axolotl-care.webp": {
+      "source": "edd7a47807f313f8938261b318d5897da6b0688741346ca7b08624011b071016",
+      "atlas": "a71e6339d3e490d9396b23f7e8322d8c2e3a545b95651fec11945bfe4b327027",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 534852
+    },
+    "vector/axolotl-needs.webp": {
+      "source": "f9eecf5d71098357568200d3478c78707175be176034c3708dd1109ce32ef221",
+      "atlas": "9f5d9154aa806161fab5fde463e762415883e4dd96b355c0209378e9f85e8734",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 509302
+    },
+    "vector/bear-care.webp": {
+      "source": "aa799ab449468d25eb8414320151afe6049037f7a201238c6df3980259688f22",
+      "atlas": "66949b091381f61d66b54da3ab556b0f20339ac7fd4a1fdb819f1c035495b517",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 409108
+    },
+    "vector/bear-needs.webp": {
+      "source": "b02116aaff75a36b3aee1e8b9fd2cd907f2279f584f716aa7399d5328314ddbe",
+      "atlas": "37efd71a0a5342c45f3186214acc41895597d115fdb3a429ec0dd13dd425492d",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 433388
+    },
+    "vector/boar-care.webp": {
+      "source": "323ecd789448d08bd3828dbc59503ae5571f1657eda6643313088f12cd71eaac",
+      "atlas": "3b025825ec10622d05ff3d3f4981ecfb30208e6e206a95318a3dc208ef9cc96d",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 423680
+    },
+    "vector/boar-needs.webp": {
+      "source": "25f77a12245165fbd1b8ff63b91baa571b4b1f4586c40ff517c0e4b4be491759",
+      "atlas": "f44571bcb64ab7596523f23c049db46ec364396aad33fcece649d7c8f279ea10",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 418546
+    },
+    "vector/butterfly-care.webp": {
+      "source": "47ac377d26e8275c282ae5e3ab7961a04f4393d5930d61dcbab6d5b094636d14",
+      "atlas": "68c398b17fd377556e8d9b783bd8e106926544c125c867c7eddc3cf95fca426b",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 510514
+    },
+    "vector/butterfly-needs.webp": {
+      "source": "a2a586e01ece1b1d157f3e99762ba53844aa98fbf89bcbdd27bf2546e2daafdd",
+      "atlas": "26b74308e49d36aa62373aacce128adfca914b745f6e948a072674091ac47dbf",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 474492
+    },
+    "vector/capybara-care.webp": {
+      "source": "c6e7ad37acd16ed0887270bfdef064b68c07fbff3f2460c85c4f8464f4494f2a",
+      "atlas": "3ada6d867ca292dc0c881a9f059218d48945958df8fc8e1f04a443b132d27168",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 416580
+    },
+    "vector/capybara-needs.webp": {
+      "source": "b5a1f7e0749a09b85230d7669da8c781aa94bb5d1e71c95025941a9ab19165f4",
+      "atlas": "cc71ab9a1d8d4d8a7e3ffa38dcc91505580d45d63435270b40da6a3fe7400be5",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 428098
+    },
+    "vector/cat-care.webp": {
+      "source": "533a495ee99fbc0fc638941e27d8e37f9202e8f99d829c3e3d7219f1c2ee983f",
+      "atlas": "8c0d0c2c3218b9fd90458b3d7b439fa8ea1aa8beb74650998bbe7e19baa876d1",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 600440
+    },
+    "vector/cat-needs.webp": {
+      "source": "2af97172e614b70fdeb5cf10ba30e398172252ca11b0dfd20b7bb09f9a453d79",
+      "atlas": "392ec26f6dbb546535d79772cea78da785a4bb629644e8b29c4966bc0142b519",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 649018
+    },
+    "vector/diplodocus-care.webp": {
+      "source": "ea3bc1ee91963df8b8cfde66dfb6369de61f8fd65352cbc1b1ffcc18fe35fa95",
+      "atlas": "2a4355f8388da6aecea1554271b714ab8bed877252f52fa708909dd469f528d1",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 426524
+    },
+    "vector/diplodocus-needs.webp": {
+      "source": "ead6c2f8ac21081c1f77c65079b5f7f54c4357e002a769486f0ec48e85bba9b1",
+      "atlas": "c9250e47035b5115e38d4588ad7202389512b9560c7106bbd96e27136f271383",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 400426
+    },
+    "vector/dog-care.webp": {
+      "source": "fc444b526ea979093f6c04fcc15037a375c1bdcc5dfb01fe67c41bc1d9e0b385",
+      "atlas": "954a9aed3e599edf7d0c57917c5878bbe7841b26746ebfa59a5dfa0e108a7512",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 471012
+    },
+    "vector/dog-needs.webp": {
+      "source": "b300a7529bcc9401e2f083be3be3ad2142640dbadc43e5b8f59d93d22239f726",
+      "atlas": "86703aea9107c289d980e2e43c32f6a1b462e625d4c4dd65711464dca4ee3048",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 478104
+    },
+    "vector/dragon-care.webp": {
+      "source": "2fb12e196781d3a744936c0237efde04c81d6ac877b033cb5e99e8c8fe5a261a",
+      "atlas": "2dabc03b618cb0359d646fda73e180e037f9209decb96e04cc409e7f0b5c9c35",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 490546
+    },
+    "vector/dragon-needs.webp": {
+      "source": "24b025ed1eee006ec0e5ffb2361867524762ca779b7572070b02ecd365d4eb62",
+      "atlas": "1af4fd1960cf257800baa875e8d000b6a864f8b72c1e8ba317512854d858f21b",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 481652
+    },
+    "vector/eagle-care.webp": {
+      "source": "46c4cfd66c79eb8e6af3bfbfc4ec479b2f171bf7ba4db9b3a30c4c878ebf9562",
+      "atlas": "9bb7105cbfc323b2b91e7ac20bb35c939927602bcbcf0a5b3461b5b952416fc6",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 400932
+    },
+    "vector/eagle-needs.webp": {
+      "source": "0f8bb8299e068abc8711aec638ece667da94b430b1a1ba8536d6783d231b91f2",
+      "atlas": "2a7d8e5a55e591edd54fe17f2269a1ba7e19899635391b7caf788457e3ee9354",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 377540
+    },
+    "vector/ermine-care.webp": {
+      "source": "b058b9af1d34eb5449e7de2ca809fdfb864b69df9cf526f25e91886b0b932e1c",
+      "atlas": "c8ba31f9ff13b3d795e2454fc558d59a6ed9fd780ebf5fac03852348c3b8871c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 434906
+    },
+    "vector/ermine-needs.webp": {
+      "source": "16180340ac23e565ba1bf6273f899150c76bdb73f16d9b6be571e6ce59797e34",
+      "atlas": "a94795e237429c9aaad85ff9a1264c49d66ea41ae160104d914a8b177be42e07",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 461864
+    },
+    "vector/flask-blue-care.webp": {
+      "source": "5b2fa59ff792a1661cf8576ab6114e5107e61e753b515a37db92604acb9bab33",
+      "atlas": "3af6f6b21ab078ab149e62aa95d5ce98e45c2bae18e45c12818c1b58a782a24c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 438222
+    },
+    "vector/flask-blue-needs.webp": {
+      "source": "5d823633412b580c89f03b7fef7b0af56b2e52a8d568f58209a5fa836dc56230",
+      "atlas": "c529f1a5f7fd406c07e7acd82b0b7515b5f558a124765c0b001bfbeeeb1b67ff",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 435380
+    },
+    "vector/flask-purple-care.webp": {
+      "source": "d863618e03e69ccfbac3d07e739f6ed463c2d9667d67fc084fe618d7ab4ea13f",
+      "atlas": "05080513ce01a96aa3c095821b4f8ee6282156448d7bb330d0029c3671480854",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 435356
+    },
+    "vector/flask-purple-needs.webp": {
+      "source": "a043fee060808fdffb88c5c66561954519d1e3d624c43001c66c7962f13951fa",
+      "atlas": "4a8081da9c65d95d22e99f5abc3e4c0cbc258395516f0b6685447a720cb96c88",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 426228
+    },
+    "vector/fox-care.webp": {
+      "source": "ae3312979467f1679f313a5b5cac68d665d361a147600a547465173808085916",
+      "atlas": "6fc3951216b27559f543d39b38194c881a954732cdea0f11dfc9793c939f7796",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 566046
+    },
+    "vector/fox-needs.webp": {
+      "source": "17deff98d41dd130fa8e358bc69501e6af7d7aff4888815ba6568f0a7214385c",
+      "atlas": "6391869dcb8b2b76076cb31f6617b62e78a2ce7d71b21513baf55898ca113605",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 581384
+    },
+    "vector/giraffe-care.webp": {
+      "source": "4c795fe50728357118b98e5958b1f5cc01d87e6bcc0beb4fce40845bfe1c41ca",
+      "atlas": "52f6ef5957bd56a734fdd3a9f6a4ad824ceee7ddc6e26783403c9f539406aa9a",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 524876
+    },
+    "vector/giraffe-needs.webp": {
+      "source": "90a079558e701d62aa6d170252f921ffbb12b3d06cbca82e955cdd2d01c37de3",
+      "atlas": "1dc73cca86713e848a094724a3ad67d1d8811cdef9b7092d0eb278205f4a2288",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 526576
+    },
+    "vector/gorilla-care.webp": {
+      "source": "a627b6b5b0644dc30505cd9c26537a70804e1c5199c2386cc2e0546bf72f04f1",
+      "atlas": "4db5a648667f537efa020e895df5c370bb65193e60b34dad78b1be55d145d574",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 404312
+    },
+    "vector/gorilla-needs.webp": {
+      "source": "2a9ec29e9b7e80a0a26fcbd561fe5eaf5dc39df88400b372666d0ae8987e8385",
+      "atlas": "cebfe29143bbe5fb1c71b8de0dc1d6c0c63711636c032658fc17165aec99b667",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 390428
+    },
+    "vector/hamster-care.webp": {
+      "source": "9da354e63c5c89e0b0ea4b45b168953c596b0ef450b965b114cb9ce71fdc5ee5",
+      "atlas": "14457e21fd1d4bf1b8d3044100b8267b2b15bc45c2b6e2cfcca1624ba284ffb3",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 541958
+    },
+    "vector/hamster-needs.webp": {
+      "source": "9cee3204e42cec3f9581a50d5a7985533cead772b0ce586dbd70d3f459e79cc4",
+      "atlas": "f32b9e315c48f5a7031c1f91527629813b01de012316c542ab6991a0cdd68ee8",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 577634
+    },
+    "vector/horse-care.webp": {
+      "source": "3ba02eccf5d41bdcff33bc1ea276bb9eba5974ebe5c65aca8a8dadbb74ec8b81",
+      "atlas": "8b6d4d3640fd59689dc529f05842fc4bcb87e88ddd682de8bca0dbc22c06f485",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 426588
+    },
+    "vector/horse-needs.webp": {
+      "source": "922e762983001887cbc45ae48a33e1b3966da06490d237459eff823ef37120b1",
+      "atlas": "e7d5d819b7e80a55902f696a321357d53a0e28573fbe4d65a7b1ecb8a9722c95",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 404356
+    },
+    "vector/ladybug-care.webp": {
+      "source": "723ac781f7de8b5bfab61ad8a6a454c078725b3721c64bcaed6a0a3cc9623414",
+      "atlas": "292f3e03aa14106a93b2fd2e1ff99394a4340b6092456755e8db02f936dacc81",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 444972
+    },
+    "vector/ladybug-needs.webp": {
+      "source": "6a499728a10a27bb6614ca75be3af1a7760d79bcd1273fae65841fd5aa83717c",
+      "atlas": "4c712708fc2b027f8d88623e7af3c743427dd2ae34d7bf6c00d4025631d79866",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 463444
+    },
+    "vector/lemming-care.webp": {
+      "source": "818183d38ed4661c7f2681284195e003b9f78ae4473c46352fe79ac65ef85919",
+      "atlas": "534f6eb25941357f4d6b5e8bb1a57c0ee235dfc84f192ffc0198493888865899",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 419146
+    },
+    "vector/lemming-needs.webp": {
+      "source": "279963d1f38dfbe75b4a582374af6ae40981e475c76d7374ef838e0fbbe83275",
+      "atlas": "c8ca018669a27755c59ec6558ba8478b810d547b44f82b91d6afa5790092247c",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 425544
+    },
+    "vector/lion-care.webp": {
+      "source": "dad2aed47751ddda805b6b45f28424ded8fa7412b56400d433dea53822fe1c8d",
+      "atlas": "673fcabde2749daa665ada10de8b11dc8d77064fe7c67e6a4c7f219a3b44e6cc",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 533024
+    },
+    "vector/lion-needs.webp": {
+      "source": "2effc98623eb9a0422b6efda7cf942d57a2bc4c05e86611fe17e19128a7ab1f3",
+      "atlas": "ad441fe29b9bbf2e49a2a3f3a19a59b3806125ebeeeec5d6d75338eda649708f",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 531260
+    },
+    "vector/meerkat-care.webp": {
+      "source": "fedb7b1e8e1fd0a7b2a30ddec08fe419c4f8cbfb5a17b0dcd19b5f4996ba1e1b",
+      "atlas": "26d367bf6e5148197d8f5ffb44b5a5e185ece0bec6c5cbe639c50bd34a1b42c4",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 429758
+    },
+    "vector/meerkat-needs.webp": {
+      "source": "654be0459c3073e863206b1b510ccb46c7d628a82f0932e5ff0592c0750dd838",
+      "atlas": "cf2998d4000856f95829e1bc95e4a2e94d644ffa51599d8eaaa7cac30b6684e9",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 442378
+    },
+    "vector/mouse-care.webp": {
+      "source": "a976eea998abcf8ce3085478010efc4ab632b9a44045949c06a0816ef448f699",
+      "atlas": "080a6618fadcff0458827da79c752959a316945754a4318be04e936f78191ead",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 475402
+    },
+    "vector/mouse-needs.webp": {
+      "source": "d0c6ac630797537fbfba6f31459857220d7ec0b6b2f7c404237bf44124fe4ed2",
+      "atlas": "b5ec4dceb67a24890ad5af5b580671855bd6c648eda6efba13bc9ba998983f8e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 468576
+    },
+    "vector/owl-care.webp": {
+      "source": "434b755db7fdbb7e9a1942c9d26a82d20b69415e520079f06c9853c051e23588",
+      "atlas": "a03519121eada1d3cfdde753562b1983ecbbce3a8f6c04890b08d84718833d99",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 427626
+    },
+    "vector/owl-needs.webp": {
+      "source": "1fbc269e37ddaf3076681378bd14ef3072e816d17e039f26f70d0423b95dfd4d",
+      "atlas": "65499ba10efefb2061327eb342d149ea1d1b55a997bc7c8566182708db22fa42",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 396896
+    },
+    "vector/panda-care.webp": {
+      "source": "ed6da5811723448a7a446ce107c3b14fb2f403902aa7cfbd62f37a5ae44e8502",
+      "atlas": "a55a71a046a4ac65818e77e0a42f2c848a163f3eaf3031bc78f416ee2816856b",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 372830
+    },
+    "vector/panda-needs.webp": {
+      "source": "bb923669a6b0dae3bfc8c3de8e8f320d81e8cd1861605f1b859376cc2d3b4af6",
+      "atlas": "00e8d46b69d5e8259bd89325fe6e24a6741c8f3e8aea4543d86d4ba794f85b25",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 376296
+    },
+    "vector/panther-care.webp": {
+      "source": "824bd0a3b94c7ac5a61b19760041ca01fdc33c1c9b0a46b761e0cd6157721c33",
+      "atlas": "08bbc282b9d4509f20530b8ddda0fac476bd9db6b60b6bfa4641ec561ecff166",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 387278
+    },
+    "vector/panther-needs.webp": {
+      "source": "dd399f862d304edcf86c3bfc72111bb50806c96b39c4fcd24dde04c09b476b41",
+      "atlas": "1acf571cf504df7f4735b520be42facd431c7bdf74318eb91c371d0800d3cf39",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 402156
+    },
+    "vector/parrot-care.webp": {
+      "source": "ffd467a1b1d33015778ce9710ede9885ff1ac30b845176b586b08cba63a85965",
+      "atlas": "c2fd21345399fd961fbb210e91992237f5c7efc617b25563fbb66df81baa8fbf",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 450904
+    },
+    "vector/parrot-needs.webp": {
+      "source": "ff763913802fbd1d0366cf8fd46962030995d98978c94254796fa6848f78e942",
+      "atlas": "87a1bbd8edb85ef728443ba4df4365e246b6d53333bffdc3b581e166c26cf3e6",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 452132
+    },
+    "vector/peacock-care.webp": {
+      "source": "365720632350f0d6c87644384df5ea0752c55da332aabd2e2962d7c4f7279781",
+      "atlas": "d10f5ed84c91bdd0b62e46af03ad294baf329a891a8be16ca38ab3acf1bcd1fa",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 471986
+    },
+    "vector/peacock-needs.webp": {
+      "source": "31ce52af0771b1ffc38ccb5ff7809e2ad7df28aded142af8dadeb6240861c0d7",
+      "atlas": "2da494b5817ffa3e30cb54dca70b7538209ebb23e8007a21b4afa7e58201ee76",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 448070
+    },
+    "vector/pig-care.webp": {
+      "source": "696e1dae2419e48df6b961bf79395e52a1f1ef6eeb6240bec73b634bdc649ea3",
+      "atlas": "a1cb711272dc7a2bd42c315cff49a2cf9aa1925b2d4cefe2758f7878631f4449",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 555554
+    },
+    "vector/pig-needs.webp": {
+      "source": "264492ce62297eded096d4da167c27172a2336a41c0e1c1bc64a680a47f0624d",
+      "atlas": "e86275fbaa6c22580066274f0679f9206ed6b9ce54130b9450269c1ef7347b6d",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 573562
+    },
+    "vector/pixel-care.webp": {
+      "source": "07337044b4b6a3976f19bb62479ea5afbf3afb08df5fb46005d9afacf5f82acc",
+      "atlas": "e49f9cea7ba00368070c51395ed59d10fe0ba6996cc7276d282c75d111e4d223",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 409232
+    },
+    "vector/pixel-needs.webp": {
+      "source": "73b5fe5a25debeb2fea4aa261a5a42b2c1ee0ab5efbc043aa0b4cba263c78e64",
+      "atlas": "ee46b43b44a53eee8689758db82f23f2aae5422f9b8a6a7f57a7d2d1f659c09e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 403472
+    },
+    "vector/python-care.webp": {
+      "source": "0ee8859fc75e05732ec88c0df0f19d1c39a6487f468438e49cd6b06018017651",
+      "atlas": "aa8b2f264754fe98d9d83dfabb567ffe1482b3b32b9223957f6a88d957571cfc",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 399076
+    },
+    "vector/python-needs.webp": {
+      "source": "19391b788b7f84ec7e95a00a6346bab4dd59c918af51073ef2a5e6f25b9f048b",
+      "atlas": "93aa93bc4203e905e333fd1f66764449839c4fdeac0d4497f7752f6dcc80989e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 407146
+    },
+    "vector/raccoon-care.webp": {
+      "source": "904cf8748f7667328eb17db2922821cbc8cfb07acda8d640f08d73e04b42cb38",
+      "atlas": "485e271ccc329d5ee3e60a7632f3aacfbb16ba7ae2e78c828d1e6605c8cdaa98",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 446828
+    },
+    "vector/raccoon-needs.webp": {
+      "source": "b3df590e42f9e3b133dc2f8d0d8d43a81e6c44c62d478cb2fcd2709b0421b12e",
+      "atlas": "875f37518ec4ee5e3dce0de670afbde1a0c3e43789729149e4da0b731fc9cad1",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 463682
+    },
+    "vector/rat-care.webp": {
+      "source": "593b1dc3d623e969619c4afb1953de25fffc00211f6af2471295a7146e79551d",
+      "atlas": "b6085ad7c659ecafc80699aefb0c3f22bf9f94fdedfcbe76e052752f8f69436c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 551580
+    },
+    "vector/rat-needs.webp": {
+      "source": "7545e7e60fd935e3afd766c8c521ceaf71caf8a0afb63ace7c731118c58adddf",
+      "atlas": "43360e3b2150290260a89fddde2302bdc057d33ce51e1f1cc4c3a334bc441e51",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 548346
+    },
+    "vector/red-panda-care.webp": {
+      "source": "8baa88c44e054bfa51c8fcd84fe2d580ef7031564ecd7e1d7bb9998e6afb0c8f",
+      "atlas": "9ebed4fc27cf087961c06696048ff59b691392b9b7c68430d420a3793590b03e",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 430028
+    },
+    "vector/red-panda-needs.webp": {
+      "source": "8fd0cd1b68476c9f5a5da98d43ff89fb0023ac33653ea90da5abd24c689bffd5",
+      "atlas": "98e4c50be97efd9eb19dbfb526a2030f2b4e63448ecdcce453b6d4347dde780a",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 428818
+    },
+    "vector/shark-care.webp": {
+      "source": "e58e440364bd26e34f5d9f233365c33dfbcfe1ebccb8bb87a1427432a0dc668b",
+      "atlas": "2398488c05dd68966d30966dcc8a3cf93a837d032405f17511b9b9db5bae3cf5",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 364912
+    },
+    "vector/shark-needs.webp": {
+      "source": "fc6410a4430427b22d7ad2623ed2517ddb68c032f27a9e70900f2137ef6a0c91",
+      "atlas": "1a80953ec13e57631abe3054e73ddcd8cd3a62f90285e0342a4adc4c231d7a83",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 390510
+    },
+    "vector/snail-care.webp": {
+      "source": "bfafeb244674dd006a47fc0b49ca6ad55a5e6da9177bb15f689bb9d9b44faec9",
+      "atlas": "ba28d4ce9999151f97aafdc0a13c7a3b761ce320480725832f7adb07be5f0ed1",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 463454
+    },
+    "vector/snail-needs.webp": {
+      "source": "7466704b98b3eaf5fb9adad7a601ac0ad35dfbd46519273fe168fbcafd07b795",
+      "atlas": "d00a233ff1db3531262fa3b8b7e5b097a286c9cc6ef5b4d779ddaf096c9d95dd",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 440310
+    },
+    "vector/snowy-owl-care.webp": {
+      "source": "967e3f1db41d4091ff486476048ccbc38e1e98a958fc5460539a163f952c2b66",
+      "atlas": "c3c80f985395a1f5cd48384f89f01c76c0239359218f767c3e06cfe5ea300050",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 443448
+    },
+    "vector/snowy-owl-needs.webp": {
+      "source": "7d2ec936cfba26b23190c508b5487f02d367151cbabc988c7babc075c509df0b",
+      "atlas": "74193a97abb65bcb1fdd190a24962ef5d776705d3c1d2df1d66d882cb00714c5",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 421220
+    },
+    "vector/spider-care.webp": {
+      "source": "c494251a2a4c7e4e73585df8f6c077f1eb1971d52b76470db2ca9f1cd5d5f980",
+      "atlas": "771052a860f5177ab7053c37e742097e65ce2c7dc60c411018143d6d7d992694",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 472682
+    },
+    "vector/spider-needs.webp": {
+      "source": "1d1ba9e2de637dd6f9dca7a1e8c79c7e3c6d90f543aa9b633833b25d41b6ad2f",
+      "atlas": "1c4906d69a6bf7cb92383bbe586640a4a0345ec97d4c8197328de3e51819ce7a",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 454324
+    },
+    "vector/stegosaurus-care.webp": {
+      "source": "1ead27c8a7e51a5795cc923879d80f5c123e2d4123dd961f9eed593592b2bd30",
+      "atlas": "ed08801426b23222c872b9d05abfc36308c10b044e15a4bd28357496b296f756",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 467438
+    },
+    "vector/stegosaurus-needs.webp": {
+      "source": "b9508c22c76dea14ec8a473a3b5c461f41594a662d03726d9e50e45ba3cfab07",
+      "atlas": "5557b4bafa61d3779c638544b1655f84a0000a917d92f87dd89347a171ae5c00",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 438488
+    },
+    "vector/tardigrade-care.webp": {
+      "source": "0d98f6883c899e96941d6e9d556bc8b5938dae417c3904655a682ba757d9ac66",
+      "atlas": "6f1ad389dce7f0221be7d786030444ed8823612d00e10522793d8d54b37b9890",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 413368
+    },
+    "vector/tardigrade-needs.webp": {
+      "source": "cd2362e67e14b527c8a1e58c12a3904d603fc26e66b393de87b8981d8ef03741",
+      "atlas": "c70a3626ff2a5b9b1b19f206a8005f8f601be497c2171c02bd59298041bdbcb4",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 404302
+    },
+    "vector/tortoise-care.webp": {
+      "source": "d4aa094c1df8908f3968abbcf277f436def7c05840800ea7d7441a103a3c5583",
+      "atlas": "2ad1dc3e742a3c35d53bd398ff36258c9adec0563cbac4ae206eeb94bb7bf22f",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 364478
+    },
+    "vector/tortoise-needs.webp": {
+      "source": "a4d66ad7220b959e9ce133b38ec1b471375d51cb2932da0c01eb9da9eabceaa6",
+      "atlas": "2b3b23ce0a935423a00883bb5403a5a4b3e82ef028e9c22922b77fe668c70ef7",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 355844
+    },
+    "vector/trex-care.webp": {
+      "source": "c37eb87a611761abb44a4ef77b729f6e3ccc64bb9f8702276016cd6a5909079b",
+      "atlas": "74ff2ab99d60d63aa73643f233ce455d43b1d66e8c86ea93abcd8e830cfcf89c",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 445916
+    },
+    "vector/trex-needs.webp": {
+      "source": "0480cc37cd8e125c883b0d786b182be5c628d458746b40e0aca665e5099b4264",
+      "atlas": "1b023380b78ef95fceec375debcc779eec323fcbb03ec8c901260123efacfa7e",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 410292
+    },
+    "vector/unicorn-care.webp": {
+      "source": "e3406be7517bf74090fa38448c23bee2e46e606ebb6c46ff3621fc93dd715365",
+      "atlas": "2994fda67b06a4f60798f40ef3fc970a06b99def622d95e401eb7757fefcf504",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 472230
+    },
+    "vector/unicorn-needs.webp": {
+      "source": "fe46428f9ad9f680c3e826e3c84ce810249aff3db8233eae9c6f2e790c7b1114",
+      "atlas": "7bd3332de6931ff4e2fcc9505879ada7269ad88544e90a021426e1c7543b18b1",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 484372
+    },
+    "vector/velociraptor-care.webp": {
+      "source": "0859a839f1dda2952cd86bdbdfaee9118132e816db80c02ee8ace662bc5e16f2",
+      "atlas": "9d2a57f498a58eca596d740a411321b748f9a9d9d5bea61e6378fb99e703792b",
+      "width": 2304,
+      "height": 960,
+      "frames": 48,
+      "bytes": 471718
+    },
+    "vector/velociraptor-needs.webp": {
+      "source": "3a513ec26ada62593320e3297a111d5c369b6d0501f67568e899b1998c6b42b1",
+      "atlas": "8c2f78545158e3064a1c8cc2bad74746679450a2c499b08ba36f45edf25001dd",
+      "width": 2304,
+      "height": 960,
+      "frames": 45,
+      "bytes": 470438
+    }
+  }
+}

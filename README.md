@@ -173,3 +173,10 @@ charge aucune ressource sur les pages publiques.
 Le suricate rejoint les animaux sauvages dans les quatre styles (original, hyperréaliste, manga, dessin animé). Quatre planches de 30 images originales, soit 40 séquences avec trois images clés chacune. La sentinelle se redresse, observe, attrape un ver de farine, joue avec une balle et se repose en boule. Le catalogue comporte 47 compagnons et 1 880 séquences.
 
 Pour tester le nouveau compagnon indépendamment du GamePet principal, compiler `npm run build` puis lancer `python scripts/package-wordpress-meerkat-test.py`. Le ZIP privé permet aux administrateurs de tester les quatre styles et dix séquences sans afficher le compagnon aux visiteurs.
+
+### 0.4.20 — animations enrichies
+
+- 47 compagnons, 10 familles, quatre styles et 1 880 animations. Les 5 670 images sources (384 planches) restent intactes ; 11 958 images intermédiaires RGBA sont rendues en 192 × 192 px, pour 17 628 images au total. Ce sont des images calculées entre les poses illustrées, et non de nouveaux dessins manuels ni une déformation CSS d'une pose unique.
+- Les mouvements conservent leurs poses d'origine, leurs durées, et les temps de repos. Les transitions insèrent trois images supplémentaires par changement de pose, y compris les séquences spécifiques du renard. Les atlas enrichis sont chargés à la demande ; repli sur la version originale si l'atlas enrichi est indisponible. Le réglage système de mouvement réduit est respecté.
+- Comparaison hors ligne : ouvrir `public/comparatif-fluidite.html` après avoir décompressé le dossier. Sélection des 47 compagnons, des 4 styles et des 10 mouvements ; aperçu synchronisé 180 et 84 px. Dans le studio Vite, choisir « Comparer la fluidité » pour passer de l'ancien au nouveau rendu.
+- Régénération des atlas : `python -m pip install numpy pillow opencv-python-headless`, puis `python scripts/render-smooth-motion.py`. `python scripts/audit-smooth-motion.py` contrôle l'intégrité, la transparence et les changements à taille réelle. Le manifeste `artwork/smooth-motion.json` enregistre les empreintes des planches sources et du rendu intermédiaire.

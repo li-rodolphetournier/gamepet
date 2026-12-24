@@ -1,3 +1,4 @@
+import {smoothHomeKeyframes,smoothFoxKeyframes,foxSmoothRows,smoothUrl} from './smooth-animation.ts';
 import {advance,createPet,interact,level,mood,restorePet,STAT_KEYS,type Action,type PetState,type Stat,type Rules} from './engine.ts';
 import {DEFAULT_PLACEMENT,readPlacement,toPixels,fromPixels,type Placement} from './placement.ts';
 import {avatarSvg,normalizePack,safeImage,normalizeImages,avatarCandidates,resolveAvatarState,isAvatarState,type AvatarState} from './avatars.ts';
@@ -30,6 +31,12 @@ ${FOX_ACTION_MOTIONS.map(m=>'.art .raster img.fox-action-atlas[data-fox-action='
 /* Home pets use one of two five-row sprite sheets. Each row is an independent motion. */
 .art .raster img.home-animation-atlas{position:absolute;width:300%;height:500%;max-width:none;object-fit:fill;left:0;top:0;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
 ${HOME_MOTIONS.map(m=>'.art .raster img.home-animation-atlas[data-home-motion='+m+']{left:0;top:'+homeFramePosition(m,0).top+';animation-name:home-'+m+'-frames;animation-duration:'+homeDuration(m)+'ms}@keyframes home-'+m+'-frames{'+homeKeyframes(m)+'}').join('')}
+/* Separate pre-rendered in-between images; old atlases remain fallbacks. */
+.art .raster img.home-animation-atlas.smooth-atlas{width:1200%}
+${HOME_MOTIONS.map(m=>`.art .raster img.home-animation-atlas.smooth-atlas[data-home-motion=${m}]{animation-name:home-smooth-${m}}@keyframes home-smooth-${m}{${smoothHomeKeyframes(m)}}`).join('')}
+.art .raster img.fox-idle-atlas.smooth-atlas{width:600%;height:${foxSmoothRows('idle')*100}%;animation-name:fox-smooth-idle}
+@keyframes fox-smooth-idle{${smoothFoxKeyframes('idle')}}
+${FOX_ACTION_MOTIONS.map(m=>`.art .raster img.fox-action-atlas.smooth-atlas[data-fox-action=${m}]{width:600%;height:${foxSmoothRows(m)*100}%;animation-name:fox-smooth-${m}}@keyframes fox-smooth-${m}{${smoothFoxKeyframes(m)}}`).join('')}
 :host([data-motion-paused]) .art .raster img.home-animation-atlas[data-home-motion]{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){:host(:not([preview][allow-preview-motion])) .art .raster img.home-animation-atlas[data-home-motion]{animation:none;transform:none}}
 
@@ -215,7 +222,7 @@ export class GamePet extends HTMLElement {
     this.initFloating();
     this.timer=window.setInterval(()=>{if(!document.hidden)this.refresh();},60_000);
   }
-  static get observedAttributes(){return ['avatar-url','avatar-pack','avatar-style','avatar-states','preview-mood','allow-preview-motion'];}
+  static get observedAttributes(){return ['avatar-url','avatar-pack','avatar-style','avatar-states','preview-mood','allow-preview-motion','animation-quality'];}
   attributeChangedCallback(name:string){if(name==='allow-preview-motion')return;if(this.isConnected&&this.root.querySelector('img')){this.avatarSignature='';this.render();}}
   disconnectedCallback(){
     if(this.timer!==undefined)window.clearInterval(this.timer);
@@ -268,11 +275,15 @@ export class GamePet extends HTMLElement {
     const actionArt=isFoxActionMotion(motion)?avatarActionUrl(motion):null;
     const home=homeMotion(pack,style,state,!!this.transient,this.hasAttribute('preview-mood'),previewFeed?'feed':this.transient?this.transientAction:undefined);
     const homeArt=home?avatarHomeUrl(pack,home,style):null;
+    const smoothHome=this.getAttribute('animation-quality')==='original'?null:smoothUrl(homeArt);
+    const smoothIdle=this.getAttribute('animation-quality')==='original'?null:smoothUrl(idleArt);
+    const smoothAction=this.getAttribute('animation-quality')==='original'?null:smoothUrl(actionArt);
     const scene=this.root.querySelector<HTMLElement>('.scene')!;
     const raster=this.root.querySelector<HTMLElement>('.raster')!;
     const badge=this.root.querySelector<HTMLElement>('.state-badge')!;
     let raw:unknown={};try{raw=JSON.parse(this.getAttribute('avatar-states')||'{}');}catch{/* fallback */}
     const candidates=avatarCandidates(normalizeImages(raw,document.baseURI),state,safeImage(this.getAttribute('avatar-url'),document.baseURI));
+    for(const src of [smoothIdle,smoothAction,smoothHome])if(src&&!candidates.includes(src))candidates.push(src);
     if(idleArt&&!candidates.includes(idleArt))candidates.push(idleArt);
     if(actionArt&&!candidates.includes(actionArt))candidates.push(actionArt);
     if(homeArt&&!candidates.includes(homeArt))candidates.push(homeArt);
@@ -284,15 +295,16 @@ export class GamePet extends HTMLElement {
     const request=++this.imageRequest;
     // The fallback SVG is generated exclusively from our own constant shapes, not from user markup.
     fallback.innerHTML=avatarSvg(pack,state);
-    fallback.hidden=false;img.hidden=true;raster.hidden=true;badge.hidden=true;delete scene.dataset.microMotion;raster.style.removeProperty('--pose-posture');img.classList.remove('fox-idle-atlas','fox-action-atlas','home-animation-atlas','pose-atlas');delete img.dataset.foxAction;delete img.dataset.homeMotion;
+    fallback.hidden=false;img.hidden=true;raster.hidden=true;badge.hidden=true;delete scene.dataset.microMotion;raster.style.removeProperty('--pose-posture');img.classList.remove('fox-idle-atlas','fox-action-atlas','home-animation-atlas','pose-atlas','smooth-atlas');delete img.dataset.foxAction;delete img.dataset.homeMotion;
     const tryNext=(index:number)=>{
       if(request!==this.imageRequest)return;
       if(index>=candidates.length){img.onload=null;img.onerror=null;img.removeAttribute('src');return;}
       const show=()=>{if(request===this.imageRequest){
         const isAtlas=candidates[index]===atlas;
-        const isIdle=candidates[index]===idleArt;
-        const isAction=!!actionArt&&candidates[index]===actionArt;
-        const isHome=!!homeArt&&candidates[index]===homeArt;
+        const isIdle=candidates[index]===idleArt||candidates[index]===smoothIdle;
+        const isAction=!!actionArt&&(candidates[index]===actionArt||candidates[index]===smoothAction);
+        const isHome=!!homeArt&&(candidates[index]===homeArt||candidates[index]===smoothHome);
+        img.classList.toggle('smooth-atlas',[smoothHome,smoothIdle,smoothAction].includes(candidates[index]));
         img.classList.toggle('pose-atlas',isAtlas);
         img.classList.toggle('fox-idle-atlas',isIdle);
         img.classList.toggle('fox-action-atlas',isAction);

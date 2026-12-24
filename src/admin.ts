@@ -1,3 +1,4 @@
+import {smoothHomeKeyframes,smoothFoxKeyframes,foxSmoothRows,smoothUrl} from './smooth-animation.ts';
 import artwork from '../artwork/illustrated-motion.json';
 import {hasSpriteAnimation,isSpritePet,HOME_MOTIONS,homeDuration,homeFramePosition,homeKeyframes,WILD_PETS,BIRD_PETS,MARINE_PETS,REPTILE_PETS,PREHISTORIC_PETS,MINI_PETS,FANTASY_PETS,ORIGINAL_PETS} from './home-animation.ts';
 import {mountGamePet} from './widget.ts';
@@ -152,7 +153,8 @@ function updateMotionInfo(){
  const detail=isSpritePet(draft.pack)&&!(draft.pack==='fox'&&draft.avatarStyle==='cartoon')?(bird?birdDetails[state]:member(MARINE_PETS)?marineDetails[state]:member(REPTILE_PETS)?reptileDetails[state]:member(MINI_PETS)?miniDetails[state]:member(ORIGINAL_PETS)?originalDetails[state]:wild||member(PREHISTORIC_PETS)||member(FANTASY_PETS)?wildDetails[state]:homeDetails[state]):stateDetails[state]??(state==='sleeping'?'Respiration illustrée : six images, tête, pattes et queue immobiles.':state==='feeding'?'Repas : six images successives, du premier croc à la mastication.':state==='playing'?'Jeu : six images de mouvement avec le ballon.':state==='happy'?'Joie : six images, sourire et petit geste de la patte.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).');
  const provenance=(artwork.pets as Record<string,{styles:Record<string,{status:string}>}>)[draft.pack]?.styles[draft.avatarStyle]?.status;
  const artLabel=provenance==='pending-redraw'?'Séquence provisoire : dessin à reprendre. ':provenance==='redrawn'?'Animation illustrée : images distinctes dessinées pour chaque action. ':provenance==='existing-illustrated'?'Animation illustrée existante. ':'';
- const artDetail=provenance==='redrawn'?artLabel:artLabel+detail;
+ const comparison=select('animation-quality').value==='original'?'Version originale : poses clés seules. ':'Version fluide : poses originales et images intermédiaires calculées. ';
+ const artDetail=comparison+(provenance==='redrawn'?artLabel:artLabel+detail);
  info.textContent=canTest?(motionTest?'Test actif dans cet aperçu seulement. '+artDetail:'Mouvement réduit activé par ton système. Clique sur « Tester les animations » pour voir le mouvement dans cet aperçu uniquement.'):artDetail;
 }
 $('motion-test').addEventListener('click',()=>{if(motionQuery.matches){motionTest=!motionTest;updateMotionInfo();}else{(preview.querySelector('game-pet') as HTMLElement & {restartPreviewAnimation?:()=>void})?.restartPreviewAnimation?.();}});
@@ -166,9 +168,9 @@ function selectPreview(state:PreviewState){
 let galleryPlaying=true;
 const galleryCSS=document.createElement('style');
 galleryCSS.textContent=[
- ...HOME_MOTIONS.map(m=>`@keyframes gallery-home-${m}{${homeKeyframes(m)}}`),
- `@keyframes gallery-fox-idle{${foxIdleKeyframes()}}`,
- ...FOX_ACTION_MOTIONS.map(m=>`@keyframes gallery-fox-${m}{${foxActionKeyframes(m)}}`)
+ ...HOME_MOTIONS.map(m=>`@keyframes gallery-home-${m}{${homeKeyframes(m)}}@keyframes gallery-smooth-home-${m}{${smoothHomeKeyframes(m)}}`),
+ `@keyframes gallery-fox-idle{${foxIdleKeyframes()}}@keyframes gallery-smooth-fox-idle{${smoothFoxKeyframes('idle')}}`,
+ ...FOX_ACTION_MOTIONS.map(m=>`@keyframes gallery-fox-${m}{${foxActionKeyframes(m)}}@keyframes gallery-smooth-fox-${m}{${smoothFoxKeyframes(m)}}`)
 ].join('');
 document.head.append(galleryCSS);
 function updateGalleryMotion(){
@@ -182,7 +184,8 @@ function updateGalleryMotion(){
 $('gallery-motion-toggle').addEventListener('click',()=>{galleryPlaying=!galleryPlaying;updateGalleryMotion();});
 motionQuery.addEventListener('change',updateGalleryMotion);
 function drawPoseGallery(){
- const gallery=$('pose-gallery'), art=avatarPoseUrl(draft.avatarStyle,draft.pack), key=draft.avatarStyle+'/'+draft.pack;
+ const smooth=select('animation-quality').value==='smooth';
+ const gallery=$('pose-gallery'), art=avatarPoseUrl(draft.avatarStyle,draft.pack), key=draft.avatarStyle+'/'+draft.pack+'/'+smooth;
  if(gallery.dataset.selection!==key){
   gallery.dataset.selection=key;gallery.replaceChildren();
   for(const state of AVATAR_STATES){
@@ -193,10 +196,18 @@ function drawPoseGallery(){
    const fox=foxMotion(draft.pack,draft.avatarStyle,state,false,true);
    const foxSrc=fox==='idle'?avatarIdleUrl(draft.avatarStyle,draft.pack):isFoxActionMotion(fox)?avatarActionUrl(fox):null;
    if(builtin||foxSrc){
-    const img=document.createElement('img');img.className='pose-tile pose-motion';img.src=(builtin||foxSrc)!;img.alt='';img.loading='lazy';
-    img.style.left='0%';img.style.top=builtin?homeFramePosition(state,0).top:'0%';img.style.height=builtin?'500%':'200%';
-    img.style.animation=builtin?`gallery-home-${state} ${homeDuration(state)}ms steps(1,end) infinite`:fox==='idle'?`gallery-fox-idle ${FOX_IDLE_DURATION}ms steps(1,end) infinite`:isFoxActionMotion(fox)?`gallery-fox-${fox} ${foxActionDuration(fox)}ms steps(1,end) infinite`:'none';
-    img.onerror=()=>{picture.innerHTML=avatarSvg(draft.pack,state);};picture.append(img);
+    const img=document.createElement('img');img.className='pose-tile pose-motion';img.alt='';img.loading='lazy';
+    const source=(builtin||foxSrc)!;
+    function setup(useSmooth:boolean){
+      img.style.left='0%';img.style.top=builtin?homeFramePosition(state,0).top:'0%';
+      img.style.width=useSmooth?(builtin?'1200%':'600%'):'300%';
+      img.style.height=builtin?'500%':useSmooth&&fox?`${foxSmoothRows(fox)*100}%`:'200%';
+      const prefix=useSmooth?'gallery-smooth-':'gallery-';
+      img.style.animation=builtin?`${prefix}home-${state} ${homeDuration(state)}ms steps(1,end) infinite`:fox==='idle'?`${prefix}fox-idle ${FOX_IDLE_DURATION}ms steps(1,end) infinite`:isFoxActionMotion(fox)?`${prefix}fox-${fox} ${foxActionDuration(fox)}ms steps(1,end) infinite`:'none';
+      img.onerror=()=>{if(useSmooth)setup(false);else picture.innerHTML=avatarSvg(draft.pack,state);};
+      img.src=useSmooth?smoothUrl(source)!:source;
+    }
+    setup(smooth);picture.append(img);
    }else if(art){const img=document.createElement('img');img.className='pose-tile';img.src=art;img.alt='';img.loading='lazy';img.style.left=pos.left;img.style.top=pos.top;img.style.height=`${pos.rows*100}%`;picture.style.transform=pos.posture;
       if(pos.badge){const badge=document.createElement('span');badge.className='pose-indicator';badge.textContent=pos.badge;picture.append(badge);}
       img.onerror=()=>{picture.innerHTML=avatarSvg(draft.pack,state);};picture.append(img);}
@@ -227,6 +238,7 @@ function drawPreview(){
  drawPoseGallery();
  preview.replaceChildren();
  const pet=mountGamePet({...draft,enabled:true},preview,true);
+ pet?.setAttribute('animation-quality',select('animation-quality').value);
  pet?.setAttribute('preview-mood',select('preview-state').value);
  updateMotionInfo();
  $('preview-description').textContent=(draft.enabled?'Widget activé':'Widget désactivé sur le site')+' · '+(draft.floating?'Flottant':'Intégré')+' · '+AVATAR_STYLES.find(s=>s.id===draft.avatarStyle)?.name+' · '+draft.width+' px';
@@ -266,4 +278,5 @@ input('import').addEventListener('change',async()=>{
  finally{input('import').value='';}
 });
 select('preview-state').addEventListener('change',()=>selectPreview(select('preview-state').value as PreviewState));
+select('animation-quality').addEventListener('change',()=>{preview.querySelector('game-pet')?.setAttribute('animation-quality',select('animation-quality').value);drawPoseGallery();updateMotionInfo();});
 showFields(current);
