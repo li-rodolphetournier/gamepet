@@ -1835,6 +1835,145 @@
           }
         }
       }
+    },
+    "panda": {
+      "category": "wild",
+      "styles": {
+        "vector": {
+          "status": "redrawn",
+          "source_sha256": "8f62d5529e34f282747df1f566e22d611444862a7577139c5eea381fce9883e6",
+          "frames": 30,
+          "atlases": {
+            "care": "ed6da5811723448a7a446ce107c3b14fb2f403902aa7cfbd62f37a5ae44e8502",
+            "needs": "bb923669a6b0dae3bfc8c3de8e8f320d81e8cd1861605f1b859376cc2d3b4af6"
+          }
+        },
+        "realistic": {
+          "status": "redrawn",
+          "source_sha256": "7579c548ee36f4aef9b86973855127187f8675ddb34eeb54ad9280c5fd924578",
+          "frames": 30,
+          "atlases": {
+            "care": "1d77f3ac0639986cc1bd335c9dd2cdf019c71a42932542349aeffa87a0646521",
+            "needs": "cddf0ca57037750b4f8322d89962c24c23bd0c83d6189bd234063cd6cc94f09c"
+          },
+          "alpha_floor": 115,
+          "corrections": [
+            {
+              "motion": "sleeping",
+              "source_sha256": "bd2fc820083a018e34fcc21a9366bc4cec357ee114150a7052025730cda3b014",
+              "source_row": 0,
+              "frames": 3,
+              "description": "Independent sleep breathing illustrations, eyes remain closed"
+            }
+          ]
+        },
+        "manga": {
+          "status": "redrawn",
+          "source_sha256": "ec4b7125e80f7b4426cec7564c866cc64beb7eeb370b456f21e588234b244b42",
+          "frames": 30,
+          "atlases": {
+            "care": "0e69f8927186f2f4d0b428f73c4f1a0538ea7748e9fe198085a52bcd2b49678a",
+            "needs": "20612325a745e531c6ec083d0c8b9f41e7e2c934e730ffb0a12fe2958c208637"
+          },
+          "corrections": [
+            {
+              "motion": "sleeping",
+              "source_sha256": "bd2fc820083a018e34fcc21a9366bc4cec357ee114150a7052025730cda3b014",
+              "source_row": 1,
+              "frames": 3,
+              "description": "Independent sleep breathing illustrations, eyes remain closed"
+            }
+          ]
+        },
+        "cartoon": {
+          "status": "redrawn",
+          "source_sha256": "07e701ce58e18587cf41a6a4cb3a2cb8ea14da7a1aa262a28e319c2772129880",
+          "frames": 30,
+          "atlases": {
+            "care": "46b97de9a2250dbd95c90e4b64166a365c2ec1ab5890815991ef6398cd788925",
+            "needs": "5b222ac1b9c4b6e455f5db39e89ce0087c598a38708dafc25988ddac60510d09"
+          },
+          "alpha_floor": 155,
+          "corrections": [
+            {
+              "motion": "sleeping",
+              "source_sha256": "aad06c9d7b79c67df474dc2c0fbcdda67451205fc8bff71ccc5e74037a58c3ea",
+              "source_row": 0,
+              "frames": 3,
+              "description": "Independent sleep breathing illustrations, eyes remain closed"
+            }
+          ]
+        }
+      }
+    },
+    "red-panda": {
+      "category": "wild",
+      "styles": {
+        "vector": {
+          "status": "redrawn",
+          "source_sha256": "b1d4ba3f8c867db6d5b1bda42f64f4abd0c24e47cd72411ee089b104ef7a3555",
+          "frames": 30,
+          "atlases": {
+            "care": "8baa88c44e054bfa51c8fcd84fe2d580ef7031564ecd7e1d7bb9998e6afb0c8f",
+            "needs": "8fd0cd1b68476c9f5a5da98d43ff89fb0023ac33653ea90da5abd24c689bffd5"
+          }
+        },
+        "realistic": {
+          "status": "redrawn",
+          "source_sha256": "74f818a2978c781f49e87217aac825b4c9e590b1c140e097290126c6b8127647",
+          "frames": 30,
+          "atlases": {
+            "care": "5c1c5a5b2fc369cea3ee13a804894056a0178f88a9c971459034711294c83555",
+            "needs": "44ec24c96e9281f5e193491de3ef587017323c3dcf61db87274424fb7f5eecb1"
+          },
+          "alpha_floor": 220,
+          "corrections": [
+            {
+              "motion": "sleeping",
+              "source_sha256": "aad06c9d7b79c67df474dc2c0fbcdda67451205fc8bff71ccc5e74037a58c3ea",
+              "source_row": 1,
+              "frames": 3,
+              "description": "Independent sleep breathing illustrations, eyes remain closed"
+            }
+          ]
+        },
+        "manga": {
+          "status": "redrawn",
+          "source_sha256": "1c5f28479a8bce04bb553bd6fa9dc72c87cc6fd80bd702ac5484d2004c70f3aa",
+          "frames": 30,
+          "atlases": {
+            "care": "f79a4b285bd8bb5cf3cec280c8fb65511d7ab4e704a5f30706d57d5f2031aa5e",
+            "needs": "fa64b0083cbf503d5343c55a1c06dbbf25b7bf26fdd0095612dc986f3099e969"
+          },
+          "corrections": [
+            {
+              "motion": "sleeping",
+              "source_sha256": "87dbed43cfdc56532611e54f55909a3c4b0bc9ac580860950c1a3098d737db41",
+              "source_row": 1,
+              "frames": 3,
+              "description": "Independent sleep breathing illustrations, eyes remain closed"
+            }
+          ]
+        },
+        "cartoon": {
+          "status": "redrawn",
+          "source_sha256": "312bf75256f46292ea0f7f3c4adab791dda4d8e4a066da2c6398feffde6632f7",
+          "frames": 30,
+          "atlases": {
+            "care": "9af38c7998fb155b7fe5d5d770f6ffe0d7ac4f3b79fb64adc71307401c42dac9",
+            "needs": "a78fa35b43e16125a8ea34ea1b5d81ccac1fe0efc6d3dd6fcffb189c446e7587"
+          },
+          "corrections": [
+            {
+              "motion": "sleeping",
+              "source_sha256": "87dbed43cfdc56532611e54f55909a3c4b0bc9ac580860950c1a3098d737db41",
+              "source_row": 0,
+              "frames": 3,
+              "description": "Independent sleep breathing illustrations, eyes remain closed"
+            }
+          ]
+        }
+      }
     }
   }
 }

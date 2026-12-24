@@ -51,4 +51,4 @@ for pet,details in MANIFEST['pets'].items():
                     diff=(frame!=frames[0]).any(2)&visible
                     assert diff.any() and not diff[:,:152].any() and not diff[146:,:].any(),'sleep head or paws moved'
 print(json.dumps(categories,indent=2))
-print('Total:',sum(c['illustrated'] for c in categories.values()),'illustrated / 176')
+print('Total:',sum(c['illustrated'] for c in categories.values()),'illustrated /',sum(len(p['styles']) for p in MANIFEST['pets'].values()))
