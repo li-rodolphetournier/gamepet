@@ -157,6 +157,9 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  if(pack==='horse'&&motion==='idle')body=body.replace('M98 103Q139 100 124 126','M98 103Q'+(139-3*frame)+' '+(100-3*frame)+' '+(124+2*frame)+' '+(126-3*frame));
  if(pack==='pig'&&motion==='idle')body=body.replace('M100 112q40 0 25-18q-12-9-13 6','M100 112q'+(40-2*frame)+' '+(-frame*2)+' 25-18q-12-9-13 6');
  if(motion==='sleeping'){
+  if(pack==='fox')body=body.replace(/<ellipse cx="68" cy="108" rx="32" ry="24"/,`<ellipse cx="68" cy="${108-amount/2}" rx="${32+amount/2}" ry="${24+amount}"`);
+  if(pack==='raccoon')body=body.replace(/<ellipse cx="69" cy="108" rx="33" ry="25"/,`<ellipse cx="69" cy="${108-amount/2}" rx="${33+amount/2}" ry="${25+amount}"`).replace(/<ellipse cx="70" cy="111" rx="22" ry="17"/,`<ellipse cx="70" cy="${111-amount/2}" rx="${22+amount/2}" ry="${17+amount}"`);
+  if(pack==='ermine')body=body.replace(/<ellipse cx="70" cy="102" rx="22" ry="35"/,`<ellipse cx="70" cy="${102-amount/2}" rx="${22+amount/2}" ry="${35+amount}"`).replace(/<ellipse cx="70" cy="109" rx="13" ry="23"/,`<ellipse cx="70" cy="${109-amount/2}" rx="${13+amount/2}" ry="${23+amount}"`);
   // Only the two chest/belly ellipses change; face, paws, and tail remain fixed.
   body=body.replace(/<ellipse cx="70" cy="(107|111|113)" rx="(33|34|22|23)" ry="(25|17)"/g,(_,cy,rx,ry)=>
    '<ellipse cx="70" cy="'+(Number(cy)-amount/2)+'" rx="'+(Number(rx)+amount/2)+'" ry="'+(Number(ry)+amount)+'"');
@@ -165,7 +168,7 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
   // Move the existing right paw instead of adding a third limb.
   const pawY=motion==='playing'?112-frame*5:105-frame*8;
   const pawX=motion==='playing'?102+frame*3:100+frame*3;
-  body=body.replace(/M4[23] 126h14m(?:26|28) 0h14/g,match=>(pack==='horse'||pack==='pig'?match.split('m')[0]:match.slice(0,10))+'M90 123Q99 113 '+pawX+' '+pawY);
+  body=body.replace(/M4[23] 126h14m(?:26|28) 0h14/g,match=>(pack==='horse'||pack==='pig'||['bear','boar','capybara','ermine','giraffe','gorilla','lemming','lion','panther'].includes(pack)?match.split('m')[0]:match.slice(0,10))+'M90 123Q99 113 '+pawX+' '+pawY);
  }
  let ry=10, dx=0, dy=0, closed=false;
  switch(motion){

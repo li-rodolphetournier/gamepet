@@ -102,3 +102,6 @@ Version 0.4.5 : les dix séquences sont disponibles dans les quatre styles pour 
 
 ## Animations des animaux de la ferme
 Version 0.4.6 : le cheval et le cochon disposent de dix animations (neuf états et repas) dans les quatre styles, soit 80 séquences, 240 cadres et 16 atlas transparents. Les animaux de la maison et le renard conservent leurs animations.
+
+## Animaux sauvages animés
+Version 0.4.7 : les onze animaux sauvages sont animés dans les quatre styles (440 séquences, dont les dix animations détaillées déjà présentes du renard Dessin animé). Pour les 430 nouvelles séquences, le moteur réutilise les poses illustrées existantes et anime les régions anatomiques, les expressions vectorielles et les accessoires. La respiration des animaux au repos déforme localement le buste sans déplacer le sprite entier.
