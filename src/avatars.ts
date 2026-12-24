@@ -167,8 +167,9 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
   body=body.replace('M40 43L13 20M38 52L8 48M39 62L13 80M100 43L127 20M102 52L132 48M101 62L127 80',`M40 43L13 ${20-f}M38 52L8 ${48-f}M39 62L13 ${80+f}M100 43L127 ${20-f}M102 52L132 ${48-f}M101 62L127 ${80+f}`);
  }
  if(pack==='butterfly'&&(motion==='happy'||motion==='playing'||motion==='evolving'||motion==='idle')){
-  const f=frame*6;
-  body=body.replace('M60 77Q2 3 6 62Q11 86 43 90Q9 91 13 114Q29 142 61 101M80 77Q138 3 134 62Q129 86 97 90Q131 91 127 114Q111 142 79 101',`M60 77Q${2+f} ${3+f} ${6+f} 62Q11 86 43 90Q9 91 13 114Q29 142 61 101M80 77Q${138-f} ${3+f} ${134-f} 62Q129 86 97 90Q131 91 127 114Q111 142 79 101`);
+  // The colored markings are part of the wings, and fold with their outline.
+  const fold=[1,.87,.72][frame];
+  body=body.replace(/(<path d="M60 77[\s\S]*?<ellipse cx="107" cy="109"[^>]*\/>)/,match=>`<g transform="translate(70 0) scale(${fold} 1) translate(-70 0)">${match}</g>`);
  }
  if(pack==='snail'&&(motion==='idle'||motion==='happy'||motion==='playing')){
   body=body.replace('M32 46L24 20M51 45L60 20',`M32 46L${24+frame*2} ${20-frame*2}M51 45L${60-frame*2} ${20-frame*2}`);
@@ -241,7 +242,7 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  if(motion==='tired'||motion==='eat'||motion==='sick')mouth=`<ellipse cx="70" cy="${my}" rx="${(motion==='tired'?[3,7,2]:motion==='eat'?[4,6,3]:[3,5,3])[frame]}" ry="${(motion==='tired'?[2,10,2]:motion==='eat'?[2,5,3]:[2,4,2])[frame]}" fill="${color}"/>`;
  if(motion==='hungry'||motion==='dirty')mouth=`<path d="M63 ${my}q7 ${[-4,-7,-9][frame]} 14 0" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
  const bowl=(food:boolean)=>`<ellipse cx="112" cy="117" rx="18" ry="6" fill="#be8754" stroke="#6b4f3e" stroke-width="2"/>${food?`<ellipse cx="112" cy="117" rx="${[12,9,6][frame]}" ry="3" fill="#7f562f"/>`:''}<path d="M94 118L99 132H125L130 118Z" fill="#d2a06c" stroke="#6b4f3e" stroke-width="2"/>`;
- const foodBowl=(food:boolean)=>['shark','axolotl','alligator'].includes(pack)?`<g transform="translate(${frame*3} 0)">${food?'<ellipse cx="113" cy="111" rx="8" ry="5" fill="#70b5d3"/><path d="M106 111l-8-5v10Z" fill="#5591b2"/><circle cx="117" cy="110" r="1" fill="#26354a"/>':'<circle cx="115" cy="112" r="6" stroke="#8ebfdf" stroke-width="2" fill="none"/>'}</g>`:pack==='horse'||pack==='pig'?`<g><path d="M92 113L98 131H129L135 113Z" fill="#bd8c57" stroke="#6b4f3e" stroke-width="2"/><ellipse cx="113.5" cy="113" rx="21" ry="6" fill="#835f3a"/>${food?`<ellipse cx="113.5" cy="112" rx="${[17,13,9][frame]}" ry="4" fill="${pack==='horse'?'#d9b752':'#b99051'}"/>`:''}</g>`:bowl(food);
+ const foodBowl=(food:boolean)=>pack==='butterfly'?`<g transform="translate(${frame*2} 0)"><path d="M115 132v-20" stroke="#619c57" stroke-width="3"/><circle cx="115" cy="109" r="9" fill="#eaa4d2"/><circle cx="115" cy="109" r="4" fill="${food?'#ffd561':'#b89d75'}"/></g>`:['snail','ant','spider','ladybug','tardigrade'].includes(pack)?`<g>${food?'<path d="M107 129Q94 109 121 112Q129 125 107 129Z" fill="#83b257"/><path d="M107 129l12-15" stroke="#527748" stroke-width="2"/>':'<ellipse cx="115" cy="125" rx="10" ry="4" fill="none" stroke="#9f8566" stroke-width="2"/>'}</g>`:['shark','axolotl','alligator'].includes(pack)?`<g transform="translate(${frame*3} 0)">${food?'<ellipse cx="113" cy="111" rx="8" ry="5" fill="#70b5d3"/><path d="M106 111l-8-5v10Z" fill="#5591b2"/><circle cx="117" cy="110" r="1" fill="#26354a"/>':'<circle cx="115" cy="112" r="6" stroke="#8ebfdf" stroke-width="2" fill="none"/>'}</g>`:pack==='horse'||pack==='pig'?`<g><path d="M92 113L98 131H129L135 113Z" fill="#bd8c57" stroke="#6b4f3e" stroke-width="2"/><ellipse cx="113.5" cy="113" rx="21" ry="6" fill="#835f3a"/>${food?`<ellipse cx="113.5" cy="112" rx="${[17,13,9][frame]}" ry="4" fill="${pack==='horse'?'#d9b752':'#b99051'}"/>`:''}</g>`:bowl(food);
  const decor:Partial<Record<import('./home-animation.ts').HomeMotion,string>>={
    eat:foodBowl(true)+ (frame===1?'<circle cx="87" cy="92" r="3" fill="#926637"/>':''),
    hungry:foodBowl(false),

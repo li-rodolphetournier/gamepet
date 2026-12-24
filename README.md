@@ -117,3 +117,6 @@ Alligator, axolotl, python et tortue : mouvements du corps, des membres, des bra
 
 ## Animaux préhistoriques (0.4.11)
 Ankylosaure, diplodocus, stégosaure, T-Rex et vélociraptor : mouvements de tête, de pattes, du corps et des accessoires, avec repos adapté aux formes de chacun. 200 séquences dans les quatre styles. Les catégories précédentes restent disponibles.
+
+## Petites créatures (0.4.12)
+Araignée, escargot, fourmi, coccinelle, papillon et tardigrade : mouvements localisés des ailes, antennes, pattes et parties souples. 240 séquences dans les quatre styles. Les catégories précédentes restent disponibles.

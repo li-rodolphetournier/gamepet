@@ -111,7 +111,18 @@ def add_prop(im,pet,motion,frame,head,legacy):
  l,t,r,b=alpha_bbox(im);w=r-l;h=b-t
  fx=head[0];side=1 if fx>=.5 else -1
  x=int(np.clip(l+w*fx+side*22,28,228));y=min(235,b+5)
- if motion in ('eat','hungry') and pet in SWIMMERS:
+ if motion in ('eat','hungry') and pet=='butterfly':
+  d.line((x,y+12,x,y-13),fill='#679c61',width=3)
+  for angle in range(0,360,72):
+   cx=x+8*math.cos(math.radians(angle));cy=y-13+8*math.sin(math.radians(angle))
+   d.ellipse((cx-6,cy-6,cx+6,cy+6),fill='#e59bc4')
+  d.ellipse((x-5,y-18,x+5,y-8),fill='#f9cd5c' if motion=='eat' else '#c2a57a')
+ elif motion in ('eat','hungry') and pet in ('snail','ant','spider','ladybug','tardigrade'):
+  if motion=='eat':
+   for i in range(3-frame):
+    q=x-11+i*9;d.ellipse((q-5,y-5,q+6,y+2),fill='#8db34d' if pet in ('snail','ant','tardigrade') else '#a58063',outline='#687e4b',width=1)
+  else:d.ellipse((x-12,y-4,x+12,y+4),outline='#a18d6a',width=2)
+ elif motion in ('eat','hungry') and pet in SWIMMERS:
   # Underwater food, without a terrestrial trough.
   if motion=='eat':
    for i in range(3-frame):
