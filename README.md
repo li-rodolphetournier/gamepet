@@ -114,3 +114,6 @@ Version 0.4.9 : le requin dispose des dix mouvements dans les quatre styles (40 
 
 ## Reptiles et amphibiens (0.4.10)
 Alligator, axolotl, python et tortue : mouvements du corps, des membres, des branchies et des parties souples, sans gonfler la carapace. 160 séquences dans les quatre styles. Les catégories précédentes restent disponibles.
+
+## Animaux préhistoriques (0.4.11)
+Ankylosaure, diplodocus, stégosaure, T-Rex et vélociraptor : mouvements de tête, de pattes, du corps et des accessoires, avec repos adapté aux formes de chacun. 200 séquences dans les quatre styles. Les catégories précédentes restent disponibles.
