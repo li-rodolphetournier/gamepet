@@ -253,6 +253,7 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
    tired:'<path d="M122 11Q109 25 124 35Q100 34 104 16Q110 4 122 11" fill="#f3c554"/>',
    evolving:`<g fill="#ffcc57" opacity="${[.55,1,.8][frame]}" transform="translate(${frame-1} ${-frame*2})"><path d="M14 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M123 8l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M128 100l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>`
  };
- const pose=motion==='sleeping'&&pack==='shark'?'translate(70 81) scale(.94 .86) translate(-70 -72)':VECTOR_POSES[state];
+ const groundedRest=['shark','tortoise','python','alligator','axolotl','ankylosaurus','diplodocus','stegosaurus','trex','velociraptor','snail','spider','ant','ladybug','butterfly','tardigrade'];
+ const pose=motion==='sleeping'&&pack==='shark'?'translate(70 81) scale(.94 .86) translate(-70 -72)':motion==='sleeping'&&groundedRest.includes(pack)?'translate(70 88) scale(.89 .78) translate(-70 -72)':VECTOR_POSES[state];
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" data-pack="${normalizePack(pack)}" data-motion="${motion}" data-frame="${frame}"><ellipse cx="70" cy="132" rx="43" ry="5" fill="#303c70" opacity=".14"/><g transform="${pose}">${body}${eyes}${mouth}</g>${decor[motion]??''}</svg>`;
 }

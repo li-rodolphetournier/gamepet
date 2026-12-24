@@ -111,3 +111,6 @@ Version 0.4.8 : aigle, chouette, harfang des neiges, perroquet, paon, dix mouvem
 
 ## Animaux marins animés
 Version 0.4.9 : le requin dispose des dix mouvements dans les quatre styles (40 séquences), avec mouvement des nageoires, de la queue et du flanc au repos.
+
+## Reptiles et amphibiens (0.4.10)
+Alligator, axolotl, python et tortue : mouvements du corps, des membres, des branchies et des parties souples, sans gonfler la carapace. 160 séquences dans les quatre styles. Les catégories précédentes restent disponibles.

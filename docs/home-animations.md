@@ -24,3 +24,6 @@ Cinq espèces, 20 combinaisons, 200 séquences et 600 cadres. Les planches sont 
 
 ## Animal marin (0.4.9)
 Requin : 40 séquences, 120 cadres. Animation locale de nage et nourriture adaptée. Les scripts de rendu des formes vectorielles et des poses raster acceptent une catégorie.
+
+## Reptiles et amphibiens (0.4.10)
+Alligator, axolotl, python et tortue : mouvements du corps, des membres, des branchies et des parties souples, sans gonfler la carapace. 160 séquences dans les quatre styles. Les catégories précédentes restent disponibles.
