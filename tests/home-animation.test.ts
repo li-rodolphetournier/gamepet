@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {AVATAR_STATES,PACK_CATEGORIES,homeVectorFrameSvg} from '../src/avatars.ts';
+import {AVATAR_STATES,PACK_CATEGORIES,PACKS,homeVectorFrameSvg} from '../src/avatars.ts';
 import {AVATAR_STYLES} from '../src/avatar-styles.ts';
-import {HOME_PETS,FARM_PETS,WILD_PETS,ADDITIONAL_ANIMATED_CATEGORIES,HOME_MOTIONS,homeMotion,homeDuration,homeFrameAt,homeFramePosition,homeGroup,homePath,homeRow,homeKeyframes,hasSpriteAnimation} from '../src/home-animation.ts';
+import {HOME_PETS,FARM_PETS,WILD_PETS,ADDITIONAL_ANIMATED_CATEGORIES,SPRITE_PETS,HOME_MOTIONS,homeMotion,homeDuration,homeFrameAt,homeFramePosition,homeGroup,homePath,homeRow,homeKeyframes,hasSpriteAnimation} from '../src/home-animation.ts';
 
 test('animations match all five home pets in all four styles',()=>{
  const category=PACK_CATEGORIES.find(c=>c.id==='home')!;
@@ -126,4 +126,20 @@ test('each additional animated family is complete in all four styles',()=>{
   }
   assert.equal(paths.size,pets.length*8,id);
  }
+});
+
+test('every one of the 44 pets in all ten categories has four animated styles',()=>{
+ assert.equal(PACKS.length,44);
+ assert.equal(PACK_CATEGORIES.length,10);
+ assert.deepEqual([...SPRITE_PETS].sort(),PACKS.map(p=>p.id).sort());
+ let total=0;
+ for(const {id:pet} of PACKS)for(const {id:style} of AVATAR_STYLES){
+  assert.ok(hasSpriteAnimation(pet,style),pet+':'+style);
+  for(const motion of HOME_MOTIONS){
+   if(pet==='fox'&&style==='cartoon')assert.equal(homePath(pet,motion,style),null);
+   else assert.ok(homePath(pet,motion,style),pet+':'+style+':'+motion);
+   total++;
+  }
+ }
+ assert.equal(total,1760);
 });

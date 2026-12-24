@@ -36,3 +36,6 @@ Araignée, escargot, fourmi, coccinelle, papillon et tardigrade : mouvements loc
 
 ## Créatures fantastiques (0.4.13)
 Dragon et licorne : mouvements du corps, des ailes du dragon et des expressions ; les poses détaillées du dragon sont conservées. 80 séquences dans les quatre styles. Les catégories précédentes restent disponibles.
+
+## Mascottes originales (0.4.14)
+Pixel, Fiole bleue et Fiole pourpre : mouvements des oreilles, expressions et liquide à l'intérieur des fioles, dans les limites des formes illustrées. 120 séquences dans les quatre styles. Les catégories précédentes restent disponibles.
