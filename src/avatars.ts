@@ -107,12 +107,18 @@ const shapes:Record<PackId,{body:string;faceY:number;eyeX:number;faceColor:strin
  pixel:{faceY:72,eyeX:20,faceColor:'#292d48',body:`<path d="M37 54Q19 27 33 14Q46 12 53 43M88 43Q98 8 111 19Q123 38 103 58" fill="#8bbfff" stroke="${outline}" stroke-width="3"/><path d="M41 43Q23 19 70 21Q118 20 113 68Q134 95 106 120Q70 139 33 119Q7 96 24 68Z" fill="#8b8bfa" stroke="${outline}" stroke-width="3"/><path d="M41 43Q36 26 70 26Q107 25 109 52" fill="none" stroke="#bde3ff" stroke-width="5" stroke-linecap="round"/><ellipse cx="70" cy="106" rx="33" ry="18" fill="#e1efff"/><path d="M70 97l3 5 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffca55"/>`},
  fox:{faceY:65,eyeX:20,faceColor:'#392a32',body:`<path d="M90 105Q137 117 126 80Q138 101 116 125Q102 137 70 119Z" fill="#e87939" stroke="${outline}" stroke-width="3"/><path d="M119 90Q136 108 116 125L106 128Q117 110 119 90" fill="#fff1d7"/><ellipse cx="68" cy="108" rx="32" ry="24" fill="#e87939" stroke="${outline}" stroke-width="3"/><path d="M29 52L24 15Q29 9 53 37M111 52L116 15Q111 9 87 37" fill="#e87939" stroke="${outline}" stroke-width="3"/><path d="M34 38L32 23Q39 28 45 37M106 38L108 23Q101 28 95 37" fill="#ffc8bd"/><path d="M27 58Q38 35 70 35Q102 35 113 58L116 76Q99 104 70 106Q41 104 24 76Z" fill="#f39444" stroke="${outline}" stroke-width="3"/><path d="M27 75Q48 70 70 92Q92 70 113 75Q100 99 70 103Q40 99 27 75" fill="#fff0d5"/><ellipse cx="70" cy="83" rx="6" ry="4" fill="#3e2930"/><path d="M49 121h12m18 0h12" stroke="#6b3b33" stroke-width="5" stroke-linecap="round"/>`},
  raccoon:{faceY:66,eyeX:20,faceColor:'#181e30',body:`<path d="M95 105Q135 88 135 111Q135 132 94 124" fill="#879aab" stroke="${outline}" stroke-width="3"/><path d="M108 101l5 22m9-26 5 22" stroke="#475568" stroke-width="7"/><ellipse cx="69" cy="108" rx="33" ry="25" fill="#8b9aaa" stroke="${outline}" stroke-width="3"/><ellipse cx="70" cy="111" rx="22" ry="17" fill="#d9e3ea"/><circle cx="33" cy="34" r="15" fill="#778a9a" stroke="${outline}" stroke-width="3"/><circle cx="107" cy="34" r="15" fill="#778a9a" stroke="${outline}" stroke-width="3"/><circle cx="33" cy="34" r="8" fill="#e6c2c6"/><circle cx="107" cy="34" r="8" fill="#e6c2c6"/><path d="M24 64Q23 35 70 35Q117 35 116 64Q122 96 70 105Q18 96 24 64Z" fill="#a2afbb" stroke="${outline}" stroke-width="3"/><path d="M28 58Q51 46 66 64L66 82Q47 92 31 76ZM112 58Q89 46 74 64L74 82Q93 92 109 76Z" fill="#445067"/><ellipse cx="70" cy="88" rx="24" ry="13" fill="#dfebef"/><ellipse cx="70" cy="83" rx="6" ry="4" fill="#252c38"/>`},
- 'flask-blue':flask('#29a9ff','#80e6ff'),
- 'flask-purple':flask('#b458ed','#ecc1ff'),
+ 'flask-blue':flask('#20bfe5','#9cecf9',false),
+ 'flask-purple':flask('#a65ce0','#edc8ff',true),
  dragon:{faceY:66,eyeX:20,faceColor:'#173c41',body:`<path d="M91 96Q130 91 127 66Q139 102 121 115Q109 127 85 120Z" fill="#3bb7a4" stroke="${outline}" stroke-width="3"/><path d="M42 88L15 69L18 105L47 109M98 88L125 69L122 105L93 109" fill="#a2d4f4" stroke="${outline}" stroke-width="3"/><ellipse cx="70" cy="108" rx="33" ry="25" fill="#32b69a" stroke="${outline}" stroke-width="3"/><ellipse cx="70" cy="112" rx="22" ry="15" fill="#f1db95"/><path d="M37 52Q22 26 39 15L53 40M103 52Q118 26 101 15L87 40" fill="#ffdb83" stroke="${outline}" stroke-width="3"/><path d="M24 61Q25 37 70 36Q115 37 116 61L116 80Q109 106 70 106Q30 106 24 80Z" fill="#45c9aa" stroke="${outline}" stroke-width="3"/><path d="M55 41l6-14 9 12 9-12 6 14" fill="#78e0aa" stroke="${outline}" stroke-width="2"/><ellipse cx="70" cy="89" rx="25" ry="12" fill="#a5efc2"/><circle cx="62" cy="83" r="2" fill="#387a70"/><circle cx="78" cy="83" r="2" fill="#387a70"/>`},
 };
-function flask(liquid:string,shine:string){
- return {faceY:78,eyeX:19,faceColor:'#21304c',body:`<path d="M31 95L15 88Q8 96 29 107M109 95L125 88Q132 96 111 107" fill="${shine}" stroke="${outline}" stroke-width="4" stroke-linecap="round"/><path d="M51 25H89V48L119 99Q133 123 106 129H34Q7 123 21 99L51 48Z" fill="#dceeff" stroke="${outline}" stroke-width="3"/><path d="M35 78Q55 62 70 79Q91 94 105 76L119 104Q126 119 106 123H34Q14 120 22 104Z" fill="${liquid}"/><path d="M50 52L28 96" fill="none" stroke="white" opacity=".8" stroke-width="6" stroke-linecap="round"/><rect x="47" y="12" width="46" height="19" rx="6" fill="#b68e64" stroke="${outline}" stroke-width="3"/><path d="M53 18h34" stroke="#e4c3a0" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="99" r="5" fill="${shine}"/><circle cx="79" cy="114" r="3" fill="${shine}"/><path d="M37 126v6m66-6v6" stroke="${outline}" stroke-width="5" stroke-linecap="round"/>`};
+function flask(liquid:string,shine:string,faceted:boolean){
+ const glass=faceted
+  ?'M53 28H87V44L109 60L121 91L109 119L91 130H49L31 119L19 91L31 60L53 44Z'
+  :'M53 28H87V45Q87 50 98 57Q121 69 121 94Q121 126 86 130H54Q19 126 19 94Q19 69 42 57Q53 50 53 45Z';
+ const fluid=faceted
+  ?'M27 81Q49 73 70 81Q91 89 113 81L118 93L106 116L89 126H51L34 116L22 93Z'
+  :'M25 81Q47 73 70 81Q93 89 115 81L118 94Q118 123 85 126H55Q22 123 22 94Z';
+ return {faceY:88,eyeX:19,faceColor:'#26394d',body:`<path d="M29 96Q13 85 10 97Q11 110 31 109M111 96Q127 85 130 97Q129 110 109 109" fill="${shine}" stroke="${outline}" stroke-width="3" stroke-linecap="round"/><path d="M47 125Q35 134 48 137H59Q65 135 63 127M77 127Q75 135 81 137H92Q105 134 93 125" fill="${liquid}" stroke="${outline}" stroke-width="3"/><path d="${glass}" fill="#dbeefa" stroke="${outline}" stroke-width="3"/><path data-part="liquid" d="${fluid}" fill="${liquid}"/><path d="M28 80Q49 73 70 81Q91 89 112 81" fill="none" stroke="${shine}" stroke-width="2.5"/><path d="M55 47Q37 63 31 77" fill="none" stroke="white" opacity=".92" stroke-width="5" stroke-linecap="round"/><path d="M56 32H84" stroke="white" opacity=".9" stroke-width="3" stroke-linecap="round"/><rect x="49" y="13" width="42" height="19" rx="5" fill="#b78e62" stroke="${outline}" stroke-width="3"/><path d="M54 19h32" stroke="#e1c4a0" stroke-width="3" stroke-linecap="round"/><rect x="48" y="29" width="44" height="5" rx="2" fill="#afd2e5" stroke="${outline}" stroke-width="1.5"/>${faceted?'<path d="M31 60L45 74L39 108L49 125M109 60L95 74L101 108L91 125" fill="none" stroke="#fff" opacity=".5" stroke-width="2.5"/>':''}<circle data-part="bubble" cx="47" cy="111" r="4" fill="none" stroke="${shine}" stroke-width="2"/><circle data-part="bubble" cx="88" cy="116" r="3" fill="${shine}"/><circle cx="95" cy="98" r="2" fill="#fff" opacity=".7"/>`};
 }
 const VECTOR_POSES:Record<AvatarState,string>={
  idle:'translate(70 72) scale(.96) translate(-70 -72)',
@@ -152,6 +158,10 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  const state:AvatarState=motion==='eat'?'idle':motion;
  const color=v.faceColor;
  let body=v.body;
+ const isFlask=pack==='flask-blue'||pack==='flask-purple';
+ if(isFlask){
+  body=body.replace('cx="47" cy="111"',`cx="47" cy="${111-frame*4}"`).replace('cx="88" cy="116"',`cx="88" cy="${116-frame*3}"`);
+ }
  const amount=[0,2.7,5.6][frame];
  if(pack==='dragon'&&(motion==='happy'||motion==='playing'||motion==='evolving'||motion==='idle')){
   const lift=[0,10,20][frame];
@@ -200,7 +210,10 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
   if(pack==='tortoise')expand(70,76,23,9);
   if(pack==='ladybug')body=body.replace('M54 29L43 12M86 29L97 12',`M54 29L43 ${12+amount}M86 29L97 ${12+amount}`);
   if(pack==='tardigrade')body=body.replace('M30 49Q8 86 31 116Q70 139 109 116Q132 86 110 49Z',`M30 49Q${8-amount} 86 31 116Q70 ${139+amount/2} 109 116Q${132+amount} 86 110 49Z`);
-  if(pack==='flask-blue'||pack==='flask-purple')body=body.replace('M35 78Q55 62 70 79Q91 94 105 76',`M35 78Q55 ${62-amount} 70 79Q91 ${94+amount} 105 76`);
+  if(pack==='flask-blue'||pack==='flask-purple'){
+   body=body.replace('Q47 73 70 81Q93 89 115 81',`Q47 ${73-amount} 70 81Q93 ${89+amount} 115 81`).replace('Q49 73 70 81Q91 89 113 81',`Q49 ${73-amount} 70 81Q91 ${89+amount} 113 81`);
+   body=body.replace('Q49 73 70 81Q91 89 112 81',`Q49 ${73-amount} 70 81Q91 ${89+amount} 112 81`);
+  }
  }
 
  if(['eagle','owl','snowy-owl','peacock','parrot'].includes(pack)&&(motion==='happy'||motion==='playing'||motion==='evolving')){
@@ -261,7 +274,7 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
    evolving:`<g fill="#ffcc57" opacity="${[.55,1,.8][frame]}" transform="translate(${frame-1} ${-frame*2})"><path d="M14 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M123 8l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M128 100l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>`
  };
  const groundedRest=['shark','tortoise','python','alligator','axolotl','ankylosaurus','diplodocus','stegosaurus','trex','velociraptor','snail','spider','ant','ladybug','butterfly','tardigrade'];
- const pose=motion==='sleeping'&&pack==='shark'?'translate(70 81) scale(.94 .86) translate(-70 -72)':motion==='sleeping'&&groundedRest.includes(pack)?'translate(70 88) scale(.89 .78) translate(-70 -72)':VECTOR_POSES[state];
+ const pose=isFlask?(motion==='sleeping'?'translate(70 94) rotate(-52) scale(.79) translate(-70 -72)':'translate(70 72) scale(.91) translate(-70 -72)'):motion==='sleeping'&&pack==='shark'?'translate(70 81) scale(.94 .86) translate(-70 -72)':motion==='sleeping'&&groundedRest.includes(pack)?'translate(70 88) scale(.89 .78) translate(-70 -72)':VECTOR_POSES[state];
  const awakeMotion:Partial<Record<import('./home-animation.ts').HomeMotion,readonly [number,number,number][]>>={
   idle:[[0,0,0],[0,-1,-2],[0,1,2]],happy:[[0,0,0],[-2,-5,-3],[2,-8,4]],
   eat:[[0,0,0],[2,4,8],[1,1,3]],playing:[[0,0,0],[-4,-6,-6],[5,-9,7]],

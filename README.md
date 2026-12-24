@@ -134,3 +134,23 @@ Pixel, Fiole bleue et Fiole pourpre : mouvements des oreilles, expressions et li
 Le widget compact affiche la mascotte à 84 px : les petites déformations étaient parfois imperceptibles. Les mouvements éveillés sont renforcés en respectant les profils, les ailes, les nageoires et les pattes. Les actions comportent un déplacement propre (saut, vol, nage ou déplacement au sol), pas le simple balancement de repos. La respiration reste une déformation locale sans translation du personnage, ni déformation de la carapace ou du verre. Les illustrations détaillées des animaux domestiques et de ferme dans les trois styles raster sont conservées, avec un renforcement local de la respiration du cochon hyperréaliste. Le studio présente un aperçu agrandi et les neuf vignettes animées, avec possibilité de les mettre en pause. Le visiteur conserve le respect de `prefers-reduced-motion`.
 
 L’archive WordPress ne duplique pas les anciennes planches statiques désormais remplacées par les atlas animés ; les images d’origine restent dans GitHub. Le renard Dessin animé conserve sa planche dédiée au sommeil.
+
+## Fioles redessinées (0.4.16)
+La Fiole bleue adopte une forme ronde, la Fiole pourpre une silhouette facettée. Les 18 poses de chaque style illustré, les deux mascottes vectorielles et leurs animations sont renouvelées. Le verre et le bouchon suivent une transformation rigide pendant les actions ; pendant le sommeil seules les bulles et le liquide bougent, sans déformer le verre. Les réglages, identifiants des packs et la progression ne changent pas.
+
+## Animations illustrées (0.4.17, travail en cours)
+
+L'inventaire `artwork/illustrated-motion.json` distingue les véritables poses
+dessinées (`existing-illustrated`, `redrawn`) des séquences à remplacer
+(`pending-redraw`). Le studio affiche cette distinction. Une différence de
+pixels ne suffit pas à valider un dessin indépendant.
+
+Pour ajouter une planche de 30 images (6 colonnes × 5 lignes), utiliser
+`scripts/slice-illustrated-motion.py`, inspecter les deux atlas et enregistrer
+la provenance avec `scripts/audit-illustrated-motion.py --approve PET STYLE SHEET`.
+Les atlas gardent le format du moteur existant, sans déformation des images.
+
+La respiration cartoon du renard utilise désormais six illustrations originales
+montées dans `fox-breathing.webp`, avec tête, pattes et queue verrouillées
+(pixel visible identique hors de la zone du dos). Le canvas de déformation
+a été retiré ; le studio et le widget parcourent les images du nouvel atlas.

@@ -6,6 +6,7 @@ The original nine-state fox/raccoon poses retain their illustrated accessories.
 """
 from pathlib import Path
 import math
+import json
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -177,7 +178,50 @@ def add_prop(im,pet,motion,frame,head,legacy):
  # Sleep has no moving decoration: only torso moves in its three frames.
  out=im.copy();out.alpha_composite(layer);return out
 
+def flask_frame(pet,style,motion,frame,pose):
+ # A flask is a rigid piece of glass. Move the complete vessel as a rigid
+ # object in action poses. In sleep, glass/cork stay pixel-aligned and only
+ # bubbles inside the liquid move. Never stretch a glass wall or cork.
+ im=fit_source(pose,active=motion in ('happy','playing','evolving'))
+ l,t,r,b=alpha_bbox(im);w=r-l;h=b-t
+ sleeping=motion=='sleeping'
+ out=im.copy()
+ layer=Image.new('RGBA',im.size);d=ImageDraw.Draw(layer)
+ # Face and glass remain untouched by the bubbles at the lower inside edge.
+ cx=.58 if sleeping and pet=='flask-blue' else (.57 if sleeping and style=='manga' else .45 if sleeping else .50)
+ for i,(dx,dy) in enumerate(((-.14,.08),(.10,.18),(.02,.13))):
+  x=l+(cx+dx)*w;y=t+(.64+dy)*h-frame*(8+i*2)
+  rr=[3,5,4][i]+(1 if frame==1 else 0)
+  if 0<=int(x)<256 and 0<=int(y)<256 and im.getpixel((int(x),int(y)))[3]>55:
+   d.ellipse((x-rr,y-rr,x+rr,y+rr),outline=(225,249,255,180),width=2)
+   d.ellipse((x-rr/2,y-rr/2,x,y),fill=(255,255,255,150))
+ # Clip the interior bubbles to the existing glass opacity. Nothing outside
+ # the character and no part of the cork or outer glass is displaced.
+ la=np.asarray(layer).copy()
+ la[:,:,3]=(la[:,:,3].astype(np.uint16)*np.asarray(im.getchannel('A')).astype(np.uint16)//255).astype(np.uint8)
+ out.alpha_composite(Image.fromarray(la,'RGBA'))
+ if sleeping:return out
+ # Distinct states use their corresponding illustrated pose and different
+ # rigid trajectories, so the cork follows the neck exactly.
+ values={
+ 'idle':([0,-3,3],[0,-3,0],[0,2,-2]),
+ 'happy':([0,-4,4],[0,-10,-20],[0,-8,6]),
+ 'eat':([0,5,0],[0,3,-2],[0,9,3]),
+ 'playing':([0,8,-5],[0,-12,-23],[0,-9,7]),
+ 'hungry':([0,4,0],[0,2,4],[0,7,-4]),
+ 'dirty':([0,-5,5],[0,-1,1],[0,-10,10]),
+ 'sick':([0,3,-3],[0,0,2],[0,3,-3]),
+ 'tired':([0,1,2],[0,3,7],[0,4,9]),
+ 'evolving':([0,-3,4],[0,-12,-20],[0,-6,6])
+ }[motion]
+ if not frame:return out
+ dx,dy,angle=[v[frame] for v in values]
+ rotated=out.rotate(angle,Image.Resampling.BICUBIC,expand=False,center=(128,128))
+ moved=Image.new('RGBA',out.size);moved.alpha_composite(rotated,(dx,dy))
+ return moved
+
 def frame_for(pet,style,motion,frame,pose):
+ if pet in ('flask-blue','flask-purple'):return flask_frame(pet,style,motion,frame,pose)
  legacy=pet in LEGACY
  im=fit_source(pose,reserve=motion in ('eat','hungry','playing') and (not legacy or motion=='hungry'),active=motion in ('happy','playing','evolving'))
  l,t,r,b=alpha_bbox(im);w=r-l;h=b-t
@@ -272,8 +316,14 @@ def frame_for(pet,style,motion,frame,pose):
 def main():
  category=sys.argv[1] if len(sys.argv)>1 else 'wild'
  if category in ('home','farm'):raise ValueError('These raster sprites are original illustrated sequences and must not be overwritten.')
- for pet in CATEGORIES[category]:
+ pets=sys.argv[2:] or CATEGORIES[category]
+ assert all(pet in CATEGORIES[category] for pet in pets)
+ manifest=ROOT.parents[1]/'artwork'/'illustrated-motion.json'
+ approved=json.loads(manifest.read_text())['pets'] if manifest.exists() else {}
+ for pet in pets:
   for style in STYLES:
+   if approved.get(pet,{}).get('styles',{}).get(style,{}).get('status')=='redrawn':
+    print('preserved illustrated',style,pet,flush=True);continue
    if pet=='fox' and style=='cartoon':continue
    source=Image.open(ROOT/'poses'/style/(pet+'.webp')).convert('RGBA')
    for group,motions in GROUPS.items():

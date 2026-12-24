@@ -6,7 +6,6 @@ import {normalizeStyle,STATE_BADGES,atlasPosition} from './avatar-styles.ts';
 import {configAttributes,initialCorner,normalizeConfig,parseConfig} from './settings.ts';
 import {foxMotion,foxIdleKeyframes,FOX_IDLE_DURATION,FOX_ACTION_MOTIONS,isFoxActionMotion,foxActionDuration,foxActionKeyframes} from './fox-animation.ts';
 import {HOME_MOTIONS,homeMotion,homeDuration,homeFramePosition,homeKeyframes} from './home-animation.ts';
-import {breathAt,createFoxBreath} from './fox-breathing.ts';
 
 const labels:Record<Stat,[string,string]>={satiety:['Satiété','🍎'],happiness:['Bonheur','⭐'],energy:['Énergie','⚡'],cleanliness:['Propreté','💧'],health:['Santé','❤️'],affection:['Affection','💜']};
 const actions:[Action,string,string][]=[['feed','Nourrir','🍎'],['play','Jouer','🎲'],['wash','Laver','💧'],['sleep','Dormir','🌙'],['wake','Réveiller','☀️'],['pet','Câliner','💜'],['heal','Soigner','🩹']];
@@ -34,8 +33,6 @@ ${HOME_MOTIONS.map(m=>'.art .raster img.home-animation-atlas[data-home-motion='+
 :host([data-motion-paused]) .art .raster img.home-animation-atlas[data-home-motion]{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){:host(:not([preview][allow-preview-motion])) .art .raster img.home-animation-atlas[data-home-motion]{animation:none;transform:none}}
 
-.scene[data-micro-motion=breathing] .art{animation:none;transform:none}
-.raster canvas{width:100%;height:100%;display:block}.raster canvas[hidden]{display:none}
 :host([data-motion-paused]) .art,:host([data-motion-paused]) img.fox-idle-atlas,:host([data-motion-paused]) img.fox-action-atlas{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){:host(:not([preview][allow-preview-motion])) .art,:host(:not([preview][allow-preview-motion])) .scene[data-mood] .art,:host(:not([preview][allow-preview-motion])) .scene[data-micro-motion] .art,:host(:not([preview][allow-preview-motion])) .art .raster img.fox-idle-atlas,:host(:not([preview][allow-preview-motion])) .art .raster img.fox-action-atlas[data-fox-action]{animation:none;transform:none}:host(:not([preview][allow-preview-motion])) .art .raster img.fox-idle-atlas,:host(:not([preview][allow-preview-motion])) .art .raster img.fox-action-atlas{left:0;top:0}}
 .mood{font-weight:750;margin:4px 0 2px;color:var(--ink)}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:14px 0}
@@ -91,35 +88,8 @@ export class GamePet extends HTMLElement {
   private transientTimer?:number;
   private avatarSignature='';
   private imageRequest=0;
-  private breathRender?: (amount:number)=>void;
-  private breathFrame?:number;
-  private breathPreference?:MediaQueryList;
-  private breathStart=0;
-  private lastBreathDraw=-Infinity;
-  private stopBreath(){
-    if(this.breathFrame!==undefined)cancelAnimationFrame(this.breathFrame);
-    this.breathFrame=undefined;
-  }
-  private syncBreath=()=>{
-    this.stopBreath();
-    const raster=this.root.querySelector<HTMLElement>('.raster');
-    const canvas=raster?.querySelector('canvas'),img=raster?.querySelector('img');
-    if(!canvas||!img||!this.breathRender)return;
-    const enabled=!(this.breathPreference?.matches&&!(this.hasAttribute('preview')&&this.hasAttribute('allow-preview-motion')));
-    canvas.hidden=!enabled;img.hidden=enabled;
-    if(!enabled){this.breathRender(0);return;}
-    if(document.hidden)return;
-    this.breathStart=performance.now();this.lastBreathDraw=-Infinity;
-    const draw=(now:number)=>{
-      if(!this.isConnected||!this.breathRender||document.hidden){this.breathFrame=undefined;return;}
-      if(now-this.lastBreathDraw>=33){this.breathRender(breathAt(now-this.breathStart));this.lastBreathDraw=now;}
-      this.breathFrame=requestAnimationFrame(draw);
-    };
-    this.breathFrame=requestAnimationFrame(draw);
-  };
   public restartPreviewAnimation(){
     if(!this.hasAttribute('preview'))return;
-    if(this.breathRender){this.syncBreath();return;}
     const image=this.root.querySelector<HTMLImageElement>('.raster img');
     if(!image||image.hidden)return;
     image.getAnimations().forEach(animation=>{animation.cancel();animation.play();});
@@ -231,7 +201,7 @@ export class GamePet extends HTMLElement {
     if(z&&/^\d+$/.test(z))this.style.setProperty('--gamepet-z-index',String(Math.min(100000,Math.max(1,Number(z)))));
     this.state=this.read()||createPet(this.getAttribute('pet-name')||'Pixel');
     this.state=advance(this.state,Date.now(),this.rules);this.write();
-    this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div><div class="float-tools"><button type="button" id="drag" aria-label="Déplacer GamePet avec la souris, le doigt ou les flèches" title="Déplacer">⠿</button><button type="button" id="toggle" aria-controls="pet-details" aria-expanded="true" aria-label="Réduire GamePet" title="Réduire GamePet">−</button></div></header><div class="scene"><div class="art"><div class="fallback"></div><div class="raster" hidden><img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /><canvas hidden role="img" aria-label="Renard endormi qui respire"></canvas></div><span class="state-badge" hidden aria-hidden="true"></span></div><div class="mood"></div><div class="xp"></div></div><div id="pet-details"><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}" title="${l}" aria-label="${l}"><span class="icon" aria-hidden="true">${i}</span><span class="action-text">${l}</span></button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></div></section>`;
+    this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div><div class="float-tools"><button type="button" id="drag" aria-label="Déplacer GamePet avec la souris, le doigt ou les flèches" title="Déplacer">⠿</button><button type="button" id="toggle" aria-controls="pet-details" aria-expanded="true" aria-label="Réduire GamePet" title="Réduire GamePet">−</button></div></header><div class="scene"><div class="art"><div class="fallback"></div><div class="raster" hidden><img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /></div><span class="state-badge" hidden aria-hidden="true"></span></div><div class="mood"></div><div class="xp"></div></div><div id="pet-details"><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}" title="${l}" aria-label="${l}"><span class="icon" aria-hidden="true">${i}</span><span class="action-text">${l}</span></button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></div></section>`;
     this.toggleAttribute('data-motion-paused',document.hidden);
     this.root.addEventListener('click',this.suppressTouchClick,true);
     this.root.addEventListener('click',this.onClick);
@@ -240,18 +210,14 @@ export class GamePet extends HTMLElement {
     this.root.addEventListener('pointercancel',this.touchEnd as EventListener);
     window.addEventListener('storage',this.onStorage);
     document.addEventListener('visibilitychange',this.onVisibility);
-    this.breathPreference=matchMedia('(prefers-reduced-motion: reduce)');
-    this.breathPreference.addEventListener('change',this.syncBreath);
     this.avatarSignature='';
     this.render();
     this.initFloating();
     this.timer=window.setInterval(()=>{if(!document.hidden)this.refresh();},60_000);
   }
   static get observedAttributes(){return ['avatar-url','avatar-pack','avatar-style','avatar-states','preview-mood','allow-preview-motion'];}
-  attributeChangedCallback(name:string){if(name==='allow-preview-motion'){this.syncBreath();return;}if(this.isConnected&&this.root.querySelector('img')){this.avatarSignature='';this.render();}}
+  attributeChangedCallback(name:string){if(name==='allow-preview-motion')return;if(this.isConnected&&this.root.querySelector('img')){this.avatarSignature='';this.render();}}
   disconnectedCallback(){
-    this.stopBreath();this.breathRender=undefined;
-    this.breathPreference?.removeEventListener('change',this.syncBreath);this.breathPreference=undefined;
     if(this.timer!==undefined)window.clearInterval(this.timer);
     if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);this.transient=undefined;this.transientAction=undefined;this.transientTimer=undefined;this.imageRequest++;
     this.observer?.disconnect();this.observer=undefined;window.removeEventListener('resize',this.position);this.gesture=undefined;this.removeAttribute('data-dragging');
@@ -266,7 +232,7 @@ export class GamePet extends HTMLElement {
   private read():PetState|null{if(this.preview)return null;try{const v=localStorage.getItem(this.key);return v?restorePet(JSON.parse(v)):null;}catch{this.storageAvailable=false;return null;}}
   private write(){if(this.preview)return;try{localStorage.setItem(this.key,JSON.stringify(this.state));}catch{this.storageAvailable=false;}}
   private refresh(){const stored=this.read();if(stored&&stored.updatedAt>=this.state.updatedAt)this.state=stored;this.state=advance(this.state,Date.now(),this.rules);this.write();this.render();}
-  private onVisibility=()=>{this.toggleAttribute('data-motion-paused',document.hidden);if(!document.hidden)this.refresh();this.syncBreath();};
+  private onVisibility=()=>{this.toggleAttribute('data-motion-paused',document.hidden);if(!document.hidden)this.refresh();};
   private onStorage=(e:StorageEvent)=>{if(e.key===this.key){const s=this.read();if(s&&s.updatedAt>=this.state.updatedAt){this.state=s;this.render();}}};
   private onClick=(e:Event)=>{
     const target=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button[data-action]'):null;
@@ -315,8 +281,6 @@ export class GamePet extends HTMLElement {
     const signature=JSON.stringify([pack,style,state,motion,home,candidates]);
     if(signature===this.avatarSignature)return;
     this.avatarSignature=signature;
-    this.stopBreath();this.breathRender=undefined;
-    const canvas=raster.querySelector('canvas')!;canvas.hidden=true;
     const request=++this.imageRequest;
     // The fallback SVG is generated exclusively from our own constant shapes, not from user markup.
     fallback.innerHTML=avatarSvg(pack,state);
@@ -337,11 +301,9 @@ export class GamePet extends HTMLElement {
         if(isAction&&isFoxActionMotion(motion))img.dataset.foxAction=motion;else delete img.dataset.foxAction;
         if(isIdle)scene.dataset.microMotion='idle';
         else if(isAction||isHome)scene.dataset.microMotion='action';
-        else if(isAtlas&&motion==='breathing')scene.dataset.microMotion='breathing';
         else delete scene.dataset.microMotion;
         const pos=atlasPosition(state,pack);if(isAtlas){img.style.setProperty('--pose-left',pos.left);img.style.setProperty('--pose-top',pos.top);img.style.setProperty('--pose-height',`${pos.rows*100}%`);raster.style.setProperty('--pose-posture',pos.posture);}
         img.hidden=false;raster.hidden=false;fallback.hidden=true;
-        if(isAtlas&&motion==='breathing'){this.breathRender=createFoxBreath(canvas,img)??undefined;this.syncBreath();}
         badge.textContent=isAtlas?pos.badge:STATE_BADGES[state];badge.hidden=!(isAtlas&&pos.badge||candidates[index]===art&&STATE_BADGES[state]);
       }};
       if(img.src===candidates[index]&&img.complete&&img.naturalWidth>0){show();return;}

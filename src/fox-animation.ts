@@ -8,10 +8,11 @@ export const FOX_IDLE_TIMELINE=[
  [7800,3], [7970,4], [8140,5], [8310,4], [8480,3], [8650,0],
  [11000,1], [11070,2], [11150,1], [11220,0], [14000,0],
 ] as const;
-export const FOX_ACTION_MOTIONS=['eat','play','happy','hungry','dirty','sick','tired','evolving'] as const;
+export const FOX_ACTION_MOTIONS=['eat','play','happy','hungry','dirty','sick','tired','evolving','breathing'] as const;
 export type FoxActionMotion=typeof FOX_ACTION_MOTIONS[number];
-export type FoxMotion='idle'|'breathing'|FoxActionMotion|null;
+export type FoxMotion='idle'|FoxActionMotion|null;
 const ACTION_TIMELINES={
+ breathing:[[0,0],[600,1],[1100,2],[1650,3],[2250,4],[2800,5],[3400,0],[3600,0]],
  eat:[[0,0],[280,1],[440,2],[660,3],[860,2],[1040,3],[1240,4],[1470,5],[1760,0]],
  play:[[0,0],[240,1],[440,2],[640,3],[890,4],[1110,5],[1450,0]],
  happy:[[0,0],[350,1],[540,2],[790,3],[1040,2],[1290,4],[1520,5],[1900,0]],

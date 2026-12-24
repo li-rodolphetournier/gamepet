@@ -25,18 +25,11 @@ test('the idle atlas contains six transparent lightweight frames',()=>{
  assert.equal(bytes[20]&0x10,0x10);assert.equal(bytes.readUIntLE(24,3)+1,768);assert.equal(bytes.readUIntLE(27,3)+1,512);assert.ok(bytes.length<120_000);
 });
 
-import {breathAt,breathSourceY,BREATH_POSES,BREATH_AREA,FOX_BREATH_DURATION} from '../src/fox-breathing.ts';
-test('four breathing poses and smooth transitions return to rest',()=>{
- assert.equal(BREATH_POSES.length,5);assert.equal(breathAt(0),0);assert.equal(breathAt(1500),1);
- assert.equal(breathAt(FOX_BREATH_DURATION),0);assert.equal(breathAt(720),.58);assert.ok(breathAt(360)>0&&breathAt(360)<.58);
+test('sleeping fox uses six independently drawn frames and returns to rest',()=>{
+ assert.equal(foxActionDuration('breathing'),3600);
+ assert.deepEqual([...new Set(Array.from({length:36},(_,i)=>foxActionFrameAt('breathing',100*i)))],[0,1,2,3,4,5]);
+ assert.equal(foxActionFrameAt('breathing',3600),0);
 });
-test('the head, paws, tail and patch borders are locked at every breathing pose',()=>{
- for(const [,amount] of BREATH_POSES)for(let y=0;y<256;y++)for(let x=0;x<256;x++){
-  if(x<=BREATH_AREA.left||x>=BREATH_AREA.right||y<=BREATH_AREA.top||y>=BREATH_AREA.bottom)assert.equal(breathSourceY(x,y,amount),y);
- }
- assert.equal(breathSourceY(200,88,1),98);assert.equal(breathSourceY(200,98,0),98);
-});
-
 test('fox action selects six-frame sequences and respects actual actions',()=>{
  assert.equal(foxMotion('fox','cartoon','happy',true,false,'feed'),'eat');
  assert.equal(foxMotion('fox','cartoon','happy',false,true,'feed'),'eat');
@@ -48,7 +41,7 @@ test('fox action selects six-frame sequences and respects actual actions',()=>{
   assert.ok(isFoxActionMotion(state));
   assert.equal(foxActionFrameAt(state,foxActionDuration(state)-1),0);
  }
- assert.equal(isFoxActionMotion('breathing'),false);
+ assert.equal(isFoxActionMotion('breathing'),true);
  assert.equal(isFoxActionMotion(null),false);
  assert.equal(foxMotion('fox','cartoon','sleeping',true,false,'feed'),'breathing');
  assert.equal(foxMotion('fox','realistic','happy',true,false,'feed'),null);
@@ -56,6 +49,13 @@ test('fox action selects six-frame sequences and respects actual actions',()=>{
   assert.equal(foxActionFrameAt(m,0),0);assert.equal(foxActionFrameAt(m,foxActionDuration(m)),0);
   assert.match(foxActionKeyframes(m),/100\.0000%\{left:0%;top:0%\}/);
   const bytes=readFileSync(new URL('../public/gamepet-avatars/'+foxActionPath(m),import.meta.url));
-  assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.equal(bytes[20]&0x10,0x10);assert.equal(bytes.readUIntLE(24,3)+1,768);assert.equal(bytes.readUIntLE(27,3)+1,512);assert.ok(bytes.length<250_000);
+  assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  if(bytes.toString('ascii',12,16)==='VP8L'){
+   const bits=bytes.readUInt32LE(21);assert.equal(bytes[20],0x2f);
+   assert.equal((bits&0x3fff)+1,768);assert.equal(((bits>>>14)&0x3fff)+1,512);assert.ok(bits&(1<<28));
+  }else{
+   assert.equal(bytes[20]&0x10,0x10);assert.equal(bytes.readUIntLE(24,3)+1,768);assert.equal(bytes.readUIntLE(27,3)+1,512);
+  }
+  assert.ok(bytes.length<250_000);
  }
 });

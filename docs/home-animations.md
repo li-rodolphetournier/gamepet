@@ -42,3 +42,6 @@ Pixel, Fiole bleue et Fiole pourpre : mouvements des oreilles, expressions et li
 
 ## Contrôle de lisibilité (0.4.15)
 Le script `scripts/audit-visible-motion.py` compare les pixels de chaque paire de cadres après réduction à 84×84, sur fond clair. Il s'agit d'une mesure d'amplitude visuelle, pas d'une note artistique. La première animation arrive plus tôt, les actions sont plus marquées, le studio permet de rejouer et les vignettes montrent directement les mouvements. Les poses détaillées du renard Dessin animé ne sont pas modifiées. Le sommeil reste plus lent et plus discret que le jeu.
+
+## Fioles (0.4.16)
+Nouveaux dessins originaux en quatre styles : ronde bleue et facettée violette, avec verre, liquide, bouchon et visage. Les six planches raster ont neuf poses illustrées chacune. Les 80 séquences réutilisent ces nouvelles poses et les mouvements rigides du récipient ; les bulles sont animées dans le liquide, sans déplacement des contours du verre au repos. Les 240 cadres sont transparents.
