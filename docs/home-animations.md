@@ -21,3 +21,6 @@ Onze espèces : ours, sanglier, capybara, hermine, renard, girafe, gorille, lemm
 
 ## Oiseaux (0.4.8)
 Cinq espèces, 20 combinaisons, 200 séquences et 600 cadres. Les planches sont rendues à partir des illustrations existantes, avec mouvement local des ailes et du bec. Les scripts de rendu et de validation acceptent désormais une catégorie en argument.
+
+## Animal marin (0.4.9)
+Requin : 40 séquences, 120 cadres. Animation locale de nage et nourriture adaptée. Les scripts de rendu des formes vectorielles et des poses raster acceptent une catégorie.

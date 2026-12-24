@@ -108,3 +108,6 @@ Version 0.4.7 : les onze animaux sauvages sont animés dans les quatre styles (4
 
 ## Oiseaux animés
 Version 0.4.8 : aigle, chouette, harfang des neiges, perroquet, paon, dix mouvements dans les quatre styles (200 séquences). Les ailes ont des mouvements propres et les animaux endormis ne changent pas globalement de taille.
+
+## Animaux marins animés
+Version 0.4.9 : le requin dispose des dix mouvements dans les quatre styles (40 séquences), avec mouvement des nageoires, de la queue et du flanc au repos.

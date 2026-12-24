@@ -153,6 +153,49 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  const color=v.faceColor;
  let body=v.body;
  const amount=[0,1.8,3.8][frame];
+ // Movement of anatomical parts for non-mammals and original mascots.
+ if(pack==='shark'){
+  const f=[0,4,-3][frame];
+  if(motion==='idle'||motion==='happy'||motion==='playing'||motion==='evolving'){
+   body=body.replace('M106 78L133 56L129 95L108 96',`M106 78L${133-f} ${56+f*2}L129 ${95-f}L108 96`);
+   body=body.replace('M25 86L4 108L40 107M112 87L136 109L100 107',`M25 86L4 ${108-f}L40 107M112 87L136 ${109-f}L100 107`);
+  }
+  if(motion==='sleeping')body=body.replace('M39 79l-4 9m11-7l-4 9m59-11l4 9m-11-7l4 9',`M39 79l-4 ${9+amount}m11-7l-4 ${9+amount}m59-11l4 ${9+amount}m-11-7l4 ${9+amount}`);
+ }
+ if(pack==='axolotl'&&(motion==='idle'||motion==='playing'||motion==='happy')){
+  const f=frame*3;
+  body=body.replace('M40 43L13 20M38 52L8 48M39 62L13 80M100 43L127 20M102 52L132 48M101 62L127 80',`M40 43L13 ${20-f}M38 52L8 ${48-f}M39 62L13 ${80+f}M100 43L127 ${20-f}M102 52L132 ${48-f}M101 62L127 ${80+f}`);
+ }
+ if(pack==='butterfly'&&(motion==='happy'||motion==='playing'||motion==='evolving'||motion==='idle')){
+  const f=frame*6;
+  body=body.replace('M60 77Q2 3 6 62Q11 86 43 90Q9 91 13 114Q29 142 61 101M80 77Q138 3 134 62Q129 86 97 90Q131 91 127 114Q111 142 79 101',`M60 77Q${2+f} ${3+f} ${6+f} 62Q11 86 43 90Q9 91 13 114Q29 142 61 101M80 77Q${138-f} ${3+f} ${134-f} 62Q129 86 97 90Q131 91 127 114Q111 142 79 101`);
+ }
+ if(pack==='snail'&&(motion==='idle'||motion==='happy'||motion==='playing')){
+  body=body.replace('M32 46L24 20M51 45L60 20',`M32 46L${24+frame*2} ${20-frame*2}M51 45L${60-frame*2} ${20-frame*2}`);
+  body=body.replace(/<ellipse cx="24" cy="18"/,`<ellipse cx="${24+frame*2}" cy="${18-frame*2}"`).replace(/<ellipse cx="60" cy="18"/,`<ellipse cx="${60-frame*2}" cy="${18-frame*2}"`);
+ }
+ if(pack==='ant'||pack==='ladybug'||pack==='spider'){
+  if(motion==='playing'||motion==='happy'||motion==='idle'){
+   const f=[0,3,-2][frame];
+   body=body.replace(/M46 (\d+)Q20 (\d+) 11 (\d+)M94 (\d+)Q120 (\d+) 129 (\d+)/g,(_,a,b,c,d,e,g)=>`M46 ${a}Q20 ${Number(b)+f} 11 ${Number(c)-f}M94 ${d}Q120 ${Number(e)-f} 129 ${Number(g)+f}`);
+  }
+ }
+ if(motion==='sleeping'){
+  // Soft parts only: no expansion of a shell, armor, or glass outline.
+  const expand=(cx:number,cy:number,rx:number,ry:number)=>body=body.replace(`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"`,`<ellipse cx="${cx}" cy="${cy-amount/3}" rx="${rx+amount/3}" ry="${ry+amount/2}"`);
+  if(pack==='python')expand(68,96,44,22);
+  if(pack==='snail')expand(79,114,52,15);
+  if(pack==='ant')expand(70,108,27,29);
+  if(pack==='spider')expand(70,99,36,33);
+  if(pack==='butterfly')expand(70,90,13,38);
+  if(pack==='pixel')expand(70,106,33,18);
+  if(pack==='dragon'){expand(70,108,33,25);expand(70,112,22,15)}
+  if(pack==='tortoise')expand(70,76,23,9);
+  if(pack==='ladybug')body=body.replace('M54 29L43 12M86 29L97 12',`M54 29L43 ${12+amount}M86 29L97 ${12+amount}`);
+  if(pack==='tardigrade')body=body.replace('M30 49Q8 86 31 116Q70 139 109 116Q132 86 110 49Z',`M30 49Q${8-amount} 86 31 116Q70 ${139+amount/2} 109 116Q${132+amount} 86 110 49Z`);
+  if(pack==='flask-blue'||pack==='flask-purple')body=body.replace('M35 78Q55 62 70 79Q91 94 105 76',`M35 78Q55 ${62-amount} 70 79Q91 ${94+amount} 105 76`);
+ }
+
  if(['eagle','owl','snowy-owl','peacock','parrot'].includes(pack)&&(motion==='happy'||motion==='playing'||motion==='evolving')){
   const lift=[0,15,23][frame];
   body=body.replace('M39 80Q10 59 12 95Q25 124 48 109M101 80Q130 59 128 95Q115 124 92 109',`M39 80Q10 ${59-lift} 12 ${95-lift}Q25 124 48 109M101 80Q130 ${59-lift} 128 ${95-lift}Q115 124 92 109`);
@@ -198,7 +241,7 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  if(motion==='tired'||motion==='eat'||motion==='sick')mouth=`<ellipse cx="70" cy="${my}" rx="${(motion==='tired'?[3,7,2]:motion==='eat'?[4,6,3]:[3,5,3])[frame]}" ry="${(motion==='tired'?[2,10,2]:motion==='eat'?[2,5,3]:[2,4,2])[frame]}" fill="${color}"/>`;
  if(motion==='hungry'||motion==='dirty')mouth=`<path d="M63 ${my}q7 ${[-4,-7,-9][frame]} 14 0" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
  const bowl=(food:boolean)=>`<ellipse cx="112" cy="117" rx="18" ry="6" fill="#be8754" stroke="#6b4f3e" stroke-width="2"/>${food?`<ellipse cx="112" cy="117" rx="${[12,9,6][frame]}" ry="3" fill="#7f562f"/>`:''}<path d="M94 118L99 132H125L130 118Z" fill="#d2a06c" stroke="#6b4f3e" stroke-width="2"/>`;
- const foodBowl=(food:boolean)=>pack==='horse'||pack==='pig'?`<g><path d="M92 113L98 131H129L135 113Z" fill="#bd8c57" stroke="#6b4f3e" stroke-width="2"/><ellipse cx="113.5" cy="113" rx="21" ry="6" fill="#835f3a"/>${food?`<ellipse cx="113.5" cy="112" rx="${[17,13,9][frame]}" ry="4" fill="${pack==='horse'?'#d9b752':'#b99051'}"/>`:''}</g>`:bowl(food);
+ const foodBowl=(food:boolean)=>['shark','axolotl','alligator'].includes(pack)?`<g transform="translate(${frame*3} 0)">${food?'<ellipse cx="113" cy="111" rx="8" ry="5" fill="#70b5d3"/><path d="M106 111l-8-5v10Z" fill="#5591b2"/><circle cx="117" cy="110" r="1" fill="#26354a"/>':'<circle cx="115" cy="112" r="6" stroke="#8ebfdf" stroke-width="2" fill="none"/>'}</g>`:pack==='horse'||pack==='pig'?`<g><path d="M92 113L98 131H129L135 113Z" fill="#bd8c57" stroke="#6b4f3e" stroke-width="2"/><ellipse cx="113.5" cy="113" rx="21" ry="6" fill="#835f3a"/>${food?`<ellipse cx="113.5" cy="112" rx="${[17,13,9][frame]}" ry="4" fill="${pack==='horse'?'#d9b752':'#b99051'}"/>`:''}</g>`:bowl(food);
  const decor:Partial<Record<import('./home-animation.ts').HomeMotion,string>>={
    eat:foodBowl(true)+ (frame===1?'<circle cx="87" cy="92" r="3" fill="#926637"/>':''),
    hungry:foodBowl(false),
@@ -210,6 +253,6 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
    tired:'<path d="M122 11Q109 25 124 35Q100 34 104 16Q110 4 122 11" fill="#f3c554"/>',
    evolving:`<g fill="#ffcc57" opacity="${[.55,1,.8][frame]}" transform="translate(${frame-1} ${-frame*2})"><path d="M14 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M123 8l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M128 100l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>`
  };
- const pose=VECTOR_POSES[state];
+ const pose=motion==='sleeping'&&pack==='shark'?'translate(70 81) scale(.94 .86) translate(-70 -72)':VECTOR_POSES[state];
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" data-pack="${normalizePack(pack)}" data-motion="${motion}" data-frame="${frame}"><ellipse cx="70" cy="132" rx="43" ry="5" fill="#303c70" opacity=".14"/><g transform="${pose}">${body}${eyes}${mouth}</g>${decor[motion]??''}</svg>`;
 }
