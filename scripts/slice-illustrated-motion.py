@@ -23,7 +23,7 @@ def cuts(alpha,axis,n):
         result.append(min(range(lo,hi+1),key=lambda p:(int(projection[max(0,p-2):p+3].sum()),abs(p-expected))))
     return result+[length]
 
-def pack(source,pet,style,output=ROOT,alpha_floor=15):
+def pack(source,pet,style,output=ROOT,alpha_floor=15,layout="sequential"):
     sheet=Image.open(source).convert('RGBA'); a=np.array(sheet.getchannel('A'))
     if (a<=alpha_floor).mean()<.15 or a.max()<245: raise ValueError('Missing actual transparency')
     # Some image generators leave near-invisible noise in the transparent matte.
@@ -35,7 +35,8 @@ def pack(source,pet,style,output=ROOT,alpha_floor=15):
         block=sheet.crop((0,y0,sheet.width,y1))
         cols=cuts(np.array(block.getchannel('A')),1,6)
         for half in range(2):
-            group,atlasrow,label=SLOTS[row*2+half]
+            slot = row*2+half if layout=='sequential' else row+5*half
+            group,atlasrow,label=SLOTS[slot]
             cells=[block.crop((cols[k],0,cols[k+1],block.height)) for k in range(half*3,half*3+3)]
             bounds=[c.getchannel('A').point(lambda p:255 if p>30 else 0).getbbox() for c in cells]
             if any(not b for b in bounds): raise ValueError(f'{pet}/{style}/{label}: missing frame')
@@ -58,4 +59,5 @@ def pack(source,pet,style,output=ROOT,alpha_floor=15):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('sheet',type=Path);parser.add_argument('pet');parser.add_argument('style',choices=('vector','manga','realistic','cartoon'));parser.add_argument('--output',type=Path,default=ROOT)
     parser.add_argument('--alpha-floor',type=int,choices=range(0,231),default=15,help='Normalize an independently inspected noisy alpha matte; never used to invent a silhouette')
-    args=parser.parse_args();pack(args.sheet,args.pet,args.style,args.output,args.alpha_floor)
+    parser.add_argument('--layout',choices=('sequential','paired-rows'),default='sequential',help='Paired rows place care actions in columns 1–3 and needs in 4–6.')
+    args=parser.parse_args();pack(args.sheet,args.pet,args.style,args.output,args.alpha_floor,args.layout)

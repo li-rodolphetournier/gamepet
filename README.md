@@ -167,3 +167,9 @@ principal ni enregistrer de progression. Après `npm run build`, lancer
 `python scripts/package-wordpress-pandas-test.py`. Le menu WordPress Outils →
 GamePet — test des pandas est réservé aux administrateurs et l'extension ne
 charge aucune ressource sur les pages publiques.
+
+## Suricate (0.4.19)
+
+Le suricate rejoint les animaux sauvages dans les quatre styles (original, hyperréaliste, manga, dessin animé). Quatre planches de 30 images originales, soit 40 séquences avec trois images clés chacune. La sentinelle se redresse, observe, attrape un ver de farine, joue avec une balle et se repose en boule. Le catalogue comporte 47 compagnons et 1 880 séquences.
+
+Pour tester le nouveau compagnon indépendamment du GamePet principal, compiler `npm run build` puis lancer `python scripts/package-wordpress-meerkat-test.py`. Le ZIP privé permet aux administrateurs de tester les quatre styles et dix séquences sans afficher le compagnon aux visiteurs.

@@ -3,7 +3,7 @@ import argparse,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('url');parser.add_argument('--chromium',default=None);parser.add_argument('--category',action='append',default=[])
+parser.add_argument('url');parser.add_argument('--chromium',default=None);parser.add_argument('--category',action='append',default=[]);parser.add_argument('--pet',action='append',default=[])
 args=parser.parse_args()
 data=json.loads((Path(__file__).resolve().parents[1]/'artwork'/'illustrated-motion.json').read_text())['pets']
 states=['idle','happy','feeding','playing','sleeping','hungry','dirty','sick','tired','evolving']
@@ -15,6 +15,7 @@ with sync_playwright() as p:
  count=0
  for pet,detail in data.items():
   if args.category and detail['category'] not in args.category:continue
+  if args.pet and pet not in args.pet:continue
   page.select_option('#pack',pet)
   for style,record in detail['styles'].items():
    if record['status']=='pending-redraw' or (pet=='fox' and style=='cartoon'):continue

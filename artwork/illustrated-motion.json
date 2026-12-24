@@ -1974,6 +1974,55 @@
           ]
         }
       }
+    },
+    "meerkat": {
+      "category": "wild",
+      "styles": {
+        "vector": {
+          "status": "redrawn",
+          "source_sha256": "84b7c59a1549bc8e49c8e2bacb7c882073a516a5de24bff3edf1fd7a7f9016cb",
+          "frames": 30,
+          "atlases": {
+            "care": "fedb7b1e8e1fd0a7b2a30ddec08fe419c4f8cbfb5a17b0dcd19b5f4996ba1e1b",
+            "needs": "654be0459c3073e863206b1b510ccb46c7d628a82f0932e5ff0592c0750dd838"
+          },
+          "alpha_floor": 30,
+          "layout": "paired-rows"
+        },
+        "realistic": {
+          "status": "redrawn",
+          "source_sha256": "d7952b16d60629a9bb5c21f787f4fc30dfe80795be96822fa2e1b6d207d7255b",
+          "frames": 30,
+          "atlases": {
+            "care": "b5a0639842c9b857d3602aeb6b3d53ab0dac60466b638f852f001439e99cbcf2",
+            "needs": "de616307455759c7c61688e627d7358d79aef2b8a87054497eb519ee8a844e3e"
+          },
+          "alpha_floor": 100,
+          "layout": "paired-rows"
+        },
+        "manga": {
+          "status": "redrawn",
+          "source_sha256": "fff69af27bcad7799fd0e8a0ad879511087e16b7a7c3788af0bd9700f4fe452c",
+          "frames": 30,
+          "atlases": {
+            "care": "b2b6398ca2aa7c81a1574479efe0a40254b61c3ac85ff150d5a4e91fc179f9df",
+            "needs": "48afe9a070d7c037203f1a97920c24c4db209b54ac10d359c57f88ebc0853f5f"
+          },
+          "alpha_floor": 30,
+          "layout": "paired-rows"
+        },
+        "cartoon": {
+          "status": "redrawn",
+          "source_sha256": "52f68894169bd472807e4e6e53539419bda8f3bd742db88e8564ecc35d4149e8",
+          "frames": 30,
+          "atlases": {
+            "care": "20400bf1b60e74d26bdd0832b11c52915d8de4ddbe55481fe88d78ad9a270eb9",
+            "needs": "5b145c24eceeb8039e46b7ec98d132af59781f60446a9f24f4228ce742d4b4a6"
+          },
+          "alpha_floor": 30,
+          "layout": "paired-rows"
+        }
+      }
     }
   }
 }

@@ -103,7 +103,7 @@ test('wild family supports ten motions in all four styles, with original cartoon
   if(style==='vector')for(const m of HOME_MOTIONS)
    assert.equal(new Set(([0,1,2] as const).map(f=>homeVectorFrameSvg(pet,m,f).replace(/data-frame="[0-2]"/,''))).size,3,pet+':'+m);
  }
- assert.equal(paths.size,102);
+ assert.equal(paths.size,110);
 });
 
 test('each additional animated family is complete in all four styles',()=>{
@@ -128,8 +128,8 @@ test('each additional animated family is complete in all four styles',()=>{
  }
 });
 
-test('every one of the 46 pets in all ten categories has four animated styles',()=>{
- assert.equal(PACKS.length,46);
+test('every one of the 47 pets in all ten categories has four animated styles',()=>{
+ assert.equal(PACKS.length,47);
  assert.equal(PACK_CATEGORIES.length,10);
  assert.deepEqual([...SPRITE_PETS].sort(),PACKS.map(p=>p.id).sort());
  let total=0;
@@ -141,7 +141,7 @@ test('every one of the 46 pets in all ten categories has four animated styles',(
    total++;
   }
  }
- assert.equal(total,1840);
+ assert.equal(total,1880);
 });
 
 test('visible action frame arrives early and sleep keeps the same anchored posture',()=>{
@@ -173,4 +173,21 @@ test('both panda species have individually illustrated sequences in every style'
   }
   assert.equal(hashes.size,8);
  }
+});
+
+
+test('meerkat has a genuinely illustrated 30-frame pack in every style',()=>{
+ const provenance=JSON.parse(readFileSync(new URL('../artwork/illustrated-motion.json',import.meta.url),'utf8'));
+ assert.ok(WILD_PETS.includes('meerkat'));
+ assert.equal(provenance.pets.meerkat.category,'wild');
+ const hashes=new Set<string>();
+ for(const {id:style} of AVATAR_STYLES){
+  const record=provenance.pets.meerkat.styles[style];
+  assert.equal(record.status,'redrawn');
+  assert.equal(record.frames,30);
+  assert.match(record.source_sha256,/^[a-f0-9]{64}$/);
+  for(const hash of Object.values(record.atlases) as string[]){assert.match(hash,/^[a-f0-9]{64}$/);hashes.add(hash);}
+  for(const motion of HOME_MOTIONS)assert.match(homePath('meerkat',motion,style)!,/meerkat-/);
+ }
+ assert.equal(hashes.size,8);
 });
