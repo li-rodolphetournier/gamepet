@@ -143,3 +143,13 @@ test('every one of the 44 pets in all ten categories has four animated styles',(
  }
  assert.equal(total,1760);
 });
+
+test('visible action frame arrives early and sleep keeps the same anchored posture',()=>{
+ assert.ok(homeFrameAt('idle',900)>0);
+ for(const pose of ['hungry','dirty','sick','tired'] as const)assert.ok(homeFrameAt(pose,800)>0,pose);
+ for(const pet of SPRITE_PETS){
+  const first=homeVectorFrameSvg(pet,'sleeping',0),last=homeVectorFrameSvg(pet,'sleeping',2);
+  assert.equal(first.match(/<g transform="[^"]+"/)?.[0],last.match(/<g transform="[^"]+"/)?.[0],pet);
+  assert.notEqual(homeVectorFrameSvg(pet,'playing',0).match(/<g transform="[^"]+"/)?.[0],homeVectorFrameSvg(pet,'playing',2).match(/<g transform="[^"]+"/)?.[0],pet);
+ }
+});

@@ -73,6 +73,7 @@ ${HOME_MOTIONS.map(m=>'.art .raster img.home-animation-atlas[data-home-motion='+
 :host([floating][data-minimized]){width:92px}
 :host([floating][data-minimized]) header>div:first-child,:host([floating][data-minimized]) .level,:host([floating][data-minimized]) .mood,:host([floating][data-minimized]) .xp,:host([floating][data-minimized]) #pet-details{display:none}
 :host([floating][data-minimized]) .art{width:72px;height:72px}
+:host([preview][floating]:not([data-minimized])) .art{width:min(180px,100%);height:auto;aspect-ratio:1}
 @media(pointer:coarse){button:hover{transform:none}:host([floating][data-minimized]){width:108px}:host([floating]) .float-tools button{width:44px;height:44px;min-height:44px}:host([floating]) .actions{grid-template-columns:repeat(3,minmax(0,1fr))}:host([floating]) .actions button{min-height:44px}}
 @media(max-height:350px){:host([floating]) .pet{pointer-events:auto}}
 
@@ -116,6 +117,13 @@ export class GamePet extends HTMLElement {
     };
     this.breathFrame=requestAnimationFrame(draw);
   };
+  public restartPreviewAnimation(){
+    if(!this.hasAttribute('preview'))return;
+    if(this.breathRender){this.syncBreath();return;}
+    const image=this.root.querySelector<HTMLImageElement>('.raster img');
+    if(!image||image.hidden)return;
+    image.getAnimations().forEach(animation=>{animation.cancel();animation.play();});
+  }
   private placement:Placement={...DEFAULT_PLACEMENT};
   private observer?:ResizeObserver;
   private gesture?:{id:number;x:number;y:number;startX:number;startY:number};

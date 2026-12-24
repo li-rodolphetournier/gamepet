@@ -152,7 +152,7 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  const state:AvatarState=motion==='eat'?'idle':motion;
  const color=v.faceColor;
  let body=v.body;
- const amount=[0,1.8,3.8][frame];
+ const amount=[0,2.7,5.6][frame];
  if(pack==='dragon'&&(motion==='happy'||motion==='playing'||motion==='evolving'||motion==='idle')){
   const lift=[0,10,20][frame];
   body=body.replace('M42 88L15 69L18 105L47 109M98 88L125 69L122 105L93 109',`M42 88L15 ${69-lift}L18 ${105-lift/2}L47 109M98 88L125 ${69-lift}L122 ${105-lift/2}L93 109`);
@@ -262,5 +262,13 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  };
  const groundedRest=['shark','tortoise','python','alligator','axolotl','ankylosaurus','diplodocus','stegosaurus','trex','velociraptor','snail','spider','ant','ladybug','butterfly','tardigrade'];
  const pose=motion==='sleeping'&&pack==='shark'?'translate(70 81) scale(.94 .86) translate(-70 -72)':motion==='sleeping'&&groundedRest.includes(pack)?'translate(70 88) scale(.89 .78) translate(-70 -72)':VECTOR_POSES[state];
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" data-pack="${normalizePack(pack)}" data-motion="${motion}" data-frame="${frame}"><ellipse cx="70" cy="132" rx="43" ry="5" fill="#303c70" opacity=".14"/><g transform="${pose}">${body}${eyes}${mouth}</g>${decor[motion]??''}</svg>`;
+ const awakeMotion:Partial<Record<import('./home-animation.ts').HomeMotion,readonly [number,number,number][]>>={
+  idle:[[0,0,0],[0,-1,-2],[0,1,2]],happy:[[0,0,0],[-2,-5,-3],[2,-8,4]],
+  eat:[[0,0,0],[2,4,8],[1,1,3]],playing:[[0,0,0],[-4,-6,-6],[5,-9,7]],
+  hungry:[[0,0,0],[2,3,5],[4,4,8]],dirty:[[0,0,0],[-3,1,-6],[3,0,6]],
+  sick:[[0,0,0],[1,2,-3],[-1,3,2]],tired:[[0,0,0],[0,3,3],[0,5,5]],evolving:[[0,0,0],[-2,-4,-3],[2,-7,3]],
+ };
+ const travel=awakeMotion[motion]?.[frame];
+ const awake=travel?`translate(${travel[0]} ${travel[1]}) rotate(${travel[2]} 70 72) `:'';
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" data-pack="${normalizePack(pack)}" data-motion="${motion}" data-frame="${frame}"><ellipse cx="70" cy="132" rx="43" ry="5" fill="#303c70" opacity=".14"/><g transform="${awake}${pose}">${body}${eyes}${mouth}</g>${decor[motion]??''}</svg>`;
 }

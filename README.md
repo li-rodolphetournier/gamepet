@@ -129,3 +129,6 @@ Pixel, Fiole bleue et Fiole pourpre : mouvements des oreilles, expressions et li
 
 ### Couverture complète
 44 compagnons × 4 styles × 10 mouvements = 1 760 séquences, réparties en dix catégories. Les séquences d'origine du renard Dessin animé restent intactes. Les atlas sont chargés à la demande ; le mode mouvement réduit reste respecté.
+
+## Amplitude et aperçu animé (0.4.15)
+Le widget compact affiche la mascotte à 84 px : les petites déformations étaient parfois imperceptibles. Les mouvements éveillés sont renforcés en respectant les profils, les ailes, les nageoires et les pattes. Les actions comportent un déplacement propre (saut, vol, nage ou déplacement au sol), pas le simple balancement de repos. La respiration reste une déformation locale sans translation du personnage, ni déformation de la carapace ou du verre. Les illustrations détaillées des animaux domestiques et de ferme dans les trois styles raster sont conservées, avec un renforcement local de la respiration du cochon hyperréaliste. Le studio présente un aperçu agrandi et les neuf vignettes animées, avec possibilité de les mettre en pause. Le visiteur conserve le respect de `prefers-reduced-motion`.

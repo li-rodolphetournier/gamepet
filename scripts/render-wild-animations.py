@@ -14,6 +14,7 @@ from scipy.ndimage import map_coordinates
 ROOT=Path(__file__).resolve().parents[1]/'public'/'gamepet-avatars'
 PETS=('bear','boar','capybara','ermine','fox','giraffe','gorilla','lemming','lion','panther','raccoon')
 CATEGORIES={
+ 'home':('cat','dog','hamster','mouse','rat'),'farm':('horse','pig'),
  'wild':PETS,'birds':('eagle','owl','snowy-owl','parrot','peacock'),
  'marine':('shark',),'reptiles':('alligator','axolotl','python','tortoise'),
  'prehistoric':('ankylosaurus','diplodocus','stegosaurus','trex','velociraptor'),
@@ -63,18 +64,20 @@ SLEEP_HEAD.update({
 BIRDS=CATEGORIES['birds']
 SWIMMERS=('shark','axolotl','alligator')
 WINGS=(*BIRDS,'butterfly','dragon')
+# Profiles whose sleeping flank was especially hard to see at 84 px.
+WEAK_SLEEP={('panther', 'manga'), ('flask-purple', 'cartoon'), ('shark', 'manga'), ('ankylosaurus', 'cartoon'), ('spider', 'manga'), ('flask-purple', 'realistic'), ('spider', 'cartoon'), ('ankylosaurus', 'manga'), ('shark', 'realistic'), ('axolotl', 'realistic'), ('ankylosaurus', 'realistic'), ('spider', 'realistic'), ('butterfly', 'cartoon'), ('flask-blue', 'cartoon'), ('butterfly', 'manga'), ('pixel', 'realistic'), ('flask-blue', 'realistic'), ('tardigrade', 'cartoon'), ('ladybug', 'cartoon'), ('boar', 'manga'), ('tardigrade', 'manga'), ('tortoise', 'cartoon'), ('ladybug', 'manga'), ('tortoise', 'manga'), ('tardigrade', 'realistic'), ('ladybug', 'realistic'), ('tortoise', 'realistic'), ('capybara', 'cartoon'), ('capybara', 'manga'), ('snail', 'manga'), ('snail', 'cartoon'), ('capybara', 'realistic'), ('diplodocus', 'manga'), ('ermine', 'cartoon'), ('ermine', 'manga'), ('snail', 'realistic'), ('ant', 'cartoon'), ('ermine', 'realistic'), ('parrot', 'realistic'), ('ant', 'manga'), ('unicorn', 'realistic'), ('ant', 'realistic'), ('shark', 'cartoon')}
 GRID_Y,GRID_X=np.mgrid[0:256,0:256].astype(np.float32)
 
 def alpha_bbox(im):
  return im.getchannel('A').point(lambda a:255 if a>90 else 0).getbbox()
 
-def fit_source(im, reserve=False):
+def fit_source(im, reserve=False, active=False):
  # Preserve the source proportions and register all frames to the same canvas.
  # For props, reserve a little bottom margin rather than shrinking per frame.
  bbox=alpha_bbox(im)
  if not bbox:raise ValueError('empty pose')
  crop=im.crop((max(0,bbox[0]-3),max(0,bbox[1]-3),min(256,bbox[2]+3),min(256,bbox[3]+3)))
- crop.thumbnail((220,210 if reserve else 230),Image.Resampling.LANCZOS)
+ crop.thumbnail((208 if active else 220,198 if active else 210 if reserve else 230),Image.Resampling.LANCZOS)
  out=Image.new('RGBA',(256,256));out.alpha_composite(crop,((256-crop.width)//2,(226 if reserve else 240)-crop.height))
  return out
 
@@ -176,7 +179,7 @@ def add_prop(im,pet,motion,frame,head,legacy):
 
 def frame_for(pet,style,motion,frame,pose):
  legacy=pet in LEGACY
- im=fit_source(pose,reserve=motion in ('eat','hungry','playing') and (not legacy or motion=='hungry'))
+ im=fit_source(pose,reserve=motion in ('eat','hungry','playing') and (not legacy or motion=='hungry'),active=motion in ('happy','playing','evolving'))
  l,t,r,b=alpha_bbox(im);w=r-l;h=b-t
  si=STYLES.index(style);hx=HEAD_X[pet][si];hy=HEAD_Y[pet]
  if motion=='sleeping':
@@ -185,59 +188,90 @@ def frame_for(pet,style,motion,frame,pose):
   face=SLEEP_HEAD[pet][si];cx=.32 if face>.5 else .68
   cy=.45
   amp=[0,.65,1][frame]
+  if (pet,style) in WEAK_SLEEP:
+   # The original patch mostly warped pixels INSIDE the silhouette on these
+   # illustrations. Move the soft contour itself, while preserving the rigid
+   # shell/glass and keeping the face and extremities outside the patch.
+   if pet in ('tortoise','snail','ankylosaurus','ladybug'):
+    return warp(im,[(l+face*w,t+.74*h,.20*w,.25*h,0,-.10*h*amp,.04*amp,.15*amp)])
+   if pet in ('flask-blue','flask-purple'):
+    return warp(im,[(l+.50*w,t+.47*h,.28*w,.21*h,0,-.075*h*amp,0,.24*amp)])
+   if pet in ('butterfly','ant','spider','tardigrade'):
+    return warp(im,[(l+cx*w,t+.28*h,.26*w,.38*h,0,-.10*h*amp,.17*amp,.28*amp)])
+   if pet=='parrot':cx=.46
+   if pet=='shark':return warp(im,[(l+cx*w,t+.25*h,.28*w,.38*h,0,-.115*h*amp,.14*amp,.34*amp)])
+   return warp(im,[(l+cx*w,t+.23*h,.28*w,.39*h,0,-.12*h*amp,.20*amp,.32*amp)])
   if pet in ('tortoise','snail','ankylosaurus','ladybug'):
    # Rigid shells/armor remain fixed: only the exposed soft neck/mantle/abdomen twitches.
-   return warp(im,[(l+face*w,t+.73*h,.16*w,.18*h,0,-.035*h*amp,0,.065*amp)])
+   return warp(im,[(l+face*w,t+.73*h,.16*w,.18*h,0,-.060*h*amp,0,.12*amp)])
   if pet in ('flask-blue','flask-purple'):
    # Glass does not breathe; the liquid surface gently shifts within it.
-   return warp(im,[(l+.50*w,t+.53*h,.20*w,.16*h,0,-.023*h*amp,0,.07*amp)])
+   return warp(im,[(l+.50*w,t+.53*h,.20*w,.16*h,0,-.045*h*amp,0,.14*amp)])
   if pet in ('butterfly','ant','spider','tardigrade'):
-   return warp(im,[(l+.51*w,t+.58*h,.16*w,.22*h,0,-.03*h*amp,.06*amp,.08*amp)])
+   return warp(im,[(l+.51*w,t+.58*h,.16*w,.22*h,0,-.055*h*amp,.12*amp,.15*amp)])
   if pet=='shark':
    # Slight gill/flank pulsing rather than a global body bob.
-   return warp(im,[(l+cx*w,t+.49*h,.25*w,.24*h,0,-.045*h*amp,.06*amp,.18*amp)])
-  return warp(im,[(l+cx*w,t+cy*h,.25*w,.38*h,0,-.045*h*amp,.11*amp,.18*amp)])
+   return warp(im,[(l+cx*w,t+.49*h,.25*w,.24*h,0,-.08*h*amp,.12*amp,.28*amp)])
+  return warp(im,[(l+cx*w,t+cy*h,.25*w,.38*h,0,-.085*h*amp,.22*amp,.35*amp)])
  amp=float(frame)
  head=(hx,hy)
  head_x=l+hx*w;head_y=t+hy*h
  # Whole face/ears nod gently, with a compact taper into the neck.
  # Idle is a short ear/head flick; awake states use their own motion amplitudes.
  amount={
-  'idle':([0,1,-1][frame],[-0.0,-2.5,1.8][frame]),
-  'happy':([0,-2,2][frame],[0,-3.5,-1][frame]),
-  'eat':([0,1.5,0][frame],[0,9,4][frame]),
-  'playing':([0,3,-2][frame],[0,-4,1][frame]),
-  'hungry':([0,1,2][frame],[0,6,9][frame]),
-  'dirty':([0,-4,3][frame],[0,1,-1][frame]),
-  'sick':([0,1,-1][frame],[0,3,4][frame]),
-  'tired':([0,0,1][frame],[0,5,8][frame]),
-  'evolving':([0,-1,1][frame],[0,-3,-5][frame]),
+  'idle':([0,5,-4][frame],[0,-5,4][frame]),
+  'happy':([0,-7,7][frame],[0,-10,-3][frame]),
+  'eat':([0,4,0][frame],[0,21,9][frame]),
+  'playing':([0,8,-5][frame],[0,-12,4][frame]),
+  'hungry':([0,5,7][frame],[0,12,17][frame]),
+  'dirty':([0,-11,9][frame],[0,5,-4][frame]),
+  'sick':([0,4,-3][frame],[0,8,11][frame]),
+  'tired':([0,3,4][frame],[0,10,19][frame]),
+  'evolving':([0,-5,6][frame],[0,-9,-14][frame]),
  }[motion]
  # Motion direction follows profile; tall giraffe neck tapers below the face.
  sign=1 if hx>=.5 else -1
  scale=max(.7,min(1.1,h/180))
- patches=[(head_x,head_y,.33*w,.32*h,amount[0]*sign*scale,amount[1]*scale,0,0)]
+ # Broad head/neck patch avoids melting a single small feature. The neck tapers naturally.
+ # In the tall giraffe and diplodocus the head moves, but the long neck is supported.
+ if pet in ('giraffe','diplodocus'):
+  amount=(amount[0],amount[1]*.70)
+ patches=[(head_x,head_y,.40*w,.40*h,amount[0]*sign*scale,amount[1]*scale,0,0)]
  # Additional independent motion: shoulder/forepaw for play and joy; cheek/muzzle
  # for meals; back/ear on idle; small body tremor when unwell.
  if pet in WINGS and motion in ('happy','playing','evolving'):
   # Flex wing tips independently, leaving the central head and chest anchored.
   for side in (-1,1):
-   patches.append((l+(.19 if side<0 else .81)*w,t+.46*h,.22*w,.38*h,side*[0,5,-4][frame],-[0,14,-3][frame],0,[0,.06,-.04][frame]))
+   patches.append((l+(.19 if side<0 else .81)*w,t+.46*h,.27*w,.42*h,side*[0,11,-8][frame],-[0,24,-10][frame],0,[0,.12,-.08][frame]))
  elif pet in SWIMMERS and motion in ('idle','happy','playing','evolving'):
   # Fins and tail swim; the snout keeps its own motion.
   back=.16 if hx>.5 else .84
-  patches.append((l+back*w,t+.53*h,.24*w,.37*h,[0,3,-3][frame],-[0,9,-7][frame],0,0))
+  patches.append((l+back*w,t+.53*h,.29*w,.42*h,[0,8,-8][frame],-[0,17,-15][frame],0,0))
  elif motion in ('happy','playing','dirty'):
-  patches.append((l+(.68 if hx>.5 else .32)*w,t+.77*h,.21*w,.20*h,sign*[0,3,5][frame],-[0,6,2][frame],0,0))
+  patches.append((l+(.68 if hx>.5 else .32)*w,t+.77*h,.26*w,.27*h,sign*[0,8,12][frame],-[0,15,6][frame],0,0))
  if motion in ('eat','hungry'):
-  patches.append((head_x,t+(hy+.18)*h,.20*w,.13*h,sign*[0,2,1][frame],[0,4,0][frame],0,[0,.08,-.03][frame]))
+  patches.append((head_x,t+(hy+.18)*h,.23*w,.18*h,sign*[0,4,2][frame],[0,8,0][frame],0,[0,.12,-.05][frame]))
  if motion in ('idle','sick','evolving'):
   back=.28 if hx>.5 else .72
-  patches.append((l+back*w,t+.58*h,w*.25,h*.25,[0,1,-1][frame],-[0,1,2][frame],[0,.03,.05][frame],[0,.03,.04][frame]))
- return add_prop(warp(im,patches),pet,motion,frame,head,legacy)
+  patches.append((l+back*w,t+.58*h,w*.28,h*.30,[0,4,-3][frame],-[0,4,6][frame],[0,.06,.10][frame],[0,.06,.09][frame]))
+ animated=warp(im,patches)
+ if motion in ('happy','playing','evolving') and frame:
+  # Actively jumping, swimming, flying or crawling is real spatial motion;
+  # unlike the old idle bob, it occurs only in a defined action.
+  if pet in SWIMMERS:
+   dx,dy=sign*[0,13,-10][frame],[0,-8,2][frame]
+  elif pet in ('snail','tortoise','python','ant','spider','ladybug','tardigrade'):
+   dx,dy=sign*[0,9,17][frame],[0,-2,0][frame]
+  elif pet in WINGS:
+   dx,dy=sign*[0,6,-6][frame],[0,-12,-23][frame]
+  else:
+   dx,dy=sign*[0,5,-4][frame],[0,-13,-23][frame]
+  moved=Image.new('RGBA',im.size);moved.alpha_composite(animated,(dx,dy));animated=moved
+ return add_prop(animated,pet,motion,frame,head,legacy)
 
 def main():
  category=sys.argv[1] if len(sys.argv)>1 else 'wild'
+ if category in ('home','farm'):raise ValueError('These raster sprites are original illustrated sequences and must not be overwritten.')
  for pet in CATEGORIES[category]:
   for style in STYLES:
    if pet=='fox' and style=='cartoon':continue

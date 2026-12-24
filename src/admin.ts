@@ -1,8 +1,9 @@
-import {hasSpriteAnimation,isSpritePet,WILD_PETS,BIRD_PETS,MARINE_PETS,REPTILE_PETS,PREHISTORIC_PETS,MINI_PETS,FANTASY_PETS,ORIGINAL_PETS} from './home-animation.ts';
+import {hasSpriteAnimation,isSpritePet,HOME_MOTIONS,homeDuration,homeFramePosition,homeKeyframes,WILD_PETS,BIRD_PETS,MARINE_PETS,REPTILE_PETS,PREHISTORIC_PETS,MINI_PETS,FANTASY_PETS,ORIGINAL_PETS} from './home-animation.ts';
 import {mountGamePet} from './widget.ts';
 import {AVATAR_STATES,PACKS,PACK_CATEGORIES,avatarSvg,MAX_IMAGE_BYTES,safeImage,type AvatarState,type PackId} from './avatars.ts';
 import {AVATAR_STYLES,atlasPosition} from './avatar-styles.ts';
-import {avatarArtUrl,avatarPoseUrl} from './avatar-art.ts';
+import {avatarArtUrl,avatarPoseUrl,avatarHomeUrl,avatarIdleUrl,avatarActionUrl} from './avatar-art.ts';
+import {foxMotion,isFoxActionMotion,FOX_IDLE_DURATION,FOX_ACTION_MOTIONS,foxIdleKeyframes,foxActionKeyframes,foxActionDuration} from './fox-animation.ts';
 import {defaultConfig,normalizeConfig,parseConfig,type GamePetConfig} from './settings.ts';
 import {readDemoConfig,saveDemoConfig} from './demo-storage.ts';
 
@@ -132,8 +133,8 @@ function updateMotionInfo(){
  if(!canTest)motionTest=false;
  const pet=preview.querySelector('game-pet');
  if(pet?.hasAttribute('preview'))pet.toggleAttribute('allow-preview-motion',motionTest&&canTest);
- info.hidden=!applicable;button.hidden=!canTest;
- button.textContent=motionTest?'Arrêter le test des animations':'Tester les animations';
+ info.hidden=!applicable;button.hidden=!applicable;
+ button.textContent=canTest?(motionTest?'Arrêter le test des animations':'Tester les animations'):'Rejouer l’animation';
  button.setAttribute('aria-pressed',String(motionTest));
  if(!applicable)return;
  const stateDetails:Record<string,string>={hungry:'Faim : le renard examine son bol vide et réclame à manger.',dirty:'Sale : il inspecte sa patte couverte de boue et baisse les oreilles.',sick:'Malade : mouvement lent du visage et des oreilles.',tired:'Fatigue : le renard baille avant de somnoler.',evolving:'Évolution : expression émerveillée et petites lueurs dorées.'};
@@ -150,7 +151,7 @@ function updateMotionInfo(){
  const detail=isSpritePet(draft.pack)&&!(draft.pack==='fox'&&draft.avatarStyle==='cartoon')?(bird?birdDetails[state]:member(MARINE_PETS)?marineDetails[state]:member(REPTILE_PETS)?reptileDetails[state]:member(MINI_PETS)?miniDetails[state]:member(ORIGINAL_PETS)?originalDetails[state]:wild||member(PREHISTORIC_PETS)||member(FANTASY_PETS)?wildDetails[state]:homeDetails[state]):stateDetails[state]??(state==='sleeping'?'Respiration animée : inspiration et expiration toutes les 3,6 secondes.':state==='feeding'?'Repas : six images successives, du premier croc à la mastication.':state==='playing'?'Jeu : six images de mouvement avec le ballon.':state==='happy'?'Joie : six images, sourire et petit geste de la patte.':'Clignements et remuement de queue pendant l’attente (cycle de 14 secondes).');
  info.textContent=canTest?(motionTest?'Test actif dans cet aperçu seulement. '+detail:'Mouvement réduit activé par ton système. Clique sur « Tester les animations » pour voir le mouvement dans cet aperçu uniquement.'):detail;
 }
-$('motion-test').addEventListener('click',()=>{motionTest=!motionTest;updateMotionInfo();});
+$('motion-test').addEventListener('click',()=>{if(motionQuery.matches){motionTest=!motionTest;updateMotionInfo();}else{(preview.querySelector('game-pet') as HTMLElement & {restartPreviewAnimation?:()=>void})?.restartPreviewAnimation?.();}});
 motionQuery.addEventListener('change',updateMotionInfo);
 function selectPreview(state:PreviewState){
  select('preview-state').value=state;
@@ -158,6 +159,24 @@ function selectPreview(state:PreviewState){
  updateMotionInfo();
  for(const button of $('pose-gallery').querySelectorAll<HTMLButtonElement>('.pose-card'))button.setAttribute('aria-pressed',String(button.dataset.pose===state));
 }
+let galleryPlaying=true;
+const galleryCSS=document.createElement('style');
+galleryCSS.textContent=[
+ ...HOME_MOTIONS.map(m=>`@keyframes gallery-home-${m}{${homeKeyframes(m)}}`),
+ `@keyframes gallery-fox-idle{${foxIdleKeyframes()}}`,
+ ...FOX_ACTION_MOTIONS.map(m=>`@keyframes gallery-fox-${m}{${foxActionKeyframes(m)}}`)
+].join('');
+document.head.append(galleryCSS);
+function updateGalleryMotion(){
+ const gallery=$('pose-gallery'), toggle=$<HTMLButtonElement>('gallery-motion-toggle');
+ const reduced=motionQuery.matches;
+ gallery.dataset.motion=String(galleryPlaying&&!reduced);
+ toggle.disabled=reduced;
+ toggle.textContent=reduced?'Vignettes fixes (mouvement réduit)':galleryPlaying?'Mettre les vignettes en pause':'Animer les vignettes';
+ toggle.setAttribute('aria-pressed',String(galleryPlaying&&!reduced));
+}
+$('gallery-motion-toggle').addEventListener('click',()=>{galleryPlaying=!galleryPlaying;updateGalleryMotion();});
+motionQuery.addEventListener('change',updateGalleryMotion);
 function drawPoseGallery(){
  const gallery=$('pose-gallery'), art=avatarPoseUrl(draft.avatarStyle,draft.pack), key=draft.avatarStyle+'/'+draft.pack;
  if(gallery.dataset.selection!==key){
@@ -166,7 +185,15 @@ function drawPoseGallery(){
    const b=document.createElement('button');b.type='button';b.className='pose-card';b.dataset.pose=state;
    const picture=document.createElement('span');picture.className='pose-thumb';
    const pos=atlasPosition(state,draft.pack);
-   if(art){const img=document.createElement('img');img.className='pose-tile';img.src=art;img.alt='';img.loading='lazy';img.style.left=pos.left;img.style.top=pos.top;img.style.height=`${pos.rows*100}%`;picture.style.transform=pos.posture;
+   const builtin=avatarHomeUrl(draft.pack,state,draft.avatarStyle);
+   const fox=foxMotion(draft.pack,draft.avatarStyle,state,false,true);
+   const foxSrc=fox==='idle'?avatarIdleUrl(draft.avatarStyle,draft.pack):isFoxActionMotion(fox)?avatarActionUrl(fox):null;
+   if(builtin||foxSrc){
+    const img=document.createElement('img');img.className='pose-tile pose-motion';img.src=(builtin||foxSrc)!;img.alt='';img.loading='lazy';
+    img.style.left='0%';img.style.top=builtin?homeFramePosition(state,0).top:'0%';img.style.height=builtin?'500%':'200%';
+    img.style.animation=builtin?`gallery-home-${state} ${homeDuration(state)}ms steps(1,end) infinite`:fox==='idle'?`gallery-fox-idle ${FOX_IDLE_DURATION}ms steps(1,end) infinite`:isFoxActionMotion(fox)?`gallery-fox-${fox} ${foxActionDuration(fox)}ms steps(1,end) infinite`:'none';
+    img.onerror=()=>{picture.innerHTML=avatarSvg(draft.pack,state);};picture.append(img);
+   }else if(art){const img=document.createElement('img');img.className='pose-tile';img.src=art;img.alt='';img.loading='lazy';img.style.left=pos.left;img.style.top=pos.top;img.style.height=`${pos.rows*100}%`;picture.style.transform=pos.posture;
       if(pos.badge){const badge=document.createElement('span');badge.className='pose-indicator';badge.textContent=pos.badge;picture.append(badge);}
       img.onerror=()=>{picture.innerHTML=avatarSvg(draft.pack,state);};picture.append(img);}
    else picture.innerHTML=avatarSvg(draft.pack,state);
@@ -175,6 +202,7 @@ function drawPoseGallery(){
   }
  }
  for(const button of gallery.querySelectorAll<HTMLButtonElement>('.pose-card'))button.setAttribute('aria-pressed',String(button.dataset.pose===select('preview-state').value));
+ updateGalleryMotion();
 }
 function drawPreview(){
  const animated=hasSpriteAnimation(draft.pack,draft.avatarStyle);feedingOption.hidden=!animated;feedingOption.disabled=!animated;

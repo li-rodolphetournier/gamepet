@@ -39,3 +39,6 @@ Dragon et licorne : mouvements du corps, des ailes du dragon et des expressions 
 
 ## Mascottes originales (0.4.14)
 Pixel, Fiole bleue et Fiole pourpre : mouvements des oreilles, expressions et liquide à l'intérieur des fioles, dans les limites des formes illustrées. 120 séquences dans les quatre styles. Les catégories précédentes restent disponibles.
+
+## Contrôle de lisibilité (0.4.15)
+Le script `scripts/audit-visible-motion.py` compare les pixels de chaque paire de cadres après réduction à 84×84, sur fond clair. Il s'agit d'une mesure d'amplitude visuelle, pas d'une note artistique. La première animation arrive plus tôt, les actions sont plus marquées, le studio permet de rejouer et les vignettes montrent directement les mouvements. Les poses détaillées du renard Dessin animé ne sont pas modifiées. Le sommeil reste plus lent et plus discret que le jeu.
