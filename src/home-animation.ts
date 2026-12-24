@@ -3,6 +3,9 @@ import type {AvatarStyle} from './avatar-styles.ts';
 
 export const HOME_PETS=['cat','dog','hamster','mouse','rat'] as const;
 export type HomePet=typeof HOME_PETS[number];
+export const FARM_PETS=['horse','pig'] as const;
+export const SPRITE_PETS=[...HOME_PETS,...FARM_PETS] as const;
+export type SpritePet=typeof SPRITE_PETS[number];
 export const HOME_GROUPS={
  care:['idle','happy','eat','playing','sleeping'],
  needs:['hungry','dirty','sick','tired','evolving'],
@@ -11,11 +14,12 @@ export type HomeMotion=typeof HOME_GROUPS[keyof typeof HOME_GROUPS][number];
 export type HomeGroup=keyof typeof HOME_GROUPS;
 export const HOME_MOTIONS=[...HOME_GROUPS.care,...HOME_GROUPS.needs] as const;
 export function isHomePet(pack:PackId):pack is HomePet{return HOME_PETS.includes(pack as HomePet);}
+export function isSpritePet(pack:PackId):pack is SpritePet{return SPRITE_PETS.includes(pack as SpritePet);}
 export function hasSpriteAnimation(pack:PackId,style:AvatarStyle):boolean{
- return isHomePet(pack)||(style==='cartoon'&&pack==='fox');
+ return isSpritePet(pack)||(style==='cartoon'&&pack==='fox');
 }
 export function homeMotion(pack:PackId,style:AvatarStyle,state:AvatarState,transient:boolean,previewState:boolean,action?:string):HomeMotion|null{
- if(!isHomePet(pack))return null;
+ if(!isSpritePet(pack))return null;
  if(state==='happy'&&action==='feed')return 'eat';
  if(state==='happy'&&!transient&&!previewState)return 'idle';
  return state;
@@ -23,7 +27,7 @@ export function homeMotion(pack:PackId,style:AvatarStyle,state:AvatarState,trans
 export function homeGroup(motion:HomeMotion):HomeGroup{return (HOME_GROUPS.care as readonly HomeMotion[]).includes(motion)?'care':'needs';}
 export function homeRow(motion:HomeMotion):number{return (HOME_GROUPS[homeGroup(motion)] as readonly HomeMotion[]).indexOf(motion);}
 export function homePath(pack:PackId,motion:HomeMotion,style:AvatarStyle='cartoon'):string|null{
- return isHomePet(pack)?'animations/'+style+'/'+pack+'-'+homeGroup(motion)+'.webp':null;
+ return isSpritePet(pack)?'animations/'+style+'/'+pack+'-'+homeGroup(motion)+'.webp':null;
 }
 const TIMELINES={
  idle:[[0,0],[3300,1],[3360,2],[3460,1],[3520,0],[7600,1],[7660,2],[7770,1],[7830,0],[10000,0]],

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {AVATAR_STATES,PACK_CATEGORIES,homeVectorFrameSvg} from '../src/avatars.ts';
 import {AVATAR_STYLES} from '../src/avatar-styles.ts';
-import {HOME_PETS,HOME_MOTIONS,homeMotion,homeDuration,homeFrameAt,homeFramePosition,homeGroup,homePath,homeRow,homeKeyframes,hasSpriteAnimation} from '../src/home-animation.ts';
+import {HOME_PETS,FARM_PETS,HOME_MOTIONS,homeMotion,homeDuration,homeFrameAt,homeFramePosition,homeGroup,homePath,homeRow,homeKeyframes,hasSpriteAnimation} from '../src/home-animation.ts';
 
 test('animations match all five home pets in all four styles',()=>{
  const category=PACK_CATEGORIES.find(c=>c.id==='home')!;
@@ -59,4 +59,24 @@ test('original vector frames alter facial features and keep separate breathing b
  const a=homeVectorFrameSvg('cat','sleeping',0),b=homeVectorFrameSvg('cat','sleeping',2);
  assert.notEqual(a.match(/<ellipse cx="70" cy="107"[^>]+>/)?.[0],b.match(/<ellipse cx="70" cy="107"[^>]+>/)?.[0]);
  assert.equal(a.match(/<ellipse cx="70" cy="64"[^>]+>/)?.[0],b.match(/<ellipse cx="70" cy="64"[^>]+>/)?.[0]);
+});
+
+test('farm family: all four styles support all ten motions',()=>{
+ const category=PACK_CATEGORIES.find(c=>c.id==='farm')!;
+ assert.deepEqual([...FARM_PETS].sort(),[...category.packs].sort());
+ const paths=new Set<string>();
+ for(const pet of FARM_PETS)for(const {id:style} of AVATAR_STYLES){
+  assert.ok(hasSpriteAnimation(pet,style));
+  for(const state of AVATAR_STATES)assert.equal(homeMotion(pet,style,state,false,true),state);
+  assert.equal(homeMotion(pet,style,'happy',true,false,'feed'),'eat');
+  for(const m of HOME_MOTIONS){
+   const path=homePath(pet,m,style)!;paths.add(path);
+   const bytes=readFileSync(new URL('../public/gamepet-avatars/'+path,import.meta.url));
+   assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.equal(bytes.toString('ascii',12,16),'VP8X');assert.equal(bytes[20]&0x10,0x10);
+   assert.equal(bytes.readUIntLE(24,3)+1,768);assert.equal(bytes.readUIntLE(27,3)+1,1280);
+   assert.ok(bytes.length<500000);
+  }
+  for(const m of HOME_MOTIONS)assert.equal(new Set(([0,1,2] as const).map(f=>homeVectorFrameSvg(pet,m,f).replace(/data-frame="[0-2]"/,''))).size,3);
+ }
+ assert.equal(paths.size,16);
 });

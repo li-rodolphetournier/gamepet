@@ -12,3 +12,6 @@ Dans le studio privé WordPress, sélectionner le style Dessin animé et un anim
 
 Les cinq animaux utilisent désormais les mêmes dix séquences dans les quatre styles : Original, Hyperréaliste, Manga, Dessin animé. Au total, 200 séquences et 600 cadres (40 atlas). Les styles manga et hyperréaliste sont de nouvelles illustrations de référence, chaque espèce conserve ses traits. Les images du style Original sont rendues depuis les formes vectorielles existantes ; les yeux, la bouche, une patte, la respiration du buste et les accessoires sont animés séparément. Le générateur des atlas vectoriels est `scripts/render-home-vector.ts`.
 Les atlases sélectionnés sont chargés à la demande ; les animaux en dehors de cette famille et les animations du renard sont inchangés.
+
+## Extension aux animaux de la ferme (0.4.6)
+Le cheval et le cochon réutilisent le moteur d'animations à trois cadres pour les quatre styles. Les atlas de la ferme utilisent des mangeoires adaptées, des mouvements d'oreilles, des clignements, le jeu et les poses de sommeil. Le style original anime également les queues et les sabots des formes vectorielles existantes ; les atlas restent chargés à la demande. Les 80 séquences sont indépendantes des 200 séquences domestiques.

@@ -153,6 +153,9 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  const color=v.faceColor;
  let body=v.body;
  const amount=[0,1.8,3.8][frame];
+ // Farm animals retain their original markings; their tail and hooves move independently.
+ if(pack==='horse'&&motion==='idle')body=body.replace('M98 103Q139 100 124 126','M98 103Q'+(139-3*frame)+' '+(100-3*frame)+' '+(124+2*frame)+' '+(126-3*frame));
+ if(pack==='pig'&&motion==='idle')body=body.replace('M100 112q40 0 25-18q-12-9-13 6','M100 112q'+(40-2*frame)+' '+(-frame*2)+' 25-18q-12-9-13 6');
  if(motion==='sleeping'){
   // Only the two chest/belly ellipses change; face, paws, and tail remain fixed.
   body=body.replace(/<ellipse cx="70" cy="(107|111|113)" rx="(33|34|22|23)" ry="(25|17)"/g,(_,cy,rx,ry)=>
@@ -162,7 +165,7 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
   // Move the existing right paw instead of adding a third limb.
   const pawY=motion==='playing'?112-frame*5:105-frame*8;
   const pawX=motion==='playing'?102+frame*3:100+frame*3;
-  body=body.replace(/M4[23] 126h14m(?:26|28) 0h14/g,match=>match.slice(0,10)+'M90 123Q99 113 '+pawX+' '+pawY);
+  body=body.replace(/M4[23] 126h14m(?:26|28) 0h14/g,match=>(pack==='horse'||pack==='pig'?match.split('m')[0]:match.slice(0,10))+'M90 123Q99 113 '+pawX+' '+pawY);
  }
  let ry=10, dx=0, dy=0, closed=false;
  switch(motion){
@@ -180,16 +183,17 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
  const eyes=closed
   ? `<path d="M${l-7} ${y}q7 ${motion==='happy'?'-6':'6'} 14 0m${r-l-14} 0q7 ${motion==='happy'?'-6':'6'} 14 0" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`
   : `<g fill="${color}" data-part="eyes"><ellipse cx="${l+dx}" cy="${y+dy}" rx="7" ry="${ry}"/><ellipse cx="${r+dx}" cy="${y+dy}" rx="7" ry="${ry}"/></g>${ry>=5?`<g fill="white"><circle cx="${l+dx+2}" cy="${y+dy-3}" r="2"/><circle cx="${r+dx+2}" cy="${y+dy-3}" r="2"/></g>`:''}`;
- const my=y+15;
+ const my=pack==='horse'?99:pack==='pig'?99:y+15;
  let mouth=`<path d="M63 ${my}q7 8 14 0" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
  if(motion==='sleeping')mouth=`<ellipse cx="70" cy="${my}" rx="4" ry="3" fill="${color}"/>`;
  if(motion==='happy'||motion==='playing'||motion==='evolving')mouth=`<ellipse cx="70" cy="${my}" rx="${[6,8,10][frame]}" ry="${[3,5,6][frame]}" fill="${color}"/>`;
  if(motion==='tired'||motion==='eat'||motion==='sick')mouth=`<ellipse cx="70" cy="${my}" rx="${(motion==='tired'?[3,7,2]:motion==='eat'?[4,6,3]:[3,5,3])[frame]}" ry="${(motion==='tired'?[2,10,2]:motion==='eat'?[2,5,3]:[2,4,2])[frame]}" fill="${color}"/>`;
  if(motion==='hungry'||motion==='dirty')mouth=`<path d="M63 ${my}q7 ${[-4,-7,-9][frame]} 14 0" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
  const bowl=(food:boolean)=>`<ellipse cx="112" cy="117" rx="18" ry="6" fill="#be8754" stroke="#6b4f3e" stroke-width="2"/>${food?`<ellipse cx="112" cy="117" rx="${[12,9,6][frame]}" ry="3" fill="#7f562f"/>`:''}<path d="M94 118L99 132H125L130 118Z" fill="#d2a06c" stroke="#6b4f3e" stroke-width="2"/>`;
+ const foodBowl=(food:boolean)=>pack==='horse'||pack==='pig'?`<g><path d="M92 113L98 131H129L135 113Z" fill="#bd8c57" stroke="#6b4f3e" stroke-width="2"/><ellipse cx="113.5" cy="113" rx="21" ry="6" fill="#835f3a"/>${food?`<ellipse cx="113.5" cy="112" rx="${[17,13,9][frame]}" ry="4" fill="${pack==='horse'?'#d9b752':'#b99051'}"/>`:''}</g>`:bowl(food);
  const decor:Partial<Record<import('./home-animation.ts').HomeMotion,string>>={
-   eat:bowl(true)+ (frame===1?'<circle cx="87" cy="92" r="3" fill="#926637"/>':''),
-   hungry:bowl(false),
+   eat:foodBowl(true)+ (frame===1?'<circle cx="87" cy="92" r="3" fill="#926637"/>':''),
+   hungry:foodBowl(false),
    sleeping:`<g fill="#6475d1" opacity="${[.55,.8,1][frame]}"><path d="M105 11h12l-12 11h12" fill="none" stroke="#6475d1" stroke-width="3" stroke-linejoin="round"/><path d="M119 6h9l-9 8h9" fill="none" stroke="#6475d1" stroke-width="2"/></g>`,
    happy:`<path d="M117 25Q110 18 105 25Q100 33 117 44Q134 33 129 25Q124 18 117 25" fill="#ff9cba" opacity="${[.5,.8,1][frame]}" transform="translate(0 ${-frame*4})"/>`,
    playing:`<g transform="translate(${[8,19,30][frame]} 0)"><circle cx="12" cy="118" r="9" stroke="#31446d" stroke-width="2" fill="#6eacff"/><path d="M4 114Q12 120 19 111" stroke="#ffce55" stroke-width="4" fill="none"/></g>`,

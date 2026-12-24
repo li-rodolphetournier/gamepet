@@ -7,7 +7,7 @@ import sys
 from PIL import Image
 
 source, pet, group, *options = sys.argv[1:]
-assert pet in ('cat','dog','hamster','mouse','rat') and group in ('care','needs')
+assert pet in ('cat','dog','hamster','mouse','rat','horse','pig') and group in ('care','needs')
 style=next((x.split('=',1)[1] for x in options if x.startswith('--style=')),'cartoon')
 assert style in ('cartoon','manga','realistic')
 sheet=Image.open(source).convert('RGBA')
