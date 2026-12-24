@@ -158,3 +158,12 @@ a été retiré ; le studio et le widget parcourent les images du nouvel atlas.
 ## Panda géant et panda roux (0.4.18)
 
 Deux nouveaux compagnons sauvages dans les quatre styles : huit planches originales et 80 séquences (240 images clés), portant le catalogue à 46 compagnons et 1 840 séquences. Les poses sont dessinées image par image : clignement, joie, repas de bambou, jeu, sommeil, faim, saleté, maladie, fatigue et évolution.
+
+### Aperçu WordPress séparé des pandas
+
+Lorsque le ZIP complet est trop lourd pour le téléversement, le test autonome
+des pandas conserve leurs 80 séquences localement, sans remplacer le GamePet
+principal ni enregistrer de progression. Après `npm run build`, lancer
+`python scripts/package-wordpress-pandas-test.py`. Le menu WordPress Outils →
+GamePet — test des pandas est réservé aux administrateurs et l'extension ne
+charge aucune ressource sur les pages publiques.
