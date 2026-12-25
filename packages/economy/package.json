@@ -1,0 +1,1 @@
+{"name":"@gamepet/economy","version":"0.1.0","private":true,"type":"module","exports":{".":"./src/index.ts"},"dependencies":{"@gamepet/core":"workspace:*"},"scripts":{"test":"node --experimental-strip-types --test tests/*.test.ts"}}

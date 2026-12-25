@@ -30,6 +30,12 @@ importers:
 
   packages/core: {}
 
+  packages/economy:
+    dependencies:
+      '@gamepet/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/widget:
     dependencies:
       '@gamepet/animations':
