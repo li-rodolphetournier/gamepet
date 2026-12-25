@@ -2447,6 +2447,112 @@
           "method": "independently illustrated cells, uniform scale for whole sheet"
         }
       }
+    },
+    "pangolin": {
+      "category": "wild",
+      "styles": {
+        "vector": {
+          "status": "redrawn",
+          "source_sha256": "7abf1f75b80ef3d9bb400d32f1fe6ab087df98b7956ffb7df7967dbf0e9720f2",
+          "frames": 30,
+          "atlases": {
+            "care": "ccd6242c364970d856807df4c828aa45fc1dcaec01c05c9be417f6fefd7155bb",
+            "needs": "133c8093e5fe28b92726ad7fb966f81002ce8844c568876b2602decd11624a91"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "manga": {
+          "status": "redrawn",
+          "source_sha256": "7b1f10f562ce5c84ed05d7f7760025c305f74c3884285882d8a62343e16af320",
+          "frames": 30,
+          "atlases": {
+            "care": "d60bebd57ae166fecfcf900b6044a7644c561fb57c88bc7332a19805c530809b",
+            "needs": "178fc93a191fa4c8cf2e3827fe68a9a7878b62b1202c78b5f174a399f201dc36"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "cartoon": {
+          "status": "redrawn",
+          "source_sha256": "085f009d94481134b98afc7b4d199a80aa2ebde135afcb60c296549e57b54380",
+          "frames": 30,
+          "atlases": {
+            "care": "a17e77a16d7df8e995f877b473384b139f21d67a5cc43316df032591f0c1b193",
+            "needs": "57fa03c376ede6482ba4267b19bd789041b6699a681a209daaab8f029dd9453c"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "realistic": {
+          "status": "redrawn",
+          "source_sha256": "803fb2d53eabd5f551a27d7b8284db90ae7482a0b876fecddfb4b362a88f2af3",
+          "frames": 30,
+          "atlases": {
+            "care": "7933b3076492cb6c6da4dbe44514d7ccc3cad1eca68fb7d880cb3f052002b273",
+            "needs": "b8b3825246c591772d8779a4eedfed8f6d341f6e995ceedf6f75150f17e51f01"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        }
+      }
+    },
+    "tanuki": {
+      "category": "wild",
+      "styles": {
+        "realistic": {
+          "status": "redrawn",
+          "source_sha256": "b0910fd64c015fa39ede7a8bbd8beb0a54962ec33ebb90e3c8568255a19f18dd",
+          "frames": 30,
+          "atlases": {
+            "care": "25b299ad473b92312bb5f125ee901d933395e56e32be39e6a0bea9f60b8d392d",
+            "needs": "e8696c73ef82a2602ff3e7e1bd611e9597d8b827a852f316f426cc62065ae389"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "vector": {
+          "status": "redrawn",
+          "source_sha256": "0590c6e307366efe9b8261b7a4da1cc3e72a486bc00e4c56d1bb72abddba7b8a",
+          "frames": 30,
+          "atlases": {
+            "care": "b104784a318357c278e94c77a5fc8cda497aac45b0d0b76a70ae4ea780bf9259",
+            "needs": "9d503dfef7af754cceba8a9dbebf2910c95355d6d1f058b4688cd768d63253d6"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "cartoon": {
+          "status": "redrawn",
+          "source_sha256": "9b2a085ca753865b5d2c72b944875bfc98222f0d63dcce0d76ec6c33e12a40a1",
+          "frames": 30,
+          "atlases": {
+            "care": "df524883e5e31633b4a5a829623983d6a80fe2fb0c018f0bc8c6d052ded98182",
+            "needs": "8415b6205935cd51d796dc321e780a8548f578519fbfc59f586ed7b66346d5e1"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "manga": {
+          "status": "redrawn",
+          "source_sha256": "780c1b92691f6137fc1e125d89c3bb359687189376a7a9539500123cbb7957f2",
+          "frames": 30,
+          "atlases": {
+            "care": "8ec56b0dfb24cd06b6bc57d6d43eaa5c09c63c59943ccfaacf176f1ea19e1153",
+            "needs": "6660a05295db365018d88efa8e2aac0cb700cd396a5065bd01ccceeb1820fee1"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        }
+      }
     }
   }
 }

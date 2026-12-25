@@ -21,7 +21,7 @@ test('each raster combination has a transparent state atlas',()=>{
   assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.equal(bytes.toString('ascii',12,16),'VP8X');
   assert.equal(bytes[20]&0x10,0x10);assert.equal(bytes.readUIntLE(24,3)+1,768);assert.equal(bytes.readUIntLE(27,3)+1,isExtendedPack(pack.id)?256:768);assert.ok(bytes.length<400_000,path);
  }
- assert.equal(count,165);
+ assert.equal(count,171);
 });
 
 test('new pets use three illustrated poses, distinct visual states and no out-of-range tile',()=>{

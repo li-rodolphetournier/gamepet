@@ -142,6 +142,7 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
   if(pack==='corgi')expand(70,105,43,23);
   if(pack==='tarantula')expand(70,105,35,30);
   if(pack==='elephant')expand(70,111,37,22);
+  if(pack==='pangolin')expand(70,111,20,15);
   if(pack==='butterfly')expand(70,90,13,38);
   if(pack==='pixel')expand(70,106,33,18);
   if(pack==='dragon'){expand(70,108,33,25);expand(70,112,22,15)}

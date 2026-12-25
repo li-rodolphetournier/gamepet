@@ -57,7 +57,7 @@ def main():
  mapping=json.loads(Path(sys.argv[1]).read_text());source_dir=Path(sys.argv[2])
  meta_path=ROOT/'artwork/illustrated-motion.json';meta=json.loads(meta_path.read_text())
  for pet,styles in mapping.items():
-  category={'corgi':'home','leopard':'wild','elephant':'wild','tarantula':'mini'}.get(pet,'marine')
+  category={'corgi':'home','leopard':'wild','elephant':'wild','tarantula':'mini','tanuki':'wild','pangolin':'wild'}.get(pet,'marine')
   target=meta['pets'].setdefault(pet,{'category':category,'styles':{}})
   for style,prefix in styles.items():
    source=next(source_dir.glob('exec-'+prefix+'*'))

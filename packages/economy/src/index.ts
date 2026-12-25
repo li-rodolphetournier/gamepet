@@ -4,7 +4,7 @@ export const RARITIES=['common','rare','epic','legendary'] as const;
 export type Rarity=typeof RARITIES[number];
 export const PRICES:Record<Rarity,number>={common:150,rare:500,epic:1500,legendary:5000};
 export const DUPLICATE_COINS:Record<Rarity,number>={common:25,rare:100,epic:300,legendary:1000};
-const special:Partial<Record<PackId,Rarity>>={dragon:'legendary',unicorn:'legendary',trex:'legendary','snowy-owl':'epic','red-panda':'epic',panda:'epic',axolotl:'epic',tardigrade:'epic',giraffe:'rare',gorilla:'rare',lion:'rare',panther:'rare',eagle:'rare',peacock:'rare',shark:'rare',parrotfish:'rare',scorpionfish:'epic',dolphin:'epic',alligator:'rare',velociraptor:'rare',ankylosaurus:'epic',diplodocus:'epic',stegosaurus:'epic','flask-blue':'rare','flask-purple':'rare',ermine:'rare',meerkat:'rare',leopard:'epic',elephant:'rare',tarantula:'rare'};
+const special:Partial<Record<PackId,Rarity>>={dragon:'legendary',unicorn:'legendary',trex:'legendary','snowy-owl':'epic','red-panda':'epic',panda:'epic',axolotl:'epic',tardigrade:'epic',giraffe:'rare',gorilla:'rare',lion:'rare',panther:'rare',eagle:'rare',peacock:'rare',shark:'rare',parrotfish:'rare',scorpionfish:'epic',dolphin:'epic',alligator:'rare',velociraptor:'rare',ankylosaurus:'epic',diplodocus:'epic',stegosaurus:'epic','flask-blue':'rare','flask-purple':'rare',ermine:'rare',meerkat:'rare',leopard:'epic',elephant:'rare',tarantula:'rare',tanuki:'rare',pangolin:'epic'};
 export const CATALOG=PACKS.map(p=>({...p,rarity:special[p.id]||'common' as Rarity}));
 export function pool(rarity:Rarity,disabled:readonly PackId[]=[]){return CATALOG.filter(x=>x.rarity===rarity&&!disabled.includes(x.id));}
 export function normalizeSelection(raw:unknown):PackId[]{

@@ -103,7 +103,7 @@ test('wild family supports ten motions in all four styles, with original cartoon
   if(style==='vector')for(const m of HOME_MOTIONS)
    assert.equal(new Set(([0,1,2] as const).map(f=>homeVectorFrameSvg(pet,m,f).replace(/data-frame="[0-2]"/,''))).size,3,pet+':'+m);
  }
- assert.equal(paths.size,126);
+ assert.equal(paths.size,142);
 });
 
 test('each additional animated family is complete in all four styles',()=>{
@@ -128,8 +128,8 @@ test('each additional animated family is complete in all four styles',()=>{
  }
 });
 
-test('every one of the 55 pets in all ten categories has four animated styles',()=>{
- assert.equal(PACKS.length,55);
+test('every one of the 57 pets in all ten categories has four animated styles',()=>{
+ assert.equal(PACKS.length,57);
  assert.equal(PACK_CATEGORIES.length,10);
  assert.deepEqual([...SPRITE_PETS].sort(),PACKS.map(p=>p.id).sort());
  let total=0;
@@ -141,7 +141,7 @@ test('every one of the 55 pets in all ten categories has four animated styles',(
    total++;
   }
  }
- assert.equal(total,2200);
+ assert.equal(total,2280);
 });
 
 test('visible action frame arrives early and sleep keeps the same anchored posture',()=>{

@@ -202,3 +202,7 @@ Le catalogue comprend désormais 51 compagnons (5 marins : requin, poisson-clown
 ### Extension terrestre : corgi, léopard, éléphant et tarentule
 
 55 compagnons, 10 familles et 2 200 séquences d'animation. Le corgi rejoint les animaux de la maison, le léopard et l'éléphant les animaux sauvages, et la tarentule les petites créatures. Chaque nouvelle espèce possède quatre styles, dix mouvements et trois poses dessinées par mouvement (480 nouveaux dessins). Les atlas RGBA sont issus de planches indépendantes et conservent une échelle uniforme par style, sans interpolation ni étirement. Le registre de provenance est dans \`artwork/illustrated-motion.json\` ; le lecteur naturel utilise les poses entières pour les transitions.
+
+### Tanuki et pangolin
+
+57 compagnons, 10 familles, quatre styles et 2 280 séquences d'animation. Les deux animaux sauvages disposent de 240 nouvelles poses indépendantes, 80 séquences, sans déformation interpolée. Le tanuki est un chien viverrin sans queue annelée ; le pangolin a des écailles superposées et se roule en boule pour dormir.

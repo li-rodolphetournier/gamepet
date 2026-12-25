@@ -41,6 +41,8 @@ export const PACKS=[
  {id:'panther',name:'Panthère',description:'Félin aux reflets sombres',accent:'#626575'},
  {id:'leopard',name:'Léopard',description:'Félin agile au pelage doré à rosettes',accent:'#d7a24f'},
  {id:'elephant',name:'Éléphant',description:'Gentil géant aux grandes oreilles et à la trompe curieuse',accent:'#8f9db3'},
+ {id:'tanuki',name:'Tanuki',description:'Chien viverrin japonais au masque foncé et à la queue touffue',accent:'#98734f'},
+ {id:'pangolin',name:'Pangolin',description:'Petit mammifère aux écailles protectrices',accent:'#b68b62'},
  {id:'giraffe',name:'Girafe',description:'Curieuse au long cou',accent:'#e0b56d'},
  {id:'gorilla',name:'Gorille',description:'Gentil géant des forêts',accent:'#77727e'},
  {id:'python',name:'Python',description:'Serpent aux écailles dorées',accent:'#c6a463'},
@@ -63,7 +65,7 @@ export type PackId=typeof PACKS[number]['id'];
 export const PACK_CATEGORIES=[
  {id:'home',name:'Animaux de la maison',packs:['cat', 'dog', 'corgi', 'hamster', 'mouse', 'rat']},
  {id:'farm',name:'Animaux de la ferme',packs:['horse', 'pig']},
- {id:'wild',name:'Animaux sauvages',packs:['bear', 'boar', 'capybara', 'ermine', 'fox', 'giraffe', 'gorilla', 'lemming', 'lion', 'leopard', 'elephant', 'meerkat', 'panda', 'panther', 'raccoon', 'red-panda']},
+ {id:'wild',name:'Animaux sauvages',packs:['bear', 'boar', 'capybara', 'ermine', 'fox', 'giraffe', 'gorilla', 'lemming', 'lion', 'leopard', 'elephant', 'tanuki', 'pangolin', 'meerkat', 'panda', 'panther', 'raccoon', 'red-panda']},
  {id:'birds',name:'Oiseaux',packs:['eagle', 'owl', 'snowy-owl', 'parrot', 'peacock']},
  {id:'marine',name:'Animaux marins',packs:['shark','clownfish','parrotfish','scorpionfish','dolphin']},
  {id:'reptiles',name:'Reptiles et amphibiens',packs:['alligator', 'axolotl', 'python', 'tortoise']},

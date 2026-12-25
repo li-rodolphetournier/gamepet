@@ -39,7 +39,7 @@ test('384 historical interpolated atlases retain their original manifest; new sp
   assert.equal(updated.readUIntLE(24,3)+1,entry.width);assert.equal(updated.readUIntLE(27,3)+1,entry.height);
   assert.equal(updated.length,entry.bytes);frames+=entry.frames;originals+=entry.width===1152?6:15;
  }
- for(const pet of SPRITE_PETS.filter(p=>!['clownfish','parrotfish','scorpionfish','dolphin','corgi','leopard','elephant','tarantula'].includes(p)))for(const {id:style} of AVATAR_STYLES){
+ for(const pet of SPRITE_PETS.filter(p=>!['clownfish','parrotfish','scorpionfish','dolphin','corgi','leopard','elephant','tarantula','tanuki','pangolin'].includes(p)))for(const {id:style} of AVATAR_STYLES){
   if(pet==='fox'&&style==='cartoon')continue;
   for(const motion of HOME_MOTIONS)assert.ok(manifest.atlases[homePath(pet,motion,style)!.replace('animations/','')]);
  }
