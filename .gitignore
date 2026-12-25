@@ -13,3 +13,5 @@ dist/
 apps/web/public/widget/
 apps/web/next-env.d.ts
 *.tsbuildinfo
+
+apps/extension/public/gamepet-avatars/

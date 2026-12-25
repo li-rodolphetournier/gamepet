@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wxt",
-    "build": "wxt build -b chrome",
-    "build:firefox": "wxt build -b firefox --mv3",
+    "dev": "pnpm prepare-assets && wxt",
+    "build": "pnpm prepare-assets && wxt build -b chrome",
+    "build:firefox": "pnpm prepare-assets && wxt build -b firefox --mv3",
     "postinstall": "wxt prepare",
     "typecheck": "tsc --noEmit",
-    "build:edge": "wxt build -b edge --mv3"
+    "build:edge": "pnpm prepare-assets && wxt build -b edge --mv3",
+    "prepare-assets": "node scripts/prepare-assets.mjs"
   },
   "dependencies": {
     "wxt": "0.21.5",
