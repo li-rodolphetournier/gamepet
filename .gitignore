@@ -3,3 +3,9 @@ dist/
 .env*
 !.env.example
 *.local
+
+.turbo/
+.next/
+.output/
+.wxt/
+.gamepet-data/

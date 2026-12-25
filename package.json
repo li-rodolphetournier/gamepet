@@ -7,13 +7,18 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build && vite build --config vite.admin.config.ts",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:legacy": "node --experimental-strip-types --test tests/*.test.ts",
+    "build:all": "pnpm build && turbo run build",
+    "test:all": "pnpm test && turbo run test"
   },
   "engines": {
     "node": ">=22.12.0"
   },
   "devDependencies": {
     "typescript": "5.9.3",
-    "vite": "8.4.5"
-  }
+    "vite": "8.4.5",
+    "turbo": "2.11.17"
+  },
+  "packageManager": "pnpm@11.25.0"
 }

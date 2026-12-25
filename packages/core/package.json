@@ -1,0 +1,10 @@
+{
+  "name": "@gamepet/core",
+  "version": "0.4.20",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/engine.ts",
+    "./catalog": "./src/catalog.ts"
+  }
+}

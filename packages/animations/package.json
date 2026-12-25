@@ -1,0 +1,17 @@
+{
+  "name": "@gamepet/animations",
+  "version": "0.4.20",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/avatars.ts",
+    "./art": "./src/avatar-art.ts",
+    "./styles": "./src/avatar-styles.ts",
+    "./home": "./src/home-animation.ts",
+    "./fox": "./src/fox-animation.ts",
+    "./smooth": "./src/smooth-animation.ts"
+  },
+  "dependencies": {
+    "@gamepet/core": "workspace:*"
+  }
+}

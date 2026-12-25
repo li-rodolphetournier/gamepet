@@ -1,0 +1,15 @@
+{
+  "name": "@gamepet/widget",
+  "version": "0.4.20",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/widget.ts",
+    "./settings": "./src/settings.ts",
+    "./placement": "./src/placement.ts"
+  },
+  "dependencies": {
+    "@gamepet/core": "workspace:*",
+    "@gamepet/animations": "workspace:*"
+  }
+}

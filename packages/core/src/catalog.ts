@@ -1,0 +1,70 @@
+export const AVATAR_STATES=['idle','happy','hungry','sleeping','playing','dirty','sick','tired','evolving'] as const;
+export type AvatarState=typeof AVATAR_STATES[number];
+export type AvatarImages=Partial<Record<AvatarState,string>>;
+export const PACKS=[
+ {id:'pixel',name:'Pixel',description:'Petite créature étoilée',accent:'#6579ff'},
+ {id:'fox',name:'Renard',description:'Explorateur des forêts',accent:'#e77b43'},
+ {id:'raccoon',name:'Raton laveur',description:'Petit aventurier malicieux',accent:'#607d9c'},
+ {id:'flask-blue',name:'Fiole bleue',description:'Créature de laboratoire',accent:'#2378d5'},
+ {id:'flask-purple',name:'Fiole pourpre',description:'Créature de laboratoire',accent:'#b15ce2'},
+ {id:'dragon',name:'Dragon',description:'Familier fantastique',accent:'#248d82'},
+ {id:'capybara',name:'Capybara',description:'Compagnon zen au bord de l’eau',accent:'#b37a48'},
+ {id:'cat',name:'Chat',description:'Petit félin curieux',accent:'#e8a34f'},
+ {id:'dog',name:'Chien',description:'Fidèle compagnon joueur',accent:'#bf8849'},
+ {id:'horse',name:'Cheval',description:'Poulain des grands espaces',accent:'#b87e58'},
+ {id:'tortoise',name:'Tortue',description:'Exploratrice tranquille',accent:'#69994c'},
+ {id:'shark',name:'Requin',description:'Petit nageur des océans',accent:'#6797b7'},
+ {id:'velociraptor',name:'Vélociraptor',description:'Aventurier préhistorique',accent:'#6bab63'},
+ {id:'unicorn',name:'Licorne',description:'Compagne enchantée',accent:'#b28cdb'},
+ {id:'parrot',name:'Perroquet',description:'Oiseau tropical coloré',accent:'#ec6655'},
+ {id:'mouse',name:'Souris',description:'Petite exploratrice aux grandes oreilles',accent:'#9aa4b6'},
+ {id:'hamster',name:'Hamster',description:'Boule de poils aux joues rondes',accent:'#dca35f'},
+ {id:'rat',name:'Rat',description:'Compagnon curieux et malin',accent:'#8291a3'},
+ {id:'lemming',name:'Lemming',description:'Petit rongeur de la toundra',accent:'#a67f54'},
+ {id:'pig',name:'Cochon',description:'Petit porcelet tout rose',accent:'#f2a4b7'},
+ {id:'boar',name:'Sanglier',description:'Aventurier des sous-bois',accent:'#9e7454'},
+ {id:'peacock',name:'Paon',description:'Oiseau haut en couleur',accent:'#297fbb'},
+ {id:'snowy-owl',name:'Harfang des neiges',description:'Veilleur blanc des terres arctiques',accent:'#89abc9'},
+ {id:'ermine',name:'Hermine',description:'Petite aventurière au pelage hivernal',accent:'#a6bacf'},
+ {id:'owl',name:'Chouette',description:'Veilleuse de la nuit',accent:'#b58d64'},
+ {id:'eagle',name:'Aigle',description:'Maître des grands espaces',accent:'#976c45'},
+ {id:'bear',name:'Ours',description:'Ourson des montagnes',accent:'#a57854'},
+ {id:'lion',name:'Lion',description:'Petit roi de la savane',accent:'#e3ad52'},
+ {id:'meerkat',name:'Suricate',description:'Petite sentinelle curieuse du désert',accent:'#c99459'},
+ {id:'panda',name:'Panda géant',description:'Doux amateur de bambou',accent:'#708c7c'},
+ {id:'red-panda',name:'Panda roux',description:'Petit grimpeur des forêts de bambous',accent:'#d87a43'},
+ {id:'panther',name:'Panthère',description:'Félin aux reflets sombres',accent:'#626575'},
+ {id:'giraffe',name:'Girafe',description:'Curieuse au long cou',accent:'#e0b56d'},
+ {id:'gorilla',name:'Gorille',description:'Gentil géant des forêts',accent:'#77727e'},
+ {id:'python',name:'Python',description:'Serpent aux écailles dorées',accent:'#c6a463'},
+ {id:'alligator',name:'Alligator',description:'Explorateur des marécages',accent:'#78aa64'},
+ {id:'axolotl',name:'Axolotl',description:'Petit amphibien souriant',accent:'#efa4bd'},
+ {id:'tardigrade',name:'Tardigrade',description:'Minuscule ourson des eaux',accent:'#c3a481'},
+ {id:'stegosaurus',name:'Stégosaure',description:'Dinosaure aux plaques dorsales',accent:'#87b56a'},
+ {id:'trex',name:'T-Rex',description:'Petit tyrannosaure espiègle',accent:'#9ab568'},
+ {id:'diplodocus',name:'Diplodocus',description:'Géant au long cou',accent:'#6ca9a8'},
+ {id:'ankylosaurus',name:'Ankylosaure',description:'Dinosaure à la carapace solide',accent:'#a39a6f'},
+ {id:'snail',name:'Escargot',description:'Compagnon tranquille à coquille',accent:'#b49a63'},
+ {id:'ant',name:'Fourmi',description:'Petite travailleuse courageuse',accent:'#c27f5c'},
+ {id:'butterfly',name:'Papillon',description:'Ailes colorées et légères',accent:'#eda64e'},
+ {id:'ladybug',name:'Coccinelle',description:'Petit porte-bonheur à pois',accent:'#e67569'},
+ {id:'spider',name:'Araignée',description:'Petite sauteuse aux huit pattes',accent:'#8b8298'},
+] as const;
+export type PackId=typeof PACKS[number]['id'];
+// Display families, independent of style and stored pack IDs.
+export const PACK_CATEGORIES=[
+ {id:'home',name:'Animaux de la maison',packs:['cat', 'dog', 'hamster', 'mouse', 'rat']},
+ {id:'farm',name:'Animaux de la ferme',packs:['horse', 'pig']},
+ {id:'wild',name:'Animaux sauvages',packs:['bear', 'boar', 'capybara', 'ermine', 'fox', 'giraffe', 'gorilla', 'lemming', 'lion', 'meerkat', 'panda', 'panther', 'raccoon', 'red-panda']},
+ {id:'birds',name:'Oiseaux',packs:['eagle', 'owl', 'snowy-owl', 'parrot', 'peacock']},
+ {id:'marine',name:'Animaux marins',packs:['shark']},
+ {id:'reptiles',name:'Reptiles et amphibiens',packs:['alligator', 'axolotl', 'python', 'tortoise']},
+ {id:'prehistoric',name:'Animaux préhistoriques',packs:['ankylosaurus', 'diplodocus', 'stegosaurus', 'trex', 'velociraptor']},
+ {id:'mini',name:'Petites créatures',packs:['spider', 'snail', 'ant', 'ladybug', 'butterfly', 'tardigrade']},
+ {id:'fantasy',name:'Créatures fantastiques',packs:['dragon', 'unicorn']},
+ {id:'original',name:'Mascottes originales',packs:['flask-blue', 'flask-purple', 'pixel']},
+] as const satisfies readonly {id:string;name:string;packs:readonly PackId[]}[];
+
+export const LEGACY_PACKS=['pixel','fox','raccoon','flask-blue','flask-purple','dragon'] as const;
+export function isExtendedPack(pack:PackId):boolean{return !LEGACY_PACKS.some(p=>p===pack);}
+export function normalizePack(x:unknown):PackId{return PACKS.some(p=>p.id===x)?x as PackId:'pixel';}
