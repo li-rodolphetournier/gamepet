@@ -8,7 +8,7 @@ const special:Partial<Record<PackId,Rarity>>={dragon:'legendary',unicorn:'legend
 export const CATALOG=PACKS.map(p=>({...p,rarity:special[p.id]||'common' as Rarity}));
 export function pool(rarity:Rarity){return CATALOG.filter(x=>x.rarity===rarity);}
 export const ODDS=Object.fromEntries(RARITIES.map(r=>[r,pool(r).map(p=>({animal:p.id,probability:1/pool(r).length}))]));
-export const REWARDS={login:{coins:10,cap:1},visit:{coins:10,cap:1},read:{coins:10,cap:3},vote:{coins:25,cap:1},tool:{coins:15,cap:3},mission:{coins:20,cap:1}} as const;
+export const REWARDS={login:{coins:10,cap:1},visit:{coins:10,cap:1},read:{coins:10,cap:3},vote:{coins:25,cap:1},tool:{coins:15,cap:3},mission:{coins:20,cap:1},battle:{coins:20,cap:3}} as const;
 export type Reward=keyof typeof REWARDS;
 export type AnimalStyle='vector'|'realistic'|'manga'|'cartoon';
 export type Profile={revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
@@ -70,5 +70,7 @@ export function transition(input:Profile,command:Command,now:number,random:()=>n
 export const PRODUCTS=[
  ...CATALOG.map(p=>({id:'animal-'+p.id,name:p.name,price:({common:99,rare:199,epic:349,legendary:499})[p.rarity],animals:[p.id]})),
  ...PACK_CATEGORIES.map(c=>({id:'family-'+c.id,name:c.name,price:Math.min(999,Math.max(499,c.packs.length*149)),animals:[...c.packs]})),
+ {id:'theme-arctic',name:'Collection arctique',price:999,animals:['snowy-owl','ermine','lemming','bear'] as PackId[]},
+ {id:'theme-savanna',name:'Collection savane',price:1299,animals:['lion','giraffe','gorilla','panther','meerkat'] as PackId[]},
  {id:'collection-all',name:'Collection complète (47 animaux)',price:2499,animals:CATALOG.map(p=>p.id)}
 ];

@@ -8,7 +8,8 @@
     "build": "wxt build -b chrome",
     "build:firefox": "wxt build -b firefox --mv3",
     "postinstall": "wxt prepare",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:edge": "wxt build -b edge --mv3"
   },
   "dependencies": {
     "wxt": "0.21.5",

@@ -180,3 +180,7 @@ Pour tester le nouveau compagnon indépendamment du GamePet principal, compiler 
 - Les mouvements conservent leurs poses d'origine, leurs durées, et les temps de repos. Les transitions insèrent trois images supplémentaires par changement de pose, y compris les séquences spécifiques du renard. Les atlas enrichis sont chargés à la demande ; repli sur la version originale si l'atlas enrichi est indisponible. Le réglage système de mouvement réduit est respecté.
 - Comparaison hors ligne : ouvrir `public/comparatif-fluidite.html` après avoir décompressé le dossier. Sélection des 47 compagnons, des 4 styles et des 10 mouvements ; aperçu synchronisé 180 et 84 px. Dans le studio Vite, choisir « Comparer la fluidité » pour passer de l'ancien au nouveau rendu.
 - Régénération des atlas : `python -m pip install numpy pillow opencv-python-headless`, puis `python scripts/render-smooth-motion.py`. `python scripts/audit-smooth-motion.py` contrôle l'intégrité, la transparence et les changements à taille réelle. Le manifeste `artwork/smooth-motion.json` enregistre les empreintes des planches sources et du rendu intermédiaire.
+
+## GamePet hybride (prototype privé)
+
+Voir [architecture, étapes, tests et démarrage local](docs/hybrid-roadmap.md).

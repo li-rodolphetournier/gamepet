@@ -3,14 +3,16 @@ import {createHmac,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
 import {CATALOG,ODDS,PRICES,PRODUCTS,REWARDS,GameError,transition,validateCommand,utcDay} from '../../../packages/economy/src/index.ts';
 import {advance} from '../../../packages/core/src/engine.ts';
 import type {Store} from './store.ts';
-export type Config={mode:'demo'|'production';store:Store;demoSecret?:string;supabaseUrl?:string;supabaseAnonKey?:string;origins?:string[];partners?:Record<string,string>};
-const sites={gamefr:['visit','read'],onegame:['vote'],gamertoollab:['tool'],gamepet:['mission']} as const;
+import {createStripe,makeTestCheckout,fulfillTestSession,lookupProduct,type StripeConfig} from './stripe-test.ts';
+export type Config={mode:'demo'|'production';store:Store;demoSecret?:string;supabaseUrl?:string;supabaseAnonKey?:string;origins?:string[];partners?:Record<string,string>;stripeTest?:StripeConfig};
+const sites={gamefr:['visit','read'],onegame:['vote'],gamertoollab:['tool'],battlergame:['battle'],gamepet:['mission']} as const;
 const safeEqual=(a:string,b:string)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export function signPartner(secret:string,user:string,site:string,reward:string,eventId:string,at:number){return createHmac('sha256',secret).update(JSON.stringify([user,site,reward,eventId,at])).digest('hex');}
 export function createApp(config:Config){
  if(config.mode==='demo'&&!config.demoSecret)throw new Error('Demo secret required');
  if(config.mode==='production'&&(!config.supabaseUrl||!config.supabaseAnonKey))throw new Error('Supabase authentication required');
+ const stripe=config.stripeTest?createStripe(config.stripeTest):null;
  const app=Fastify({logger:false,bodyLimit:16_384});
  const demoToken=(id:string)=>id+'.'+createHmac('sha256',config.demoSecret!).update(id).digest('hex');
  async function authenticate(req:FastifyRequest):Promise<string|null>{
@@ -25,8 +27,29 @@ export function createApp(config:Config){
  });
  app.options('/*',async(_req,reply)=>reply.code(204).send());
  app.get('/health',async()=>({ok:true,mode:config.mode}));
- app.get('/v1/catalog',async()=>({animals:CATALOG,odds:ODDS,prices:PRICES,rewards:REWARDS,products:PRODUCTS,paymentsEnabled:false}));
+ app.get('/v1/catalog',async()=>({animals:CATALOG,odds:ODDS,prices:PRICES,rewards:REWARDS,products:PRODUCTS,paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'}));
  if(config.mode==='demo')app.post('/v1/demo/session',async()=>{const id=randomUUID();return {token:demoToken(id),userId:id};});
+ if(stripe&&config.stripeTest){
+  app.post('/v1/checkout-test',async(req,reply)=>{
+    const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});
+    const payload=req.body as Record<string,unknown>|null;
+    if(!payload||typeof payload.productId!=='string'||!lookupProduct(payload.productId)||typeof payload.requestId!=='string'||!uuid.test(payload.requestId))return reply.code(400).send({error:'Produit ou commande invalide'});
+    const session=await makeTestCheckout(stripe,config.stripeTest!,id,payload.productId,payload.requestId);
+    return {url:session.url,mode:'test'};
+  });
+  // Raw request bytes are needed to authenticate Stripe's signature.
+  app.register(async webhook=>{
+   webhook.removeContentTypeParser('application/json');
+   webhook.addContentTypeParser('application/json',{parseAs:'buffer',bodyLimit:262144},(_req,body,done)=>done(null,body));
+   webhook.post('/v1/webhook/stripe-test',async(req,reply)=>{
+    const signature=req.headers['stripe-signature'];if(typeof signature!=='string'||!Buffer.isBuffer(req.body))return reply.code(400).send({error:'Signature manquante'});
+    let event;try{event=stripe.webhooks.constructEvent(req.body,signature,config.stripeTest!.webhookSecret);}catch{return reply.code(400).send({error:'Signature invalide'});}
+    if(event.livemode)return reply.code(400).send({error:'Mode réel interdit'});
+    if(event.type==='checkout.session.completed'||event.type==='checkout.session.async_payment_succeeded')await fulfillTestSession(config.store,event.data.object);
+    return {received:true};
+   });
+  });
+ }
  app.get('/v1/profile',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});const r=await config.store.load(id);return {...r.profile,pet:advance(r.profile.pet,Date.now())};});
  app.delete('/v1/profile',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});await config.store.remove(id);return {deleted:true};});
  app.post('/v1/command',async(req,reply)=>{
