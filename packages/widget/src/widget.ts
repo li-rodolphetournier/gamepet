@@ -1,3 +1,5 @@
+import {NaturalPlayer} from './natural-player.ts';
+import type {HomeMotion} from '../../animations/src/home-animation.ts';
 import {smoothHomeKeyframes,smoothFoxKeyframes,foxSmoothRows,smoothUrl} from '../../animations/src/smooth-animation.ts';
 import {advance,createPet,interact,level,mood,restorePet,STAT_KEYS,type Action,type PetState,type Stat,type Rules} from '../../core/src/engine.ts';
 import {DEFAULT_PLACEMENT,readPlacement,toPixels,fromPixels,type Placement} from './placement.ts';
@@ -19,10 +21,10 @@ const sheet = `
 *{box-sizing:border-box} .pet{border:1px solid var(--line);background:var(--bg);border-radius:25px;padding:17px;box-shadow:0 12px 30px #152b5020}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px} h2{font-size:20px;margin:0;overflow-wrap:anywhere} .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:800}.level{background:var(--panel);border-radius:999px;padding:7px 10px;white-space:nowrap;font-weight:800}
 .scene{position:relative;display:grid;place-items:center;min-height:180px;background:radial-gradient(ellipse at 50% 70%,#7cc4ff33,transparent 70%),var(--panel);border-radius:19px;margin:13px 0 10px;overflow:hidden;padding:15px 8px 8px}
-.art{width:136px;height:136px;display:grid;place-items:center;animation:bob 3s ease-in-out infinite}.art{position:relative}.art .fallback{width:100%;height:100%;grid-area:1/1}.raster{width:100%;height:100%;grid-area:1/1;position:relative;overflow:hidden}.art .raster img.pose-atlas{position:absolute;width:300%;height:var(--pose-height,300%);max-width:none;object-fit:fill;left:var(--pose-left,0%);top:var(--pose-top,0%)}.raster{transform:var(--pose-posture,none)}.raster[hidden]{display:none}.state-badge{position:absolute;right:0;top:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:800;box-shadow:0 2px 6px #32325c26}.state-badge[hidden]{display:none}.art svg,.art img{width:100%;height:100%;object-fit:contain;grid-area:1/1}.art .fallback[hidden]{display:none}.art img[hidden],.art svg[hidden]{display:none}
+.art{width:136px;height:136px;display:grid;place-items:center;animation:bob 3s ease-in-out infinite}.art{position:relative}.art .fallback{width:100%;height:100%;grid-area:1/1}.raster{width:100%;height:100%;grid-area:1/1;position:relative;overflow:hidden}.art .raster img.pose-atlas{position:absolute;width:300%;height:var(--pose-height,300%);max-width:none;object-fit:fill;left:var(--pose-left,0%);top:var(--pose-top,0%)}.raster{transform:var(--pose-posture,none)}.raster[hidden]{display:none}.natural-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.natural-canvas[hidden]{display:none}.state-badge{position:absolute;right:0;top:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:800;box-shadow:0 2px 6px #32325c26}.state-badge[hidden]{display:none}.art svg,.art img{width:100%;height:100%;object-fit:contain;grid-area:1/1}.art .fallback[hidden]{display:none}.art img[hidden],.art svg[hidden]{display:none}
 .scene[data-mood=sleeping] .art{animation:none}.scene[data-mood=playing] .art{animation:hop .65s ease-in-out infinite}.scene[data-mood=evolving] .art{animation:glow 1s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-8px) rotate(7deg)}}@keyframes glow{50%{transform:scale(1.09)}}
 @keyframes bob{50%{transform:translateY(-5px)}}
-.scene[data-micro-motion=idle] .art,.scene[data-micro-motion=action] .art{animation:none;transform:none}
+.scene[data-micro-motion=idle] .art,.scene[data-micro-motion=action] .art,.scene[data-micro-motion=natural] .art{animation:none;transform:none}
 .art .raster img.fox-idle-atlas{position:absolute;width:300%;height:200%;max-width:none;object-fit:fill;left:0;top:0;animation:fox-idle-frames ${FOX_IDLE_DURATION}ms steps(1,end) infinite}
 @keyframes fox-idle-frames{${foxIdleKeyframes()}}
 .art .raster img.fox-action-atlas{position:absolute;width:300%;height:200%;max-width:none;object-fit:fill;left:0;top:0;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
@@ -110,7 +112,7 @@ export class GamePet extends HTMLElement {
       const before=level(this.state);const result=await this.remote.act(a);const next=restorePet(result.pet);
       if(!next)throw new Error('Invalid remote state');if(!this.isConnected)return;
       this.state=next;
-      if(result.accepted){if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);this.transientAction=a;this.transient=level(next)>before?'evolving':a==='play'?'playing':a==='sleep'?undefined:'happy';if(this.transient)this.transientTimer=window.setTimeout(()=>{this.transient=undefined;this.transientAction=undefined;this.render();},2500);}
+      if(result.accepted)this.beginAction(a,before);
       this.note=result.accepted?'Action synchronisée':'Action non disponible';this.render();
     }catch{if(this.isConnected){this.note='Synchronisation indisponible';this.render();}}
     finally{this.remoteBusy=false;}
@@ -120,10 +122,27 @@ export class GamePet extends HTMLElement {
   private transient?:AvatarState;
   private transientAction?:Action;
   private transientTimer?:number;
+  private actionEpoch=0;
+  private natural?:NaturalPlayer;
+  private beginAction(a:Action,before:number){
+    if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);
+    ++this.actionEpoch;this.transientAction=a;
+    this.transient=level(this.state)>before?'evolving':a==='play'?'playing':a==='sleep'?undefined:'happy';
+    // Guard if an atlas fails to load. Normal completion is timed from the first
+    // visible frame of the fully loaded action, not the click/network response.
+    if(this.transient)this.finishActionAfter(15_000,this.actionEpoch);
+  }
+  private finishActionAfter(duration:number,epoch:number){
+    if(epoch!==this.actionEpoch||!this.transient)return;
+    if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);
+    this.transientTimer=window.setTimeout(()=>{if(epoch!==this.actionEpoch)return;this.transient=undefined;this.transientAction=undefined;this.render();},duration);
+  }
+  private reducedMotion(){return window.matchMedia('(prefers-reduced-motion: reduce)').matches&&!(this.preview&&this.hasAttribute('allow-preview-motion'));}
   private avatarSignature='';
   private imageRequest=0;
   public restartPreviewAnimation(){
     if(!this.hasAttribute('preview'))return;
+    if(this.root.querySelector<HTMLCanvasElement>('.natural-canvas:not([hidden])')){this.avatarSignature='';this.render();return;}
     const image=this.root.querySelector<HTMLImageElement>('.raster img');
     if(!image||image.hidden)return;
     image.getAnimations().forEach(animation=>{animation.cancel();animation.play();});
@@ -235,7 +254,7 @@ export class GamePet extends HTMLElement {
     if(z&&/^\d+$/.test(z))this.style.setProperty('--gamepet-z-index',String(Math.min(100000,Math.max(1,Number(z)))));
     this.state=this.read()||createPet(this.getAttribute('pet-name')||'Pixel');
     this.state=advance(this.state,Date.now(),this.rules);this.write();
-    this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div><div class="float-tools"><button type="button" id="drag" aria-label="Déplacer GamePet avec la souris, le doigt ou les flèches" title="Déplacer">⠿</button><button type="button" id="toggle" aria-controls="pet-details" aria-expanded="true" aria-label="Réduire GamePet" title="Réduire GamePet">−</button></div></header><div class="scene"><div class="art"><div class="fallback"></div><div class="raster" hidden><img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /></div><span class="state-badge" hidden aria-hidden="true"></span></div><div class="mood"></div><div class="xp"></div></div><div id="pet-details"><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}" title="${l}" aria-label="${l}"><span class="icon" aria-hidden="true">${i}</span><span class="action-text">${l}</span></button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></div></section>`;
+    this.root.innerHTML=`<style>${sheet}</style><section class="pet" aria-label="Compagnon virtuel"><header><div><div class="eyebrow">GamePet · Compagnon</div><h2 id="name"></h2></div><div class="level" id="level"></div><div class="float-tools"><button type="button" id="drag" aria-label="Déplacer GamePet avec la souris, le doigt ou les flèches" title="Déplacer">⠿</button><button type="button" id="toggle" aria-controls="pet-details" aria-expanded="true" aria-label="Réduire GamePet" title="Réduire GamePet">−</button></div></header><div class="scene"><div class="art"><div class="fallback"></div><div class="raster" hidden><img hidden alt="Avatar du compagnon" referrerpolicy="no-referrer" /><canvas class="natural-canvas" hidden width="256" height="256" role="img" aria-label="Avatar du compagnon"></canvas></div><span class="state-badge" hidden aria-hidden="true"></span></div><div class="mood"></div><div class="xp"></div></div><div id="pet-details"><div class="stats">${STAT_KEYS.map(k=>`<div class="stat" data-stat="${k}"><label for="stat-${k}"><span>${labels[k][1]} ${labels[k][0]}</span><b></b></label><progress id="stat-${k}" max="100" value="0" aria-label="${labels[k][0]}"></progress></div>`).join('')}</div><div class="actions">${actions.map(([a,l,i])=>`<button type="button" data-action="${a}" title="${l}" aria-label="${l}"><span class="icon" aria-hidden="true">${i}</span><span class="action-text">${l}</span></button>`).join('')}</div><p class="note" role="status" aria-live="polite"></p><p class="save"></p></div></section>`;
     this.toggleAttribute('data-motion-paused',document.hidden);
     this.root.addEventListener('click',this.suppressTouchClick,true);
     this.root.addEventListener('click',this.onClick);
@@ -245,15 +264,16 @@ export class GamePet extends HTMLElement {
     window.addEventListener('storage',this.onStorage);
     document.addEventListener('visibilitychange',this.onVisibility);
     this.avatarSignature='';
+    try{this.natural=new NaturalPlayer(this.root.querySelector<HTMLCanvasElement>('.natural-canvas')!,()=>this.reducedMotion());}catch{this.natural=undefined;}
     this.render();
     this.initFloating();
     this.timer=window.setInterval(()=>{if(!document.hidden)this.refresh();},60_000);if(this.remote)void this.refreshRemote();
   }
   static get observedAttributes(){return ['avatar-url','avatar-pack','avatar-style','avatar-states','preview-mood','allow-preview-motion','animation-quality'];}
-  attributeChangedCallback(name:string){if(name==='allow-preview-motion')return;if(this.isConnected&&this.root.querySelector('img')){this.avatarSignature='';this.render();}}
+  attributeChangedCallback(name:string){if(name==='allow-preview-motion'&&!this.root.querySelector<HTMLCanvasElement>('.natural-canvas:not([hidden])'))return;if(this.isConnected&&this.root.querySelector('img')){this.avatarSignature='';this.render();}}
   disconnectedCallback(){
     if(this.timer!==undefined)window.clearInterval(this.timer);
-    if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);this.transient=undefined;this.transientAction=undefined;this.transientTimer=undefined;this.imageRequest++;
+    if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);this.transient=undefined;this.transientAction=undefined;this.transientTimer=undefined;this.imageRequest++;this.natural?.stop();this.natural=undefined;
     this.observer?.disconnect();this.observer=undefined;window.removeEventListener('resize',this.position);this.gesture=undefined;this.removeAttribute('data-dragging');
     this.timer=undefined;this.root.removeEventListener('click',this.onClick);
     this.root.removeEventListener('click',this.suppressTouchClick,true);
@@ -276,12 +296,7 @@ export class GamePet extends HTMLElement {
     const beforeLevel=level(this.state);
     const r=interact(this.state,a,Date.now(),this.rules);
     this.state=r.pet;
-    if(r.accepted){
-      if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);
-      this.transientAction=a;
-      this.transient=level(this.state)>beforeLevel?'evolving':a==='play'?'playing':a==='sleep'?undefined:'happy';
-      if(this.transient)this.transientTimer=window.setTimeout(()=>{this.transient=undefined;this.transientAction=undefined;this.render();},2500);
-    }
+    if(r.accepted)this.beginAction(a,beforeLevel);
     this.note=r.accepted?(a==='sleep'?'Bonne nuit !':a==='wake'?'Bonjour !':'Bien joué !'):feedback[r.reason!];
     this.write();this.render();
   };
@@ -290,7 +305,7 @@ export class GamePet extends HTMLElement {
     if(this.preview&&preview==='feeding')return 'happy';
     return isAvatarState(preview)?preview:resolveAvatarState(mood(this.state),this.transient);
   }
-  private applyAvatar(state:AvatarState){
+  private applyAvatar(state:AvatarState,forceLegacy=false){
     const img=this.root.querySelector('img')!,fallback=this.root.querySelector<HTMLElement>('.fallback')!;
     const pack=normalizePack(this.getAttribute('avatar-pack'));
     const style=normalizeStyle(this.getAttribute('avatar-style'));
@@ -310,15 +325,40 @@ export class GamePet extends HTMLElement {
     const badge=this.root.querySelector<HTMLElement>('.state-badge')!;
     let raw:unknown={};try{raw=JSON.parse(this.getAttribute('avatar-states')||'{}');}catch{/* fallback */}
     const candidates=avatarCandidates(normalizeImages(raw,document.baseURI),state,safeImage(this.getAttribute('avatar-url'),document.baseURI));
-    for(const src of [smoothIdle,smoothAction,smoothHome])if(src&&!candidates.includes(src))candidates.push(src);
+    const canvas=this.root.querySelector<HTMLCanvasElement>('.natural-canvas')!;
+    const naturalMotion:HomeMotion|null=home??(motion==='play'?'playing':motion==='breathing'?'sleeping':motion);
+    // The historical comparison is available only in the preview studio.
+    // Normal gameplay always uses full, intact illustrated frames.
+    const comparison=this.preview&&['original','smooth'].includes(this.getAttribute('animation-quality')||'');
+    const useNatural=!forceLegacy&&!comparison&&candidates.length===0&&!!naturalMotion&&!!this.natural;
+    const epoch=this.actionEpoch;
+    if(useNatural&&naturalMotion){
+      const signature=JSON.stringify(['natural',pack,style,naturalMotion,this.transient?epoch:0,this.reducedMotion()]);
+      if(signature===this.avatarSignature)return;
+      this.avatarSignature=signature;const request=++this.imageRequest;
+      if(raster.hidden){fallback.innerHTML=avatarSvg(pack,state);fallback.hidden=false;}
+      // Leave the previous fully drawn image visible during all asynchronous loads.
+      void this.natural!.play(pack,style,naturalMotion,()=>{
+       if(request!==this.imageRequest)return;
+       canvas.hidden=false;img.hidden=true;raster.hidden=false;fallback.hidden=true;badge.hidden=true;
+       raster.style.removeProperty('--pose-posture');scene.dataset.microMotion='natural';
+      },()=>{
+       if(request!==this.imageRequest)return;
+       this.avatarSignature='';this.applyAvatar(state,true);
+      },duration=>{if(request===this.imageRequest)this.finishActionAfter(duration+40,epoch);});
+      return;
+    }
+    this.natural?.stop();canvas.hidden=true;
+    for(const src of comparison&&!forceLegacy?[smoothIdle,smoothAction,smoothHome]:[])if(src&&!candidates.includes(src))candidates.push(src);
     if(idleArt&&!candidates.includes(idleArt))candidates.push(idleArt);
     if(actionArt&&!candidates.includes(actionArt))candidates.push(actionArt);
     if(homeArt&&!candidates.includes(homeArt))candidates.push(homeArt);
     if(atlas&&!candidates.includes(atlas))candidates.push(atlas);
     if(art&&!candidates.includes(art))candidates.push(art);
-    const signature=JSON.stringify([pack,style,state,motion,home,candidates]);
+    const signature=JSON.stringify([pack,style,state,motion,home,candidates,this.transient?epoch:0]);
     if(signature===this.avatarSignature)return;
     this.avatarSignature=signature;
+    if(this.transient)this.finishActionAfter(2500,epoch);
     const request=++this.imageRequest;
     // The fallback SVG is generated exclusively from our own constant shapes, not from user markup.
     fallback.innerHTML=avatarSvg(pack,state);
