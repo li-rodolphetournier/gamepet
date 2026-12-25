@@ -21,7 +21,7 @@ export function createApp(config:Config){
  }
  // CORS is allowlisted; no wildcard credentials.
  app.addHook('onRequest',async(req,reply)=>{
-  const origin=req.headers.origin;if(origin){if(!config.origins?.includes(origin))return reply.code(403).send({error:'Origine non autorisée'});reply.header('Access-Control-Allow-Origin',origin).header('Vary','Origin').header('Access-Control-Allow-Headers','Authorization, Content-Type').header('Access-Control-Allow-Methods','GET,POST,DELETE,OPTIONS');}
+  const origin=req.headers.origin;if(origin){if(!config.origins?.includes(origin)&&!(config.mode==='demo'&&/^(chrome|moz)-extension:\/\/[a-zA-Z0-9-]+$/.test(origin)))return reply.code(403).send({error:'Origine non autorisée'});reply.header('Access-Control-Allow-Origin',origin).header('Vary','Origin').header('Access-Control-Allow-Headers','Authorization, Content-Type').header('Access-Control-Allow-Methods','GET,POST,DELETE,OPTIONS');}
  });
  app.options('/*',async(_req,reply)=>reply.code(204).send());
  app.get('/health',async()=>({ok:true,mode:config.mode}));

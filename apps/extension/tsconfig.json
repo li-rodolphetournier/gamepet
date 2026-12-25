@@ -1,0 +1,1 @@
+{"extends":"./.wxt/tsconfig.json","compilerOptions":{"allowImportingTsExtensions":true,"strict":true,"noUncheckedIndexedAccess":false}}
