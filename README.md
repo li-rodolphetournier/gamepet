@@ -184,3 +184,9 @@ Pour tester le nouveau compagnon indépendamment du GamePet principal, compiler 
 ## GamePet hybride (prototype privé)
 
 Voir [architecture, étapes, tests et démarrage local](docs/hybrid-roadmap.md).
+
+### Disponibilité du catalogue
+
+Depuis la collection, chaque joueur peut masquer/réafficher des animaux ou familles ; ce filtre est enregistré dans son profil. Il n'affecte ni ses compagnons acquis, ni les tirages, ni la boutique.
+
+L'administration (onglet Administration) contrôle les nouvelles éclosions et les offres disponibles. Pour le serveur de production, appliquer la migration Supabase `002_catalog_settings.sql` après la migration des profils, et configurer `GAMEPET_ADMIN_IDS` avec les UUID Supabase des administrateurs autorisés. Pour une démo locale uniquement, `GAMEPET_DEMO_ADMIN=1` autorise les comptes de test à gérer le catalogue. Le serveur vérifie les droits à chaque modification. Les animaux déjà acquis et les paiements de test déjà engagés sont honorés ; Pixel reste le compagnon initial. Un pack contenant un animal désactivé n'est pas proposé, et un œuf sans animal disponible ne dépense aucune pièce ni le droit quotidien.

@@ -1,15 +1,22 @@
 import {mkdir,readFile,writeFile,rename} from 'node:fs/promises';
 import {join} from 'node:path';
-import type {Outcome,Profile} from '../../../packages/economy/src/index.ts';
+import type {Outcome,Profile,CatalogSettings} from '../../../packages/economy/src/index.ts';
 import {createProfile} from '../../../packages/economy/src/index.ts';
 export type Receipt={fingerprint:string;outcome:Outcome};
 export type RecordData={user_id:string;revision:number;profile:Profile;receipts:Record<string,Receipt>};
-export interface Store{load(id:string):Promise<RecordData>;compareAndSet(id:string,revision:number,data:RecordData):Promise<boolean>;remove(id:string):Promise<void>;}
+export interface Store{load(id:string):Promise<RecordData>;compareAndSet(id:string,revision:number,data:RecordData):Promise<boolean>;remove(id:string):Promise<void>;loadCatalogSettings():Promise<CatalogSettings>;saveCatalogSettings(current:CatalogSettings):Promise<CatalogSettings|null>;}
 function initial(id:string):RecordData{return {user_id:id,revision:0,profile:createProfile(Date.now()),receipts:{}};}
 // File store is strictly for the loopback demo, single process, never production.
 export class FileStore implements Store{
  dir:string;queue=Promise.resolve();constructor(dir:string){this.dir=dir;}
  private run<T>(fn:()=>Promise<T>):Promise<T>{const r=this.queue.then(fn,fn);this.queue=r.then(()=>{},()=>{});return r;}
+ private async readCatalog():Promise<CatalogSettings>{try{return JSON.parse(await readFile(join(this.dir,'catalog-settings.json'),'utf8'));}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;return {revision:0,disabled:[]};}}
+ loadCatalogSettings(){return this.run(()=>this.readCatalog());}
+ saveCatalogSettings(current:CatalogSettings){return this.run(async()=>{
+  const existing=await this.readCatalog();if(current.revision!==existing.revision)return null;
+  const next={revision:current.revision+1,disabled:current.disabled};await mkdir(this.dir,{recursive:true});
+  const file=join(this.dir,'catalog-settings.json');await writeFile(file+'.tmp',JSON.stringify(next),{mode:0o600});await rename(file+'.tmp',file);return next;
+ });}
  private path(id:string){if(!/^[a-f0-9-]{36}$/.test(id))throw new Error('Invalid ID');return join(this.dir,id+'.json');}
  private async read(id:string):Promise<RecordData>{try{return JSON.parse(await readFile(this.path(id),'utf8'));}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;return initial(id);}}
  load(id:string){return this.run(()=>this.read(id));}
@@ -18,9 +25,13 @@ export class FileStore implements Store{
 }
 export class SupabaseStore implements Store{
  base:string;key:string;constructor(base:string,key:string){this.base=base.replace(/\/$/,'');this.key=key;}
- private async request(path:string,method='GET',body?:unknown,prefer?:string){
-  const res=await fetch(this.base+'/rest/v1/gamepet_profiles'+path,{method,headers:{apikey:this.key,Authorization:'Bearer '+this.key,'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})},...(body?{body:JSON.stringify(body)}:{})});
+ private async request(path:string,method='GET',body?:unknown,prefer?:string,table='gamepet_profiles'){
+  const res=await fetch(this.base+'/rest/v1/'+table+path,{method,headers:{apikey:this.key,Authorization:'Bearer '+this.key,'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})},...(body?{body:JSON.stringify(body)}:{})});
   if(!res.ok)throw new Error('Database access failed: '+res.status);return res.status===204?[]:await res.json();
+ }
+ async loadCatalogSettings():Promise<CatalogSettings>{const rows=await this.request('?id=eq.catalog&select=revision,disabled','GET',undefined,undefined,'gamepet_catalog_settings');if(rows.length!==1)throw new Error('Catalog settings unavailable');return rows[0];}
+ async saveCatalogSettings(current:CatalogSettings):Promise<CatalogSettings|null>{
+  const next={revision:current.revision+1,disabled:current.disabled};const rows=await this.request('?id=eq.catalog&revision=eq.'+current.revision,'PATCH',next,'return=representation','gamepet_catalog_settings');return rows.length===1?next:null;
  }
  async load(id:string){let rows=await this.request('?user_id=eq.'+encodeURIComponent(id));if(!rows.length){await this.request('?on_conflict=user_id','POST',initial(id),'resolution=ignore-duplicates,return=minimal');rows=await this.request('?user_id=eq.'+encodeURIComponent(id));}if(rows.length!==1)throw new Error('Profile unavailable');return rows[0] as RecordData;}
  async compareAndSet(id:string,revision:number,data:RecordData){const rows=await this.request('?user_id=eq.'+encodeURIComponent(id)+'&revision=eq.'+revision,'PATCH',{revision:data.revision,profile:data.profile,receipts:data.receipts,updated_at:new Date().toISOString()},'return=representation');return rows.length===1;}

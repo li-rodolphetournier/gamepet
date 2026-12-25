@@ -1,10 +1,10 @@
 import Fastify,{type FastifyRequest} from 'fastify';
 import {createHmac,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
-import {CATALOG,ODDS,PRICES,PRODUCTS,REWARDS,GameError,transition,validateCommand,utcDay} from '../../../packages/economy/src/index.ts';
+import {CATALOG,catalogOdds,PRICES,availableProducts,REWARDS,validateCatalogSettings,GameError,transition,validateCommand,utcDay} from '../../../packages/economy/src/index.ts';
 import {advance} from '../../../packages/core/src/engine.ts';
 import type {Store} from './store.ts';
 import {createStripe,makeTestCheckout,fulfillTestSession,lookupProduct,type StripeConfig} from './stripe-test.ts';
-export type Config={mode:'demo'|'production';store:Store;demoSecret?:string;supabaseUrl?:string;supabaseAnonKey?:string;origins?:string[];partners?:Record<string,string>;stripeTest?:StripeConfig};
+export type Config={mode:'demo'|'production';store:Store;demoSecret?:string;supabaseUrl?:string;supabaseAnonKey?:string;origins?:string[];partners?:Record<string,string>;stripeTest?:StripeConfig;adminIds?:string[];demoAdmin?:boolean};
 const sites={gamefr:['visit','read'],onegame:['vote'],gamertoollab:['tool'],battlergame:['battle'],gamepet:['mission']} as const;
 const safeEqual=(a:string,b:string)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -21,19 +21,28 @@ export function createApp(config:Config){
   const response=await fetch(config.supabaseUrl!.replace(/\/$/,'')+'/auth/v1/user',{headers:{apikey:config.supabaseAnonKey!,Authorization:'Bearer '+token}});
   if(!response.ok)return null;const user=await response.json();return typeof user.id==='string'&&uuid.test(user.id)?user.id:null;
  }
+ const canManage=(id:string)=>config.mode==='demo'&&config.demoAdmin===true||config.adminIds?.includes(id)===true;
  // CORS is allowlisted; no wildcard credentials.
  app.addHook('onRequest',async(req,reply)=>{
   const origin=req.headers.origin;if(origin){if(!config.origins?.includes(origin)&&!(config.mode==='demo'&&/^(chrome|moz)-extension:\/\/[a-zA-Z0-9-]+$/.test(origin)))return reply.code(403).send({error:'Origine non autorisée'});reply.header('Access-Control-Allow-Origin',origin).header('Vary','Origin').header('Access-Control-Allow-Headers','Authorization, Content-Type').header('Access-Control-Allow-Methods','GET,POST,DELETE,OPTIONS');}
  });
  app.options('/*',async(_req,reply)=>reply.code(204).send());
  app.get('/health',async()=>({ok:true,mode:config.mode}));
- app.get('/v1/catalog',async()=>({animals:CATALOG,odds:ODDS,prices:PRICES,rewards:REWARDS,products:PRODUCTS,paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'}));
+ app.get('/v1/catalog',async()=>{const {disabled}=await config.store.loadCatalogSettings();return {animals:CATALOG.filter(p=>!disabled.includes(p.id)),odds:catalogOdds(disabled),prices:PRICES,rewards:REWARDS,products:availableProducts(disabled),paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'};});
+ app.get('/v1/catalog/settings',async()=>config.store.loadCatalogSettings());
+ app.get('/v1/catalog/permissions',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});return {canManage:canManage(id)};});
+ app.post('/v1/catalog/settings',async(req,reply)=>{
+  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id))return reply.code(403).send({error:'Administration requise'});
+  try{const settings=validateCatalogSettings(req.body);const next=await config.store.saveCatalogSettings(settings);if(!next)return reply.code(409).send({error:'Les réglages ont changé. Réessaie.'});return next;}
+  catch(e){if(e instanceof GameError)return reply.code(400).send({error:e.message});throw e;}
+ });
  if(config.mode==='demo')app.post('/v1/demo/session',async()=>{const id=randomUUID();return {token:demoToken(id),userId:id};});
  if(stripe&&config.stripeTest){
   app.post('/v1/checkout-test',async(req,reply)=>{
     const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});
     const payload=req.body as Record<string,unknown>|null;
     if(!payload||typeof payload.productId!=='string'||!lookupProduct(payload.productId)||typeof payload.requestId!=='string'||!uuid.test(payload.requestId))return reply.code(400).send({error:'Produit ou commande invalide'});
+    const {disabled}=await config.store.loadCatalogSettings();if(!availableProducts(disabled).some(p=>p.id===payload.productId))return reply.code(409).send({error:'Produit temporairement indisponible'});
     const session=await makeTestCheckout(stripe,config.stripeTest!,id,payload.productId,payload.requestId);
     return {url:session.url,mode:'test'};
   });
@@ -70,7 +79,7 @@ export function createApp(config:Config){
    for(let i=0;i<8;i++){
     const current=await config.store.load(id);const previous=current.receipts[body.requestId];
     if(previous){if(previous.fingerprint!==fingerprint)return reply.code(409).send({error:'Identifiant déjà utilisé'});return previous.outcome;}
-    const outcome=transition(current.profile,command,now,()=>draw);
+    const {disabled}=await config.store.loadCatalogSettings();const outcome=transition(current.profile,command,now,()=>draw,disabled);
     const next={user_id:id,revision:current.revision+1,profile:outcome.profile,receipts:{...current.receipts,[body.requestId]:{fingerprint,outcome}}};
     if(await config.store.compareAndSet(id,current.revision,next))return outcome;
    }

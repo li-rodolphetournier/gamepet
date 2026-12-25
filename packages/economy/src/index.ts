@@ -6,15 +6,22 @@ export const PRICES:Record<Rarity,number>={common:150,rare:500,epic:1500,legenda
 export const DUPLICATE_COINS:Record<Rarity,number>={common:25,rare:100,epic:300,legendary:1000};
 const special:Partial<Record<PackId,Rarity>>={dragon:'legendary',unicorn:'legendary',trex:'legendary','snowy-owl':'epic','red-panda':'epic',panda:'epic',axolotl:'epic',tardigrade:'epic',giraffe:'rare',gorilla:'rare',lion:'rare',panther:'rare',eagle:'rare',peacock:'rare',shark:'rare',alligator:'rare',velociraptor:'rare',ankylosaurus:'epic',diplodocus:'epic',stegosaurus:'epic','flask-blue':'rare','flask-purple':'rare',ermine:'rare',meerkat:'rare'};
 export const CATALOG=PACKS.map(p=>({...p,rarity:special[p.id]||'common' as Rarity}));
-export function pool(rarity:Rarity){return CATALOG.filter(x=>x.rarity===rarity);}
-export const ODDS=Object.fromEntries(RARITIES.map(r=>[r,pool(r).map(p=>({animal:p.id,probability:1/pool(r).length}))]));
+export function pool(rarity:Rarity,disabled:readonly PackId[]=[]){return CATALOG.filter(x=>x.rarity===rarity&&!disabled.includes(x.id));}
+export function normalizeSelection(raw:unknown):PackId[]{
+ if(!Array.isArray(raw)||raw.length>CATALOG.length||raw.some(id=>!CATALOG.some(p=>p.id===id)))throw new GameError('invalid','Liste de compagnons invalide');
+ return CATALOG.filter(p=>raw.includes(p.id)).map(p=>p.id);
+}
+export function catalogOdds(disabled:readonly PackId[]=[]):Record<Rarity,{animal:PackId;probability:number}[]>{
+ return Object.fromEntries(RARITIES.map(r=>{const choices=pool(r,disabled);return [r,choices.map(p=>({animal:p.id,probability:1/choices.length}))];})) as Record<Rarity,{animal:PackId;probability:number}[]>;
+}
+export const ODDS=catalogOdds();
 export const REWARDS={login:{coins:10,cap:1},visit:{coins:10,cap:1},read:{coins:10,cap:3},vote:{coins:25,cap:1},tool:{coins:15,cap:3},mission:{coins:20,cap:1},battle:{coins:20,cap:3}} as const;
 export type Reward=keyof typeof REWARDS;
 export type AnimalStyle='vector'|'realistic'|'manga'|'cartoon';
-export type Profile={revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
+export type Profile={hiddenAnimals?:PackId[];revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
 export function createProfile(now:number):Profile{return {revision:0,coins:0,owned:['pixel'],selected:'pixel',style:'cartoon',pet:createPet('Pixel',now),lastDay:'',streak:0,whiteDay:'',rewardDay:'',rewards:{}};}
 export const utcDay=(now:number)=>new Date(now).toISOString().slice(0,10);
-export type Command={type:'login'}|{type:'white'}|{type:'egg';rarity:Rarity}|{type:'reward';reward:Reward;eventId:string}|{type:'select';animal:PackId;style:AnimalStyle}|{type:'care';action:Action};
+export type Command={type:'filters';hidden:PackId[]}|{type:'login'}|{type:'white'}|{type:'egg';rarity:Rarity}|{type:'reward';reward:Reward;eventId:string}|{type:'select';animal:PackId;style:AnimalStyle}|{type:'care';action:Action};
 export type Outcome={profile:Profile;message:string;hatch?:{animal:PackId;rarity:Rarity;duplicate:boolean;compensation:number}};
 export class GameError extends Error{code:string;constructor(code:string,message:string){super(message);this.code=code;}}
 const styles:AnimalStyle[]=['vector','realistic','manga','cartoon'];
@@ -24,6 +31,7 @@ export function validateCommand(raw:unknown):Command{
  const r=raw as Record<string,unknown>;
  switch(r.type){
  case 'login':case 'white':return {type:r.type};
+ case 'filters':return {type:'filters',hidden:normalizeSelection(r.hidden)};
  case 'egg':if(RARITIES.includes(r.rarity as Rarity))return {type:'egg',rarity:r.rarity as Rarity};break;
  case 'reward':if(typeof r.reward==='string'&&Object.hasOwn(REWARDS,r.reward)&&typeof r.eventId==='string'&&/^[a-zA-Z0-9:_-]{1,128}$/.test(r.eventId))return {type:'reward',reward:r.reward as Reward,eventId:r.eventId};break;
  case 'select':if(CATALOG.some(p=>p.id===r.animal)&&styles.includes(r.style as AnimalStyle))return {type:'select',animal:r.animal as PackId,style:r.style as AnimalStyle};break;
@@ -31,7 +39,7 @@ export function validateCommand(raw:unknown):Command{
  }
  throw new GameError('invalid','Commande invalide');
 }
-export function transition(input:Profile,command:Command,now:number,random:()=>number):Outcome{
+export function transition(input:Profile,command:Command,now:number,random:()=>number,disabled:readonly PackId[]=[]):Outcome{
  const p=structuredClone(input);const day=utcDay(now);p.pet=advance(p.pet,now);
  if(p.rewardDay!==day){p.rewardDay=day;p.rewards={};}
  let message='';let hatch:Outcome['hatch'];
@@ -42,7 +50,7 @@ export function transition(input:Profile,command:Command,now:number,random:()=>n
  }
  function open(rarity:Rarity,cost:number){
   if(p.coins<cost)throw new GameError('coins','PetCoins insuffisants');
-  const choices=pool(rarity);const n=random();
+  const choices=pool(rarity,disabled);if(!choices.length)throw new GameError('unavailable','Cet œuf est temporairement indisponible');const n=random();
   if(!Number.isFinite(n)||n<0||n>=1)throw new Error('Random out of bounds');
   p.coins-=cost;const animal=choices[Math.floor(n*choices.length)].id;
   const duplicate=p.owned.includes(animal);const compensation=duplicate?DUPLICATE_COINS[rarity]:0;
@@ -50,6 +58,7 @@ export function transition(input:Profile,command:Command,now:number,random:()=>n
   hatch={animal,rarity,duplicate,compensation};message=duplicate?'Doublon : +'+compensation+' PetCoins':'Nouveau compagnon !';
  }
  switch(command.type){
+ case 'filters':p.hiddenAnimals=normalizeSelection(command.hidden);message='Filtres enregistrés';break;
  case 'login':{
   if(p.lastDay===day)throw new GameError('cap','Connexion quotidienne déjà récompensée');
   p.streak=p.lastDay===utcDay(now-86_400_000)?p.streak+1:1;
@@ -74,3 +83,12 @@ export const PRODUCTS=[
  {id:'theme-savanna',name:'Collection savane',price:1299,animals:['lion','giraffe','gorilla','panther','meerkat'] as PackId[]},
  {id:'collection-all',name:'Collection complète (47 animaux)',price:2499,animals:CATALOG.map(p=>p.id)}
 ];
+
+export function availableProducts(disabled:readonly PackId[]=[]){return PRODUCTS.filter(p=>p.animals.every(id=>!disabled.includes(id)));}
+export type CatalogSettings={revision:number;disabled:PackId[]};
+export function validateCatalogSettings(raw:unknown):CatalogSettings{
+ if(!raw||typeof raw!=='object')throw new GameError('invalid','Réglages invalides');
+ const r=raw as Record<string,unknown>;
+ if(!Number.isSafeInteger(r.revision)||Number(r.revision)<0)throw new GameError('invalid','Version invalide');
+ return {revision:Number(r.revision),disabled:normalizeSelection(r.disabled)};
+}

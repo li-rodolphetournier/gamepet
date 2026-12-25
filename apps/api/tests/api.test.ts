@@ -6,6 +6,8 @@ import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {createApp} from '../src/app.ts';
 import {FileStore} from '../src/store.ts';
+import type {Command} from '../../../packages/economy/src/index.ts';
+import type {PackId} from '../../../packages/core/src/catalog.ts';
 test('demo API: isolated profiles, concurrent retry, one daily award, persistence and deletion',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'gamepet-'));const app=createApp({mode:'demo',store:new FileStore(dir),demoSecret:'test-only'});
  try{
@@ -46,5 +48,34 @@ test('a verified partner event grants only the assigned activity, not ad clicks;
   assert.equal((await app.inject({method:'POST',url:'/v1/command',headers,payload:{...payload,requestId:randomUUID()}})).statusCode,409);
   assert.equal((await app.inject({method:'POST',url:'/v1/command',headers,payload:{...payload,requestId:randomUUID(),command:{type:'reward',reward:'vote',eventId:'article42'}}})).statusCode,403);
   assert.equal((await app.inject({method:'POST',url:'/v1/command',headers:{...headers,origin:'https://evil.example'},payload})).statusCode,403);
+ }finally{globalThis.fetch=original;await app.close();await rm(dir,{recursive:true,force:true});}
+});
+
+test('catalog administration requires role; settings persist globally, filters stay personal, acquisition uses active pool',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'gamepet-catalog-'));const original=globalThis.fetch;
+ const admin='c895fca1-e8b2-42d7-8abc-03f2f879f92a',player='85d1f39f-7c51-46d8-9d26-07a0d4f0e2d2';
+ globalThis.fetch=async(_url,options)=>new Response(JSON.stringify({id:new Headers(options?.headers).get('authorization')==='Bearer admin'?admin:player}),{status:200});
+ const store=new FileStore(dir),app=createApp({mode:'production',store,supabaseUrl:'https://example.invalid',supabaseAnonKey:'test',adminIds:[admin]});
+ try{
+  const catalog=(await app.inject({url:'/v1/catalog'})).json() as {animals:{id:PackId;rarity:string}[]};
+  const common=catalog.animals.filter(p=>p.rarity==='common').map(p=>p.id);
+  const a={authorization:'Bearer admin'},p={authorization:'Bearer player'};
+  const change=(headers:Record<string,string>,payload:unknown)=>app.inject({method:'POST',url:'/v1/catalog/settings',headers,payload:payload as Record<string,unknown>});
+  assert.equal((await change({}, {revision:0,disabled:[]})).statusCode,401);
+  assert.equal((await change(p,{revision:0,disabled:common})).statusCode,403);
+  assert.equal((await change(a,{revision:0,disabled:['nope']})).statusCode,400);
+  assert.equal((await change(a,{revision:0,disabled:common})).statusCode,200);
+  assert.equal((await change(a,{revision:0,disabled:[]})).statusCode,409);
+  const stored=await new FileStore(dir).loadCatalogSettings();assert.equal(stored.revision,1);assert.equal(stored.disabled.length,common.length);
+  const filtered=(await app.inject({url:'/v1/catalog'})).json() as {odds:{common:unknown[]};products:{animals:PackId[]}[]};assert.deepEqual(filtered.odds.common,[]);assert.ok(filtered.products.every(p=>p.animals.every(id=>!common.includes(id))));
+  const cmd=(command:Command)=>app.inject({method:'POST',url:'/v1/command',headers:p,payload:{requestId:randomUUID(),command}});
+  assert.equal((await cmd({type:'white'})).statusCode,409);
+  assert.equal((await store.load(player)).profile.whiteDay,'');
+  assert.equal((await cmd({type:'filters',hidden:['dog']})).statusCode,200);
+  assert.deepEqual((await store.load(player)).profile.hiddenAnimals,['dog']);
+  assert.deepEqual((await store.load(admin)).profile.hiddenAnimals,undefined);
+  assert.equal((await cmd({type:'select',animal:'pixel',style:'cartoon'})).statusCode,200);
+  assert.equal((await change(a,{revision:1,disabled:common.filter(id=>id!=='dog')})).statusCode,200);
+  const opened=await cmd({type:'white'});assert.equal(opened.statusCode,200);assert.equal(opened.json().hatch.animal,'dog');assert.ok(opened.json().profile.owned.includes('dog'));
  }finally{globalThis.fetch=original;await app.close();await rm(dir,{recursive:true,force:true});}
 });
