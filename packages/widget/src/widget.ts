@@ -89,6 +89,33 @@ export class GamePet extends HTMLElement {
   private rules:Partial<Rules>={};
   private timer?:number;
   private storageAvailable=true;
+  private remote?:{load:()=>Promise<PetState>;act:(action:Action)=>Promise<{pet:PetState;accepted:boolean}>};
+  private remoteBusy=false;
+  /** Attach an authenticated controller before mounting; never write remote state to localStorage. */
+  public connectController(controller:{load:()=>Promise<PetState>;act:(action:Action)=>Promise<{pet:PetState;accepted:boolean}>}){
+    this.remote=controller;
+    if(this.isConnected)void this.refreshRemote();
+  }
+  private async refreshRemote(){
+    if(!this.remote||this.remoteBusy)return;
+    this.remoteBusy=true;
+    try{const state=restorePet(await this.remote.load());if(state&&this.isConnected){this.state=state;this.note='Compte synchronisé';this.render();}}
+    catch{if(this.isConnected){this.note='Synchronisation indisponible';this.render();}}
+    finally{this.remoteBusy=false;}
+  }
+  private async actRemote(a:Action){
+    if(!this.remote||this.remoteBusy)return;
+    this.remoteBusy=true;
+    try{
+      const before=level(this.state);const result=await this.remote.act(a);const next=restorePet(result.pet);
+      if(!next)throw new Error('Invalid remote state');if(!this.isConnected)return;
+      this.state=next;
+      if(result.accepted){if(this.transientTimer!==undefined)window.clearTimeout(this.transientTimer);this.transientAction=a;this.transient=level(next)>before?'evolving':a==='play'?'playing':a==='sleep'?undefined:'happy';if(this.transient)this.transientTimer=window.setTimeout(()=>{this.transient=undefined;this.transientAction=undefined;this.render();},2500);}
+      this.note=result.accepted?'Action synchronisée':'Action non disponible';this.render();
+    }catch{if(this.isConnected){this.note='Synchronisation indisponible';this.render();}}
+    finally{this.remoteBusy=false;}
+  }
+
   private note='';
   private transient?:AvatarState;
   private transientAction?:Action;
@@ -220,7 +247,7 @@ export class GamePet extends HTMLElement {
     this.avatarSignature='';
     this.render();
     this.initFloating();
-    this.timer=window.setInterval(()=>{if(!document.hidden)this.refresh();},60_000);
+    this.timer=window.setInterval(()=>{if(!document.hidden)this.refresh();},60_000);if(this.remote)void this.refreshRemote();
   }
   static get observedAttributes(){return ['avatar-url','avatar-pack','avatar-style','avatar-states','preview-mood','allow-preview-motion','animation-quality'];}
   attributeChangedCallback(name:string){if(name==='allow-preview-motion')return;if(this.isConnected&&this.root.querySelector('img')){this.avatarSignature='';this.render();}}
@@ -236,15 +263,15 @@ export class GamePet extends HTMLElement {
     this.touchTap=undefined;this.lastTouch=undefined;
     window.removeEventListener('storage',this.onStorage);document.removeEventListener('visibilitychange',this.onVisibility);
   }
-  private read():PetState|null{if(this.preview)return null;try{const v=localStorage.getItem(this.key);return v?restorePet(JSON.parse(v)):null;}catch{this.storageAvailable=false;return null;}}
-  private write(){if(this.preview)return;try{localStorage.setItem(this.key,JSON.stringify(this.state));}catch{this.storageAvailable=false;}}
-  private refresh(){const stored=this.read();if(stored&&stored.updatedAt>=this.state.updatedAt)this.state=stored;this.state=advance(this.state,Date.now(),this.rules);this.write();this.render();}
+  private read():PetState|null{if(this.preview||this.remote)return null;try{const v=localStorage.getItem(this.key);return v?restorePet(JSON.parse(v)):null;}catch{this.storageAvailable=false;return null;}}
+  private write(){if(this.preview||this.remote)return;try{localStorage.setItem(this.key,JSON.stringify(this.state));}catch{this.storageAvailable=false;}}
+  private refresh(){if(this.remote){void this.refreshRemote();return;}const stored=this.read();if(stored&&stored.updatedAt>=this.state.updatedAt)this.state=stored;this.state=advance(this.state,Date.now(),this.rules);this.write();this.render();}
   private onVisibility=()=>{this.toggleAttribute('data-motion-paused',document.hidden);if(!document.hidden)this.refresh();};
   private onStorage=(e:StorageEvent)=>{if(e.key===this.key){const s=this.read();if(s&&s.updatedAt>=this.state.updatedAt){this.state=s;this.render();}}};
   private onClick=(e:Event)=>{
     const target=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button[data-action]'):null;
     if(!target||target.disabled)return;
-    const a=target.dataset.action as Action;if(!actions.some(([x])=>x===a))return;
+    const a=target.dataset.action as Action;if(!actions.some(([x])=>x===a))return;if(this.remote){void this.actRemote(a);return;}
     const stored=this.read();if(stored&&stored.updatedAt>=this.state.updatedAt)this.state=stored;
     const beforeLevel=level(this.state);
     const r=interact(this.state,a,Date.now(),this.rules);
@@ -339,7 +366,7 @@ export class GamePet extends HTMLElement {
       b.disabled=this.state.sleeping&&a!=='wake';
     }
     this.root.querySelector('.note')!.textContent=this.note||'Prends soin de ton petit compagnon.';
-    this.root.querySelector('.save')!.textContent=this.preview?'Aperçu · aucune progression enregistrée':this.storageAvailable?'Sauvegarde locale · pas de compte':'Sauvegarde indisponible sur ce navigateur';
+    this.root.querySelector('.save')!.textContent=this.remote?'Compte synchronisé':this.preview?'Aperçu · aucune progression enregistrée':this.storageAvailable?'Sauvegarde locale · pas de compte':'Sauvegarde indisponible sur ce navigateur';
   }
 }
 if(!customElements.get('game-pet'))customElements.define('game-pet',GamePet);

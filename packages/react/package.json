@@ -1,0 +1,1 @@
+{"name":"@gamepet/react","version":"0.1.0","private":true,"type":"module","exports":{".":"./src/index.tsx"},"peerDependencies":{"react":"^19.0.0"},"dependencies":{"@gamepet/sdk":"workspace:*","@gamepet/core":"workspace:*"}}

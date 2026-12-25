@@ -9,3 +9,7 @@ dist/
 .output/
 .wxt/
 .gamepet-data/
+
+apps/web/public/widget/
+apps/web/next-env.d.ts
+*.tsbuildinfo

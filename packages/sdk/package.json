@@ -1,0 +1,15 @@
+{
+  "name": "@gamepet/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
+  },
+  "dependencies": {
+    "@gamepet/core": "workspace:*",
+    "@gamepet/economy": "workspace:*",
+    "@gamepet/widget": "workspace:*"
+  }
+}
