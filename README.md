@@ -198,3 +198,7 @@ La lecture normale ne déforme plus la silhouette pour calculer des images entre
 ### Extension marine et studio administrateur
 
 Le catalogue comprend désormais 51 compagnons (5 marins : requin, poisson-clown, poisson-perroquet, rascasse, dauphin). Les quatre nouvelles espèces disposent chacune des quatre styles et de dix mouvements, avec 30 illustrations originales par style (480 nouvelles cellules au total). Les planches sont découpées avec un seul facteur d'échelle par variante et sans déformation ; les routes de transition naturelles ont été recalculées pour les 204 variantes. Le studio de test de l'administration permet de choisir n'importe quel compagnon, style et animation sans consommer de PetCoins ou modifier la collection. Le mode automatique permet de tester les vrais boutons et les transitions. URL directe du tableau de bord : `?studio=1` (compte administrateur).
+
+### Extension terrestre : corgi, léopard, éléphant et tarentule
+
+55 compagnons, 10 familles et 2 200 séquences d'animation. Le corgi rejoint les animaux de la maison, le léopard et l'éléphant les animaux sauvages, et la tarentule les petites créatures. Chaque nouvelle espèce possède quatre styles, dix mouvements et trois poses dessinées par mouvement (480 nouveaux dessins). Les atlas RGBA sont issus de planches indépendantes et conservent une échelle uniforme par style, sans interpolation ni étirement. Le registre de provenance est dans \`artwork/illustrated-motion.json\` ; le lecteur naturel utilise les poses entières pour les transitions.

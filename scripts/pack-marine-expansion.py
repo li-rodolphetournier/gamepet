@@ -1,4 +1,4 @@
-"""Pack the independently generated marine 6×5 sheets.
+"""Pack independently generated 6×5 sheets.
 One shared uniform scale per sheet; preserve cell-relative coordinates, alpha, and pose differences.
 No artificial warping, morphing or per-frame stretching.
 Usage: python scripts/pack-marine-expansion.py <map.json> <source-dir>
@@ -16,7 +16,7 @@ sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 M=['idle','happy','eat','playing','sleeping','hungry','dirty','sick','tired','evolving']
 def pack(source,pet,style):
  sheet=Image.open(source).convert('RGBA');orig=np.asarray(sheet.getchannel('A'))
- floor=125 if pet=='dolphin' and style=='cartoon' and (orig<20).mean()<.15 else 15
+ floor=125 if (orig<20).mean()<.15 else 15
  alpha=np.clip((orig.astype(np.float32)-floor)*255/(245-floor),0,255).astype(np.uint8)
  sheet.putalpha(Image.fromarray(alpha))
  assert (alpha==0).mean()>.15 and alpha.max()==255,(pet,style,'bad transparency')
@@ -57,7 +57,8 @@ def main():
  mapping=json.loads(Path(sys.argv[1]).read_text());source_dir=Path(sys.argv[2])
  meta_path=ROOT/'artwork/illustrated-motion.json';meta=json.loads(meta_path.read_text())
  for pet,styles in mapping.items():
-  target=meta['pets'].setdefault(pet,{'category':'marine','styles':{}})
+  category={'corgi':'home','leopard':'wild','elephant':'wild','tarantula':'mini'}.get(pet,'marine')
+  target=meta['pets'].setdefault(pet,{'category':category,'styles':{}})
   for style,prefix in styles.items():
    source=next(source_dir.glob('exec-'+prefix+'*'))
    target['styles'][style]=pack(source,pet,style)

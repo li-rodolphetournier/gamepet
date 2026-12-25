@@ -11,6 +11,7 @@ export const PACKS=[
  {id:'capybara',name:'Capybara',description:'Compagnon zen au bord de l’eau',accent:'#b37a48'},
  {id:'cat',name:'Chat',description:'Petit félin curieux',accent:'#e8a34f'},
  {id:'dog',name:'Chien',description:'Fidèle compagnon joueur',accent:'#bf8849'},
+ {id:'corgi',name:'Corgi',description:'Petit chien aux grandes oreilles et aux pattes courtes',accent:'#d99550'},
  {id:'horse',name:'Cheval',description:'Poulain des grands espaces',accent:'#b87e58'},
  {id:'tortoise',name:'Tortue',description:'Exploratrice tranquille',accent:'#69994c'},
  {id:'shark',name:'Requin',description:'Petit nageur des océans',accent:'#6797b7'},
@@ -38,6 +39,8 @@ export const PACKS=[
  {id:'panda',name:'Panda géant',description:'Doux amateur de bambou',accent:'#708c7c'},
  {id:'red-panda',name:'Panda roux',description:'Petit grimpeur des forêts de bambous',accent:'#d87a43'},
  {id:'panther',name:'Panthère',description:'Félin aux reflets sombres',accent:'#626575'},
+ {id:'leopard',name:'Léopard',description:'Félin agile au pelage doré à rosettes',accent:'#d7a24f'},
+ {id:'elephant',name:'Éléphant',description:'Gentil géant aux grandes oreilles et à la trompe curieuse',accent:'#8f9db3'},
  {id:'giraffe',name:'Girafe',description:'Curieuse au long cou',accent:'#e0b56d'},
  {id:'gorilla',name:'Gorille',description:'Gentil géant des forêts',accent:'#77727e'},
  {id:'python',name:'Python',description:'Serpent aux écailles dorées',accent:'#c6a463'},
@@ -52,19 +55,20 @@ export const PACKS=[
  {id:'ant',name:'Fourmi',description:'Petite travailleuse courageuse',accent:'#c27f5c'},
  {id:'butterfly',name:'Papillon',description:'Ailes colorées et légères',accent:'#eda64e'},
  {id:'ladybug',name:'Coccinelle',description:'Petit porte-bonheur à pois',accent:'#e67569'},
+ {id:'tarantula',name:'Tarentule',description:'Arachnide velu aux genoux orange',accent:'#b56b46'},
  {id:'spider',name:'Araignée',description:'Petite sauteuse aux huit pattes',accent:'#8b8298'},
 ] as const;
 export type PackId=typeof PACKS[number]['id'];
 // Display families, independent of style and stored pack IDs.
 export const PACK_CATEGORIES=[
- {id:'home',name:'Animaux de la maison',packs:['cat', 'dog', 'hamster', 'mouse', 'rat']},
+ {id:'home',name:'Animaux de la maison',packs:['cat', 'dog', 'corgi', 'hamster', 'mouse', 'rat']},
  {id:'farm',name:'Animaux de la ferme',packs:['horse', 'pig']},
- {id:'wild',name:'Animaux sauvages',packs:['bear', 'boar', 'capybara', 'ermine', 'fox', 'giraffe', 'gorilla', 'lemming', 'lion', 'meerkat', 'panda', 'panther', 'raccoon', 'red-panda']},
+ {id:'wild',name:'Animaux sauvages',packs:['bear', 'boar', 'capybara', 'ermine', 'fox', 'giraffe', 'gorilla', 'lemming', 'lion', 'leopard', 'elephant', 'meerkat', 'panda', 'panther', 'raccoon', 'red-panda']},
  {id:'birds',name:'Oiseaux',packs:['eagle', 'owl', 'snowy-owl', 'parrot', 'peacock']},
  {id:'marine',name:'Animaux marins',packs:['shark','clownfish','parrotfish','scorpionfish','dolphin']},
  {id:'reptiles',name:'Reptiles et amphibiens',packs:['alligator', 'axolotl', 'python', 'tortoise']},
  {id:'prehistoric',name:'Animaux préhistoriques',packs:['ankylosaurus', 'diplodocus', 'stegosaurus', 'trex', 'velociraptor']},
- {id:'mini',name:'Petites créatures',packs:['spider', 'snail', 'ant', 'ladybug', 'butterfly', 'tardigrade']},
+ {id:'mini',name:'Petites créatures',packs:['spider', 'tarantula', 'snail', 'ant', 'ladybug', 'butterfly', 'tardigrade']},
  {id:'fantasy',name:'Créatures fantastiques',packs:['dragon', 'unicorn']},
  {id:'original',name:'Mascottes originales',packs:['flask-blue', 'flask-purple', 'pixel']},
 ] as const satisfies readonly {id:string;name:string;packs:readonly PackId[]}[];

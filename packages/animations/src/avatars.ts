@@ -126,7 +126,7 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
   body=body.replace('M32 46L24 20M51 45L60 20',`M32 46L${24+frame*2} ${20-frame*2}M51 45L${60-frame*2} ${20-frame*2}`);
   body=body.replace(/<ellipse cx="24" cy="18"/,`<ellipse cx="${24+frame*2}" cy="${18-frame*2}"`).replace(/<ellipse cx="60" cy="18"/,`<ellipse cx="${60-frame*2}" cy="${18-frame*2}"`);
  }
- if(pack==='ant'||pack==='ladybug'||pack==='spider'){
+ if(pack==='ant'||pack==='ladybug'||pack==='spider'||pack==='tarantula'){
   if(motion==='playing'||motion==='happy'||motion==='idle'){
    const f=[0,3,-2][frame];
    body=body.replace(/M46 (\d+)Q20 (\d+) 11 (\d+)M94 (\d+)Q120 (\d+) 129 (\d+)/g,(_,a,b,c,d,e,g)=>`M46 ${a}Q20 ${Number(b)+f} 11 ${Number(c)-f}M94 ${d}Q120 ${Number(e)-f} 129 ${Number(g)+f}`);
@@ -139,6 +139,9 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
   if(pack==='snail')expand(79,114,52,15);
   if(pack==='ant')expand(70,108,27,29);
   if(pack==='spider')expand(70,99,36,33);
+  if(pack==='corgi')expand(70,105,43,23);
+  if(pack==='tarantula')expand(70,105,35,30);
+  if(pack==='elephant')expand(70,111,37,22);
   if(pack==='butterfly')expand(70,90,13,38);
   if(pack==='pixel')expand(70,106,33,18);
   if(pack==='dragon'){expand(70,108,33,25);expand(70,112,22,15)}
@@ -208,7 +211,7 @@ export function homeVectorFrameSvg(pack:PackId,motion:import('./home-animation.t
    tired:'<path d="M122 11Q109 25 124 35Q100 34 104 16Q110 4 122 11" fill="#f3c554"/>',
    evolving:`<g fill="#ffcc57" opacity="${[.55,1,.8][frame]}" transform="translate(${frame-1} ${-frame*2})"><path d="M14 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M123 8l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M128 100l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>`
  };
- const groundedRest=['shark','clownfish','parrotfish','scorpionfish','dolphin','tortoise','python','alligator','axolotl','ankylosaurus','diplodocus','stegosaurus','trex','velociraptor','snail','spider','ant','ladybug','butterfly','tardigrade'];
+ const groundedRest=['shark','clownfish','parrotfish','scorpionfish','dolphin','tortoise','python','alligator','axolotl','ankylosaurus','diplodocus','stegosaurus','trex','velociraptor','snail','spider','tarantula','ant','ladybug','butterfly','tardigrade'];
  const pose=isFlask?(motion==='sleeping'?'translate(70 94) rotate(-52) scale(.79) translate(-70 -72)':'translate(70 72) scale(.91) translate(-70 -72)'):motion==='sleeping'&&pack==='shark'?'translate(70 81) scale(.94 .86) translate(-70 -72)':motion==='sleeping'&&groundedRest.includes(pack)?'translate(70 88) scale(.89 .78) translate(-70 -72)':VECTOR_POSES[state];
  const awakeMotion:Partial<Record<import('./home-animation.ts').HomeMotion,readonly [number,number,number][]>>={
   idle:[[0,0,0],[0,-1,-2],[0,1,2]],happy:[[0,0,0],[-2,-5,-3],[2,-8,4]],

@@ -5,7 +5,7 @@ import {AVATAR_STATES,PACK_CATEGORIES,PACKS,homeVectorFrameSvg} from '../src/ava
 import {AVATAR_STYLES} from '../src/avatar-styles.ts';
 import {HOME_PETS,FARM_PETS,WILD_PETS,ADDITIONAL_ANIMATED_CATEGORIES,SPRITE_PETS,HOME_MOTIONS,homeMotion,homeDuration,homeFrameAt,homeFramePosition,homeGroup,homePath,homeRow,homeKeyframes,hasSpriteAnimation} from '../src/home-animation.ts';
 
-test('animations match all five home pets in all four styles',()=>{
+test('animations match all six home pets in all four styles',()=>{
  const category=PACK_CATEGORIES.find(c=>c.id==='home')!;
  assert.deepEqual([...HOME_PETS].sort(),[...category.packs].sort());
  for(const pet of HOME_PETS){
@@ -37,7 +37,7 @@ test('all ten motions use three frames and a valid unique atlas row',()=>{
  }
  assert.equal(slots.size,10);
 });
-test('forty lightweight transparent sprite atlases contain five rows of three frames',()=>{
+test('forty-eight lightweight transparent sprite atlases contain five rows of three frames',()=>{
  const paths=new Set<string>();
  for(const {id:style} of AVATAR_STYLES)for(const pet of HOME_PETS)for(const motion of ['idle','hungry'] as const){
   const path=homePath(pet,motion,style)!;paths.add(path);
@@ -47,7 +47,7 @@ test('forty lightweight transparent sprite atlases contain five rows of three fr
   assert.equal(bytes.readUIntLE(24,3)+1,768);assert.equal(bytes.readUIntLE(27,3)+1,1280);
   assert.ok(bytes.length<500000,path);
  }
- assert.equal(paths.size,40);
+ assert.equal(paths.size,48);
 });
 
 test('original vector frames alter facial features and keep separate breathing body parts',()=>{
@@ -103,7 +103,7 @@ test('wild family supports ten motions in all four styles, with original cartoon
   if(style==='vector')for(const m of HOME_MOTIONS)
    assert.equal(new Set(([0,1,2] as const).map(f=>homeVectorFrameSvg(pet,m,f).replace(/data-frame="[0-2]"/,''))).size,3,pet+':'+m);
  }
- assert.equal(paths.size,110);
+ assert.equal(paths.size,126);
 });
 
 test('each additional animated family is complete in all four styles',()=>{
@@ -128,8 +128,8 @@ test('each additional animated family is complete in all four styles',()=>{
  }
 });
 
-test('every one of the 51 pets in all ten categories has four animated styles',()=>{
- assert.equal(PACKS.length,51);
+test('every one of the 55 pets in all ten categories has four animated styles',()=>{
+ assert.equal(PACKS.length,55);
  assert.equal(PACK_CATEGORIES.length,10);
  assert.deepEqual([...SPRITE_PETS].sort(),PACKS.map(p=>p.id).sort());
  let total=0;
@@ -141,7 +141,7 @@ test('every one of the 51 pets in all ten categories has four animated styles',(
    total++;
   }
  }
- assert.equal(total,2040);
+ assert.equal(total,2200);
 });
 
 test('visible action frame arrives early and sleep keeps the same anchored posture',()=>{

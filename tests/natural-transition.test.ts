@@ -7,8 +7,8 @@ import {HOME_MOTIONS,homeTimeline} from '../packages/animations/src/home-animati
 import {naturalBridge,naturalTimeline,poseRect,timedPoseAt} from '../packages/animations/src/natural-transition.ts';
 import {NATURAL_BRIDGES} from '../packages/animations/src/natural-bridge-data.ts';
 
-test('natural transitions cover all 204 variants and only refer to existing illustrated frame cells',()=>{
- assert.equal(Object.keys(NATURAL_BRIDGES).length,204);
+test('natural transitions cover all 220 variants and only refer to existing illustrated frame cells',()=>{
+ assert.equal(Object.keys(NATURAL_BRIDGES).length,220);
  let frames=0;
  for(const {id:p} of PACKS)for(const {id:s} of AVATAR_STYLES){
   const paths=NATURAL_BRIDGES[s+'/'+p];assert.equal(paths.length,9);

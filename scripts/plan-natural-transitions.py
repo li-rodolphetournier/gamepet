@@ -53,7 +53,7 @@ for style in sorted(BASE.iterdir()):
   for m in MOTIONS:
    for i,im in enumerate(cells(style/('fox-'+fox.get(m,m)+'.webp'),3,2)):frames[(m,i)]=im
   plans=plan(frames);data['cartoon/fox']=[plans[m] for m in MOTIONS[1:]];selected+=sum(map(len,plans.values()))
-assert len(data)==204,len(data)
+assert len(data)==220,len(data)
 dest=ROOT/'packages/animations/src/natural-bridge-data.ts'
 dest.write_text('// Generated from intact source illustrations by scripts/plan-natural-transitions.py.\nexport const NATURAL_BRIDGES: Record<string,number[][][]> = '+json.dumps(data,separators=(',',':'))+';\n')
 print(f'{len(data)} variants, {len(data)*9} bridge pairs, {selected} selected intermediate source drawings, {dest.stat().st_size} bytes')
