@@ -1,0 +1,58 @@
+import Fastify,{type FastifyRequest} from 'fastify';
+import {createHmac,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
+import {CATALOG,ODDS,PRICES,PRODUCTS,REWARDS,GameError,transition,validateCommand,utcDay} from '../../../packages/economy/src/index.ts';
+import {advance} from '../../../packages/core/src/engine.ts';
+import type {Store} from './store.ts';
+export type Config={mode:'demo'|'production';store:Store;demoSecret?:string;supabaseUrl?:string;supabaseAnonKey?:string;origins?:string[];partners?:Record<string,string>};
+const sites={gamefr:['visit','read'],onegame:['vote'],gamertoollab:['tool'],gamepet:['mission']} as const;
+const safeEqual=(a:string,b:string)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);};
+const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+export function signPartner(secret:string,user:string,site:string,reward:string,eventId:string,at:number){return createHmac('sha256',secret).update(JSON.stringify([user,site,reward,eventId,at])).digest('hex');}
+export function createApp(config:Config){
+ if(config.mode==='demo'&&!config.demoSecret)throw new Error('Demo secret required');
+ if(config.mode==='production'&&(!config.supabaseUrl||!config.supabaseAnonKey))throw new Error('Supabase authentication required');
+ const app=Fastify({logger:false,bodyLimit:16_384});
+ const demoToken=(id:string)=>id+'.'+createHmac('sha256',config.demoSecret!).update(id).digest('hex');
+ async function authenticate(req:FastifyRequest):Promise<string|null>{
+  const token=req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];if(!token)return null;
+  if(config.mode==='demo'){const id=token.split('.')[0];return uuid.test(id)&&safeEqual(token,demoToken(id))?id:null;}
+  const response=await fetch(config.supabaseUrl!.replace(/\/$/,'')+'/auth/v1/user',{headers:{apikey:config.supabaseAnonKey!,Authorization:'Bearer '+token}});
+  if(!response.ok)return null;const user=await response.json();return typeof user.id==='string'&&uuid.test(user.id)?user.id:null;
+ }
+ // CORS is allowlisted; no wildcard credentials.
+ app.addHook('onRequest',async(req,reply)=>{
+  const origin=req.headers.origin;if(origin){if(!config.origins?.includes(origin))return reply.code(403).send({error:'Origine non autorisée'});reply.header('Access-Control-Allow-Origin',origin).header('Vary','Origin').header('Access-Control-Allow-Headers','Authorization, Content-Type').header('Access-Control-Allow-Methods','GET,POST,DELETE,OPTIONS');}
+ });
+ app.options('/*',async(_req,reply)=>reply.code(204).send());
+ app.get('/health',async()=>({ok:true,mode:config.mode}));
+ app.get('/v1/catalog',async()=>({animals:CATALOG,odds:ODDS,prices:PRICES,rewards:REWARDS,products:PRODUCTS,paymentsEnabled:false}));
+ if(config.mode==='demo')app.post('/v1/demo/session',async()=>{const id=randomUUID();return {token:demoToken(id),userId:id};});
+ app.get('/v1/profile',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});const r=await config.store.load(id);return {...r.profile,pet:advance(r.profile.pet,Date.now())};});
+ app.delete('/v1/profile',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});await config.store.remove(id);return {deleted:true};});
+ app.post('/v1/command',async(req,reply)=>{
+  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});
+  const body=req.body as Record<string,unknown>|null;
+  if(!body||typeof body.requestId!=='string'||!uuid.test(body.requestId))return reply.code(400).send({error:'Identifiant de commande invalide'});
+  try{
+   const command=validateCommand(body.command);
+   if(command.type==='reward'&&config.mode==='production'){
+    const proof=body.proof as Record<string,unknown>|undefined;
+    const site=proof?.site,at=proof?.at,signature=proof?.signature;
+    if(typeof site!=='string'||!Object.hasOwn(sites,site)||!(sites[site as keyof typeof sites] as readonly string[]).includes(command.reward)||typeof at!=='number'||!Number.isSafeInteger(at)||Math.abs(Date.now()-at)>300_000||utcDay(at)!==utcDay(Date.now())||typeof signature!=='string'||!config.partners?.[site]||!safeEqual(signature,signPartner(config.partners[site],id,site,command.reward,command.eventId,at)))return reply.code(403).send({error:'Preuve partenaire invalide'});
+    command.eventId=site+':'+command.eventId;
+   }
+   const fingerprint=JSON.stringify(command);
+   // Optimistic transaction: concurrent retries never double-charge or double-award.
+   const draw=randomInt(0,1_000_000)/1_000_000;const now=Date.now();
+   for(let i=0;i<8;i++){
+    const current=await config.store.load(id);const previous=current.receipts[body.requestId];
+    if(previous){if(previous.fingerprint!==fingerprint)return reply.code(409).send({error:'Identifiant déjà utilisé'});return previous.outcome;}
+    const outcome=transition(current.profile,command,now,()=>draw);
+    const next={user_id:id,revision:current.revision+1,profile:outcome.profile,receipts:{...current.receipts,[body.requestId]:{fingerprint,outcome}}};
+    if(await config.store.compareAndSet(id,current.revision,next))return outcome;
+   }
+   return reply.code(409).send({error:'Conflit de sauvegarde, réessayer avec le même identifiant'});
+  }catch(e){if(e instanceof GameError)return reply.code(e.code==='invalid'?400:409).send({error:e.message,code:e.code});throw e;}
+ });
+ return app;
+}
