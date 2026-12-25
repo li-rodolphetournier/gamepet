@@ -29,7 +29,7 @@ test('all 1880 animation timelines retain original poses and insert intermediate
   assert.match(smoothFoxKeyframes(motion),/100\.00000%\{left:0%;top:0%/);
  }
 });
-test('384 rendered atlases match manifest, preserve source files and cover every animal/style',()=>{
+test('384 historical interpolated atlases retain their original manifest; new fish use native drawings',()=>{
  assert.equal(Object.keys(manifest.atlases).length,384);
  let frames=0,originals=0;
  for(const [rel,entry] of Object.entries(manifest.atlases) as [string,{source:string,atlas:string,width:number,height:number,frames:number,bytes:number}][]){
@@ -39,7 +39,7 @@ test('384 rendered atlases match manifest, preserve source files and cover every
   assert.equal(updated.readUIntLE(24,3)+1,entry.width);assert.equal(updated.readUIntLE(27,3)+1,entry.height);
   assert.equal(updated.length,entry.bytes);frames+=entry.frames;originals+=entry.width===1152?6:15;
  }
- for(const pet of SPRITE_PETS)for(const {id:style} of AVATAR_STYLES){
+ for(const pet of SPRITE_PETS.filter(p=>!['clownfish','parrotfish','scorpionfish','dolphin'].includes(p)))for(const {id:style} of AVATAR_STYLES){
   if(pet==='fox'&&style==='cartoon')continue;
   for(const motion of HOME_MOTIONS)assert.ok(manifest.atlases[homePath(pet,motion,style)!.replace('animations/','')]);
  }

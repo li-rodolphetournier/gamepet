@@ -128,8 +128,8 @@ test('each additional animated family is complete in all four styles',()=>{
  }
 });
 
-test('every one of the 47 pets in all ten categories has four animated styles',()=>{
- assert.equal(PACKS.length,47);
+test('every one of the 51 pets in all ten categories has four animated styles',()=>{
+ assert.equal(PACKS.length,51);
  assert.equal(PACK_CATEGORIES.length,10);
  assert.deepEqual([...SPRITE_PETS].sort(),PACKS.map(p=>p.id).sort());
  let total=0;
@@ -141,7 +141,7 @@ test('every one of the 47 pets in all ten categories has four animated styles',(
    total++;
   }
  }
- assert.equal(total,1880);
+ assert.equal(total,2040);
 });
 
 test('visible action frame arrives early and sleep keeps the same anchored posture',()=>{

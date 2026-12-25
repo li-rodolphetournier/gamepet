@@ -2023,6 +2023,218 @@
           "layout": "paired-rows"
         }
       }
+    },
+    "clownfish": {
+      "category": "marine",
+      "styles": {
+        "vector": {
+          "status": "redrawn",
+          "source_sha256": "edac9dda3d685e368fb1b4292693cf4cb5a00b76cf2ff711a7b0e94a027f5d06",
+          "frames": 30,
+          "atlases": {
+            "care": "a95c423b9be178d5508815fc4320a46f63f20edf1d3f22228a3f5b67815f7d00",
+            "needs": "722d31d7b48f53d08f8b3124b7f38229dd709d54707a15b9973a8c26a18a7dc9"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "manga": {
+          "status": "redrawn",
+          "source_sha256": "3253c3584d0d4ba2b72a9d304f42fa55659c94fe6764ce560c48d551d290bad2",
+          "frames": 30,
+          "atlases": {
+            "care": "7b1e150b2986f2548d99328762bd244f512877852aff21a2b468c7e037d09990",
+            "needs": "20e4a0515d8cf57c8d8110706e3431803acdfbd84cbcb3775ac0458933012551"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "cartoon": {
+          "status": "redrawn",
+          "source_sha256": "d7be8e5114c5555e1440d3eedbe691f9d2fe6508e3b5d153044d5c401fef7e44",
+          "frames": 30,
+          "atlases": {
+            "care": "2e2ec2429d596c43f3e606f4587f4df11e6025c8453f0c4c9049a4408bab2a52",
+            "needs": "d5beea395573a81b14512ddfee5366e6124a95b807fcb473b750b9a52cf7465e"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "realistic": {
+          "status": "redrawn",
+          "source_sha256": "9b076084934caf823967593ae9f5a77cb1fcaa9a96d22f39b10979e6d7d7c415",
+          "frames": 30,
+          "atlases": {
+            "care": "72d9e569f55228dca2b5e83244ba999161f78aa8e2a260b98359043f138863c2",
+            "needs": "2da3a5ca07c1606bd84d6cf48e01f92c817fc4a890a1ad36a3fdfeab98abd639"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        }
+      }
+    },
+    "parrotfish": {
+      "category": "marine",
+      "styles": {
+        "vector": {
+          "status": "redrawn",
+          "source_sha256": "3ee6c56546b7b255a9a2fb29e31c214ff76aec289b3e6d38d4142aa37360c9fa",
+          "frames": 30,
+          "atlases": {
+            "care": "e0e826acdc9aa6b09ec6bc4eaeb7f16c340d69d9b50c36253591a2065abd7af5",
+            "needs": "35dbaf75c0dae38f9ca1d7a779f58e5894634f694622ae295298f1f114261362"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "realistic": {
+          "status": "redrawn",
+          "source_sha256": "22e13d625dd57c83e9733a540e72ef3647d559aadc8b66505ee5107610297177",
+          "frames": 30,
+          "atlases": {
+            "care": "66467272b05785fd3907299b2f18649c30ce2dfc02e7bf5e22c6a2351fb7b927",
+            "needs": "b575ab85074cd9b4a3db8f64a69c8205e9b4fa9683751348ac40db2e7989c8fe"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "manga": {
+          "status": "redrawn",
+          "source_sha256": "dd5a9c48d85849984e2d78d4fe0ad9aabeeebbae722865c2799b6bf24be2257d",
+          "frames": 30,
+          "atlases": {
+            "care": "4c2fb0560f1bbd1d0deb5c182673738f79ab29aa677ebd782058dae33559d694",
+            "needs": "d0bd8a190454426c37b67c2ad20a208f7d48b359097d36e025944f261c409afd"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "cartoon": {
+          "status": "redrawn",
+          "source_sha256": "14431a42f3fbd17d8f11f70a7f9f7e5a63613161020927bba7acfe65c553c7c8",
+          "frames": 30,
+          "atlases": {
+            "care": "6a691d304daa7021c9061fa56eaf31b4aba6b93eb1a6e0aac41aa48e5f565e60",
+            "needs": "d990295bf0e24e07e7f616e2ce1dc4ef2ff7849b5d07e4c7e4ccb809aed75c19"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        }
+      }
+    },
+    "scorpionfish": {
+      "category": "marine",
+      "styles": {
+        "vector": {
+          "status": "redrawn",
+          "source_sha256": "76a5d59cac182f5357a4073a6c41db484c303c725634629c7afd1fbd9886d5a3",
+          "frames": 30,
+          "atlases": {
+            "care": "b0d791188a75533781fe0ddcffe83e02f0b1b5b1761de429d5eda623112b9c68",
+            "needs": "2b32b9745537f786bd07dc720bef993fafac9467e0b734d4fae231cf4654fe7c"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "cartoon": {
+          "status": "redrawn",
+          "source_sha256": "83a155a56c92652784f70278c4179eb3d66ca1296891f8ab414a6d5679639e3f",
+          "frames": 30,
+          "atlases": {
+            "care": "18dcd9d6c8ffc15c9a46056361f017cfdfbd6df7c4298cb741b105568dc87c02",
+            "needs": "fcca773811eb10005dea8d93fff639c3ab6f17a76a6bc33fd0541cafe772fc08"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "manga": {
+          "status": "redrawn",
+          "source_sha256": "20368906e7c6cb20c8ada7d738c3dd7d8f28eaf20c67eee5da8d6693a674e8e8",
+          "frames": 30,
+          "atlases": {
+            "care": "a8a532a1dee84de0bee5a638128aafe88e6c25f19155c783b3aba987909e554f",
+            "needs": "5d31ddb1507b21791d2d5cf01e7c9b6185ff77074885f129f8d25e64bbe634de"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "realistic": {
+          "status": "redrawn",
+          "source_sha256": "8dd7e8185821d95f0a6cf3113dc04b72d012f588d180d60810c918521d63367e",
+          "frames": 30,
+          "atlases": {
+            "care": "5e2c581ed0a317cadeb3408956f68549bd9a257e6d787588d4266f3ee7d95365",
+            "needs": "d9da52f1eed5bd2a3b9f4d939b2d1a93711cb96eecb79751423718d6eb37f287"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        }
+      }
+    },
+    "dolphin": {
+      "category": "marine",
+      "styles": {
+        "manga": {
+          "status": "redrawn",
+          "source_sha256": "349257caf18df500e9230230d80f9f184eccc273a0680a4da81b8ff1d86cd59b",
+          "frames": 30,
+          "atlases": {
+            "care": "731c9a16828c32a6ac1c2fcb721be71a8e24e74eebb7ad511746047658163d8d",
+            "needs": "b59e7e4595562a7d4c00f519ca13dd1b87e7987493a8e9880a2d7ac6c3f0c16e"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "vector": {
+          "status": "redrawn",
+          "source_sha256": "d942404d86fe215c5b3e8850749da094045d3936d0b0b132cecad1df8374c865",
+          "frames": 30,
+          "atlases": {
+            "care": "22b53fc1bc71e02a8ec45dc1e997da84cf9dbfcd6111ef7853563b0e23425964",
+            "needs": "ef12ae5332f6a61d0a1897c5137165920656c03f5fddfcacc3d4ad63476b4ce5"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "realistic": {
+          "status": "redrawn",
+          "source_sha256": "9b68d5fcae669ee2705b2065280f02c63711fce0c7096edf337ad569fcff87e6",
+          "frames": 30,
+          "atlases": {
+            "care": "3bc6ab9d1a492d6a5028cbf1aca08e753217cb3461567e1d335a467923aecea6",
+            "needs": "b0c502f13a1b30d96d798ca437cd25de7acf5a1f9f4e14b69dd102fc5e745739"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 15,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        },
+        "cartoon": {
+          "status": "redrawn",
+          "source_sha256": "0770ef8f3e6896aae0f8229097ca2cb6aae9af2a467a3a5efd6ce1a657c52b31",
+          "frames": 30,
+          "atlases": {
+            "care": "ac1f691e87ca2fdbe7b501d5ece4f9a8c92526a93946b46648684d6e63226b4d",
+            "needs": "daa474a6efc490cdf888385022b4044a98509782a58aa15c812100567680f0f1"
+          },
+          "layout": "paired-rows",
+          "alpha_floor": 125,
+          "method": "independently illustrated cells, uniform scale for whole sheet"
+        }
+      }
     }
   }
 }

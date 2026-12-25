@@ -4,7 +4,7 @@ export const RARITIES=['common','rare','epic','legendary'] as const;
 export type Rarity=typeof RARITIES[number];
 export const PRICES:Record<Rarity,number>={common:150,rare:500,epic:1500,legendary:5000};
 export const DUPLICATE_COINS:Record<Rarity,number>={common:25,rare:100,epic:300,legendary:1000};
-const special:Partial<Record<PackId,Rarity>>={dragon:'legendary',unicorn:'legendary',trex:'legendary','snowy-owl':'epic','red-panda':'epic',panda:'epic',axolotl:'epic',tardigrade:'epic',giraffe:'rare',gorilla:'rare',lion:'rare',panther:'rare',eagle:'rare',peacock:'rare',shark:'rare',alligator:'rare',velociraptor:'rare',ankylosaurus:'epic',diplodocus:'epic',stegosaurus:'epic','flask-blue':'rare','flask-purple':'rare',ermine:'rare',meerkat:'rare'};
+const special:Partial<Record<PackId,Rarity>>={dragon:'legendary',unicorn:'legendary',trex:'legendary','snowy-owl':'epic','red-panda':'epic',panda:'epic',axolotl:'epic',tardigrade:'epic',giraffe:'rare',gorilla:'rare',lion:'rare',panther:'rare',eagle:'rare',peacock:'rare',shark:'rare',parrotfish:'rare',scorpionfish:'epic',dolphin:'epic',alligator:'rare',velociraptor:'rare',ankylosaurus:'epic',diplodocus:'epic',stegosaurus:'epic','flask-blue':'rare','flask-purple':'rare',ermine:'rare',meerkat:'rare'};
 export const CATALOG=PACKS.map(p=>({...p,rarity:special[p.id]||'common' as Rarity}));
 export function pool(rarity:Rarity,disabled:readonly PackId[]=[]){return CATALOG.filter(x=>x.rarity===rarity&&!disabled.includes(x.id));}
 export function normalizeSelection(raw:unknown):PackId[]{
@@ -81,7 +81,7 @@ export const PRODUCTS=[
  ...PACK_CATEGORIES.map(c=>({id:'family-'+c.id,name:c.name,price:Math.min(999,Math.max(499,c.packs.length*149)),animals:[...c.packs]})),
  {id:'theme-arctic',name:'Collection arctique',price:999,animals:['snowy-owl','ermine','lemming','bear'] as PackId[]},
  {id:'theme-savanna',name:'Collection savane',price:1299,animals:['lion','giraffe','gorilla','panther','meerkat'] as PackId[]},
- {id:'collection-all',name:'Collection complète (47 animaux)',price:2499,animals:CATALOG.map(p=>p.id)}
+ {id:'collection-all',name:`Collection complète (${CATALOG.length} animaux)`,price:2499,animals:CATALOG.map(p=>p.id)}
 ];
 
 export function availableProducts(disabled:readonly PackId[]=[]){return PRODUCTS.filter(p=>p.animals.every(id=>!disabled.includes(id)));}

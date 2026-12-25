@@ -15,6 +15,11 @@ const insectLegs=(color:string,n=3)=>Array.from({length:n},(_,i)=>{const y=53+i*
 type Shape={body:string;faceY:number;eyeX:number;faceColor:string};
 const shape=(body:string,faceY=63,eyeX=20,faceColor='#303044'):Shape=>({body,faceY,eyeX,faceColor});
 export const BESTIARY_SHAPES={
+ clownfish:shape(path('M108 68L136 48L136 99L108 84Z','#e98334')+ellipse(70,76,45,33,'#f28a36')+path('M42 49Q30 76 42 103L54 105Q45 77 54 46Z','#fff7ec','#30344d',2)+path('M91 46Q82 76 91 106L104 103Q96 77 104 50Z','#fff7ec','#30344d',2)+path('M59 48L70 27L81 48M61 95L45 121L73 104','#ec782d'),72,15),
+ parrotfish:shape(path('M108 65L137 38L137 108L108 86Z','#5cc6ab')+ellipse(70,75,47,33,'#31baaf')+path('M44 47Q78 35 108 55L103 64Q77 48 45 63Z','#e999a8','none',0)+path('M49 103L64 122L85 104','#297aa5')+path('M31 83Q18 89 32 97Q43 95 43 86Z','#eedb96')+path('M79 58l8 6m5 14l8 5m-28 11l8 5','none','#0d898c',3),71,17),
+ scorpionfish:shape(path('M107 67L138 46L132 105L107 90Z','#b85b4b')+path('M35 55L35 30L46 44L54 20L65 43L78 21L87 41L98 31L106 61Z','#ba5a46')+ellipse(70,78,46,34,'#c46950')+path('M47 85Q16 84 11 123L47 106M93 85Q124 84 129 123L93 106','#eaa17c')+path('M31 66l8 7m55-12l9 7m-28 22l8 6m-40 5l8 6','none','#7b413d',4),74,18),
+ dolphin:shape(path('M107 67Q127 48 130 40L135 61L145 74Q135 90 106 88Z','#7199b4')+ellipse(70,75,45,29,'#80a6c1')+path('M75 48Q94 17 96 53Z','#658ba7')+path('M44 91Q45 112 18 115L29 90M82 95Q105 126 116 111L95 92','#7199b4')+path('M32 79Q10 80 9 89Q24 98 50 91Z','#b8d2df')+ellipse(69,91,32,12,'#cee0ea',false),72,15),
+
  mouse:shape(rodent('#dbe0e6','#fff5ef',true,19,true)),
  hamster:shape(rodent('#e0a25d','#fff3d3',false,12)+ellipse(39,81,13,13,'#fff3d3',false)+ellipse(101,81,13,13,'#fff3d3',false)),
  rat:shape(rodent('#84929f','#dce1e8',true,13,true),61,19),
