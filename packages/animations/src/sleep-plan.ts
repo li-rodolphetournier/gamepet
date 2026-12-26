@@ -18,7 +18,15 @@ export function sleepMirror(pack:PackId,style:AvatarStyle,p:Pose):boolean{
  if(p.motion==='breathing')return list.includes(singles[style][pack]?.frame??-1);
  return false; // new entrance key was authored in the corrected direction
 }
+// The unicorn's head, horn, feet and tail are fixed throughout breathing.
+// Localized, independently drawn inhalation artwork is confined to the torso.
+export const UNICORN_BREATH_REGION:Record<AvatarStyle,readonly [number,number,number,number]>={
+ vector:[175,167,35,39], manga:[157,182,28,30],
+ realistic:[154,151,43,33], cartoon:[156,176,35,32],
+};
+const UNICORN_BREATH_STYLE_ORDER:readonly AvatarStyle[]=['vector','manga','realistic','cartoon'];
 export function sleepAtlas(pack:PackId,style:AvatarStyle,phase:'sleep-enter'|'breathing'):Atlas|null{
+ if(pack==='unicorn'&&phase==='breathing')return {path:'sleep-breathing/unicorn-v2.webp',columns:4,rows:1,row:0,firstColumn:UNICORN_BREATH_STYLE_ORDER.indexOf(style)};
  const info=phase==='breathing'?singles[style][pack]:entries[style][pack];
  if(!info)return null;
  // The realistic snowy owl's generated alternate changed its resting

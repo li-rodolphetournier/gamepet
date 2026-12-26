@@ -2,7 +2,7 @@ import {naturalBridge,naturalClip,naturalDuration,naturalTimeline,poseRect,timed
 import {accessoryTreatment,blendPropPosition,playPose,playStrategy,propAnchor,propFrame,speciesProps,type PropPhase,type PropPosition} from '../../animations/src/species-props.ts';
 import {propSvg} from '../../animations/src/prop-art.ts';
 import {groomingAtlas,groomingKind,groomingPose,GROOMING_TIMELINE} from '../../animations/src/grooming.ts';
-import {isSleepPose,sleepPlan,wakePlan,sleepMirror} from '../../animations/src/sleep-plan.ts';
+import {isSleepPose,sleepPlan,wakePlan,sleepMirror,UNICORN_BREATH_REGION} from '../../animations/src/sleep-plan.ts';
 import type {PackId} from '../../animations/src/avatars.ts';
 import type {AvatarStyle} from '../../animations/src/avatar-styles.ts';
 type Loaded={image:HTMLImageElement;clip:Clip};
@@ -107,6 +107,10 @@ export class NaturalPlayer{
   const bridge=sequence.filter(available),sleepEntry=entry.filter(available),loop=timeline.filter(p=>available(p.pose));
   if(!loop.length){this.stop();failed();return;}
   cancelAnimationFrame(this.raf);this.active=true;
+  // An independently illustrated torso is overlaid on the original resting
+  // frame. Fixed anchors and a feathered boundary keep the silhouette, head,
+  // horn, paws and tail stable. No body scaling or animated opacity.
+  let breathLayer:HTMLCanvasElement|undefined;
   const paint=(logical:Pose)=>{
    const mapped=mappedPose(logical);
    const pose=mapped.pose,loaded=poses.get(poseKey(pose));if(!loaded)return;
@@ -121,7 +125,26 @@ export class NaturalPlayer{
     const [x,y,w,h]=mapped.mask;const sx=this.canvas.width/rect[2],sy=this.canvas.height/rect[3];
     this.context.beginPath();this.context.rect(0,0,this.canvas.width,this.canvas.height);this.context.rect(x*sx,y*sy,w*sx,h*sy);this.context.clip('evenodd');
    }
-   this.context.drawImage(loaded.image,...rect,0,0,this.canvas.width,this.canvas.height);
+   if(pack==='unicorn'&&pose.motion==='breathing'&&sleeping){
+    const base=poses.get('sleeping');
+    if(base){
+     const w=this.canvas.width,h=this.canvas.height;
+     this.context.drawImage(base.image,...poseRect(base.clip,sleeping.resting.frame,base.image.naturalWidth,base.image.naturalHeight),0,0,w,h);
+     breathLayer??=document.createElement('canvas');
+     breathLayer.width=w;breathLayer.height=h;
+     const patch=breathLayer.getContext('2d');
+     if(patch){
+      patch.drawImage(loaded.image,...rect,0,0,w,h);
+      const [x,y,rx,ry]=UNICORN_BREATH_REGION[style];
+      patch.globalCompositeOperation='destination-in';
+      patch.scale(w/256,h/256);patch.translate(x,y);patch.scale(rx,ry);
+      const mask=patch.createRadialGradient(0,0,0,0,0,1);
+      mask.addColorStop(0,'#000');mask.addColorStop(.58,'#000');mask.addColorStop(1,'#0000');
+      patch.fillStyle=mask;patch.fillRect(-256,-256,512,512);
+      this.context.drawImage(breathLayer,0,0);
+     }
+    }
+   }else this.context.drawImage(loaded.image,...rect,0,0,this.canvas.width,this.canvas.height);
    this.context.restore();
    this.shown={key,pose:logical};this.canvas.dataset.pose=logical.motion+':'+logical.frame+(logical.extra?':drawn':'');
    if(isSleepPose(pose))this.canvas.dataset.sleepFacing=flip?'aligned-flip':pose.motion==='sleep-enter'?'aligned-drawing':'native';else delete this.canvas.dataset.sleepFacing;
