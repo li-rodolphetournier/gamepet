@@ -18,7 +18,7 @@ export class NaturalPlayer{
  private wardrobe?:WardrobeLayer;
  private context:CanvasRenderingContext2D;private propKey='';private propPosition?:PropPosition;private toyAnchor?:{x:number;y:number;side:1|-1};private anchorMove?:{from:PropPosition;at:number};
  constructor(private canvas:HTMLCanvasElement,private reduced:()=>boolean,private accessory?:HTMLElement,wearables?:HTMLElement){
-  if(wearables)this.wardrobe=new WardrobeLayer(wearables);
+  if(wearables)this.wardrobe=new WardrobeLayer(wearables,canvas);
   const c=canvas.getContext('2d');if(!c)throw new Error('Canvas indisponible');this.context=c;
  }
  private image(url:string){

@@ -37,3 +37,18 @@ test('all three clothing pieces use distinct illustrated WebP sprites in the thr
   assert.equal(sprites.size,3);
  }
 });
+
+import {wardrobeLight,wearablePlacement,collarBandCut} from '../packages/widget/src/wardrobe-lighting.ts';
+test('contact shadow and collar-wrap geometry matches original proportional attachment anchors',()=>{
+ const fit=[50,28,44,52,61,29] as const;
+ const h=wearablePlacement(fit,'head','santa-hat')!;
+ const b=wearablePlacement(fit,'head','bow-headband')!;
+ const c=wearablePlacement(fit,'neck','star-collar')!;
+ assert.equal(h.x,50);assert.equal(h.width,44*.94);assert.equal(h.height,h.width*.80);
+ assert.equal(b.height,b.width*.60);assert.equal(c.x,52);assert.equal(c.y,61);assert.equal(c.height,c.width*.56);assert.equal(c.left,c.x-c.width/2);
+ assert.ok(collarBandCut(c)>c.top&&collarBandCut(c)<c.top+c.height);
+ assert.equal(wearablePlacement([50,28,44,0,0,0],'neck','star-collar'),null);
+ for(const style of styles){const l=wardrobeLight(style);assert.ok(l.contact>l.ambient);assert.ok(l.edge>=0&&l.edge<.5);}
+ assert.ok(wardrobeLight('realistic').spread>wardrobeLight('vector').spread);
+ assert.ok(wardrobeLight('realistic').edge>wardrobeLight('cartoon').edge);
+});
