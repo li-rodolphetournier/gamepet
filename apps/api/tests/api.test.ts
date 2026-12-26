@@ -16,11 +16,11 @@ test('demo API: isolated profiles, concurrent retry, one daily award, persistenc
   assert.equal((await app.inject({url:'/v1/profile'})).statusCode,401);
   const responses=await Promise.all([1,2,3].map(()=>app.inject({method:'POST',url:'/v1/command',headers,payload})));
   assert.ok(responses.every(r=>r.statusCode===200));assert.deepEqual(responses[0].json(),responses[2].json());
-  assert.equal((await app.inject({url:'/v1/profile',headers})).json().coins,10);
+  assert.equal((await app.inject({url:'/v1/profile',headers})).json().coins,60);
   assert.equal((await app.inject({url:'/v1/profile',headers:{authorization:'Bearer '+b.token}})).json().coins,0);
   assert.equal((await app.inject({method:'POST',url:'/v1/command',headers,payload:{requestId:randomUUID(),command:{type:'login'}}})).statusCode,409);
   assert.equal((await app.inject({method:'POST',url:'/v1/command',headers,payload:{...payload,command:{type:'white'}}})).statusCode,409);
-  const reopened=new FileStore(dir);assert.equal((await reopened.load(a.userId)).profile.coins,10);
+  const reopened=new FileStore(dir);assert.equal((await reopened.load(a.userId)).profile.coins,60);
   assert.equal((await app.inject({method:'DELETE',url:'/v1/profile',headers})).statusCode,200);assert.equal((await reopened.load(a.userId)).profile.coins,0);
  }finally{await app.close();await rm(dir,{recursive:true,force:true});}
 });
@@ -97,4 +97,24 @@ test('admin test mode is server-authorized and never modifies a normal profile',
   assert.deepEqual((await store.load(admin)).profile.owned,['pixel']);assert.equal((await store.load(admin)).profile.coins,0);assert.equal((await new FileStore(dir).load(admin,true)).profile.owned.length,57);
   assert.equal((await app.inject({method:'POST',url:'/v1/command',headers:a,payload:{requestId:randomUUID(),command:{type:'test-buy',productId:'collection-all'}}})).statusCode,400);
  }finally{globalThis.fetch=original;await app.close();await rm(dir,{recursive:true,force:true});}
+});
+
+test('loyalty: independent simultaneous login requests cannot award twice and admin simulation stays isolated',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'gamepet-loyalty-'));const app=createApp({mode:'demo',store:new FileStore(dir),demoSecret:'test-only',demoAdmin:true,origins:['https://game.fr','https://onegame.fr']});
+ try{
+  const a=(await app.inject({method:'POST',url:'/v1/demo/session'})).json();
+  const post=(route:string,command:unknown,origin:string)=>app.inject({method:'POST',url:route,headers:{authorization:'Bearer '+a.token,origin},payload:{command,requestId:randomUUID()}});
+  const responses=await Promise.all([post('/v1/command',{type:'login'},'https://game.fr'),post('/v1/command',{type:'login'},'https://onegame.fr')]);
+  assert.deepEqual(responses.map(r=>r.statusCode).sort(),[200,409]);
+  const normal=(await app.inject({url:'/v1/profile',headers:{authorization:'Bearer '+a.token}})).json();
+  assert.equal(normal.loyalty.days,1);assert.equal(normal.coins,60);
+  assert.equal((await post('/v1/command',{type:'test-loyalty-complete'},'https://game.fr')).statusCode,400);
+  const completed=await post('/v1/admin/test/command',{type:'test-loyalty-complete'},'https://game.fr');
+  assert.equal(completed.statusCode,200);assert.equal(completed.json().profile.loyalty.days,30);assert.equal(completed.json().profile.loyalty.eggs.rare,1);
+  const opened=await post('/v1/admin/test/command',{type:'loyalty-egg',rarity:'rare'},'https://game.fr');
+  assert.equal(opened.json().hatch.rarity,'rare');assert.equal(opened.json().profile.loyalty.eggs.rare,0);
+  assert.equal((await post('/v1/admin/test/command',{type:'loyalty-egg',rarity:'rare'},'https://game.fr')).statusCode,409);
+  const after=(await app.inject({url:'/v1/profile',headers:{authorization:'Bearer '+a.token}})).json();
+  assert.deepEqual(after.loyalty,normal.loyalty);assert.equal(after.coins,normal.coins);
+ }finally{await app.close();await rm(dir,{recursive:true,force:true});}
 });

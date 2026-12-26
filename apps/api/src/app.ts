@@ -1,6 +1,6 @@
 import Fastify,{type FastifyRequest} from 'fastify';
 import {createHmac,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
-import {CATALOG,catalogOdds,PRICES,availableProducts,REWARDS,validateCatalogSettings,GameError,transition,validateCommand,utcDay,transitionAdminTest,validateAdminTestCommand,keepTestReceipts} from '../../../packages/economy/src/index.ts';
+import {CATALOG,catalogOdds,PRICES,availableProducts,REWARDS,LOYALTY_DAYS,LOYALTY_MILESTONES,validateCatalogSettings,GameError,transition,validateCommand,utcDay,transitionAdminTest,validateAdminTestCommand,keepTestReceipts} from '../../../packages/economy/src/index.ts';
 import {advance} from '../../../packages/core/src/engine.ts';
 import type {Store} from './store.ts';
 import {createStripe,makeTestCheckout,fulfillTestSession,lookupProduct,type StripeConfig} from './stripe-test.ts';
@@ -28,7 +28,7 @@ export function createApp(config:Config){
  });
  app.options('/*',async(_req,reply)=>reply.code(204).send());
  app.get('/health',async()=>({ok:true,mode:config.mode}));
- app.get('/v1/catalog',async()=>{const {disabled}=await config.store.loadCatalogSettings();return {animals:CATALOG.filter(p=>!disabled.includes(p.id)),odds:catalogOdds(disabled),prices:PRICES,rewards:REWARDS,products:availableProducts(disabled),paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'};});
+ app.get('/v1/catalog',async()=>{const {disabled}=await config.store.loadCatalogSettings();return {animals:CATALOG.filter(p=>!disabled.includes(p.id)),odds:catalogOdds(disabled),prices:PRICES,rewards:REWARDS,loyalty:{days:LOYALTY_DAYS,milestones:LOYALTY_MILESTONES,dayZone:"UTC"},products:availableProducts(disabled),paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'};});
  app.get('/v1/catalog/settings',async()=>config.store.loadCatalogSettings());
  app.get('/v1/catalog/permissions',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});return {canManage:canManage(id)};});
  app.post('/v1/catalog/settings',async(req,reply)=>{

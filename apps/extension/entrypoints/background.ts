@@ -14,7 +14,7 @@ export default defineBackground(()=>{
     const {token,guest}=await browser.storage.local.get(['token','guest']);
     if(typeof token==='string'&&token){
      const client=new GamePetClient(__GAMEPET_API__,()=>token);
-     if(message.kind==='profile'){const p=await client.profile();return {pet:p.pet,animal:p.selected,style:p.style};}
+     if(message.kind==='profile'){const p=await client.checkIn();return {pet:p.pet,animal:p.selected,style:p.style};}
      const r=await client.command({type:'care',action:message.action});return {pet:r.profile.pet,animal:r.profile.selected,style:r.profile.style,accepted:r.message==='Action effectuée'};
     }
     const p=(guest as PetState|undefined)||createPet('Pixel');

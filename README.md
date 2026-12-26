@@ -216,3 +216,6 @@ validés sont masqués uniquement au rendu ; les contacts inséparables utilisen
 un dessin intact heureux du même animal et du même style. Aucune interpolation
 du corps, aucun changement de progression ni de boutique. Le studio présente
 les intitulés ; les titres des boutons du widget les complètent.
+
+### Calendrier de fidélité (30 jours)
+Le compte partagé valide une seule connexion par journée serveur (UTC), via `GamePetClient.checkIn()`. Les jours ne doivent pas être consécutifs. Le compteur est stocké dans le profil serveur et protégé par les transactions existantes. Chaque journée rapporte 10 PetCoins ; bonus +50 (J1), +200 (J14), +300 (J21), œufs communs (J7 et J21), œuf rare (J30). Le cycle suivant commence à la prochaine journée éligible. Les œufs gagnés sont conservés dans la réserve du profil, sans expiration, et s'ouvrent gratuitement avec les chances de leur rareté. La simulation administrateur utilise exclusivement le profil de test. L'ancien compteur de jours consécutifs est préservé mais ses anciens bonus sont remplacés par ces paliers. Les anciens profils commencent leur premier calendrier sans perdre leur solde, collection ni récompenses déjà obtenues. Aucune migration SQL nécessaire : le profil JSON est rétrocompatible.
