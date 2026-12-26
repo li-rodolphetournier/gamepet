@@ -5,7 +5,7 @@ import {propSvg} from '../../../packages/animations/src/prop-art.ts';
 import {PACKS,PACK_CATEGORIES,type PackId} from '../../../packages/core/src/catalog.ts';
 import {type AnimalStyle} from '../../../packages/economy/src/index.ts';
 const STYLES:Record<AnimalStyle,string>={vector:'Original',realistic:'Hyperréaliste',manga:'Manga',cartoon:'Dessin animé'};
-const MOTIONS=[['auto','Automatique · boutons interactifs'],['idle','Repos'],['happy','Heureux'],['feeding','Repas'],['playing','Jeu'],['washing','Toilette'],['sleeping','Sommeil'],['hungry','Faim'],['dirty','Sale'],['sick','Malade'],['tired','Fatigue'],['evolving','Évolution']] as const;
+const MOTIONS=[['auto','Automatique · boutons interactifs'],['idle','Repos'],['happy','Heureux'],['feeding','Repas'],['playing','Jeu'],['washing','Toilette'],['sleeping','Sommeil · endormissement puis respiration'],['breathing','Respiration · déjà endormi'],['hungry','Faim'],['dirty','Sale'],['sick','Malade'],['tired','Fatigue'],['evolving','Évolution']] as const;
 export function PetStudio({ready}:{ready:boolean}){
  const [category,setCategory]=useState<string>('marine'),[pet,setPet]=useState<PackId>('clownfish'),[style,setStyle]=useState<AnimalStyle>('cartoon'),[motion,setMotion]=useState<string>('auto'),[motionAllowed,setMotionAllowed]=useState(false);
  const host=useRef<HTMLDivElement>(null),widget=useRef<HTMLElement|null>(null);

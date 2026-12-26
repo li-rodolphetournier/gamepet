@@ -2,6 +2,7 @@ import {naturalBridge,naturalClip,naturalDuration,naturalTimeline,poseRect,timed
 import {accessoryTreatment,blendPropPosition,playPose,playStrategy,propAnchor,propFrame,speciesProps,type PropPhase,type PropPosition} from '../../animations/src/species-props.ts';
 import {propSvg} from '../../animations/src/prop-art.ts';
 import {groomingAtlas,groomingKind,groomingPose,GROOMING_TIMELINE} from '../../animations/src/grooming.ts';
+import {isSleepPose,sleepPlan,wakePlan,sleepMirror} from '../../animations/src/sleep-plan.ts';
 import type {PackId} from '../../animations/src/avatars.ts';
 import type {AvatarStyle} from '../../animations/src/avatar-styles.ts';
 type Loaded={image:HTMLImageElement;clip:Clip};
@@ -63,7 +64,7 @@ export class NaturalPlayer{
  }
  stop(){++this.serial;cancelAnimationFrame(this.raf);this.active=false;this.shown=undefined;this.lastKey='';this.hideProp();}
  /** Keep the last complete drawing visible while loading another atlas. */
- async play(pack:PackId,style:AvatarStyle,motion:NaturalMotion,show:()=>void,failed:()=>void,started:(duration:number)=>void){
+ async play(pack:PackId,style:AvatarStyle,motion:NaturalMotion,show:()=>void,failed:()=>void,started:(duration:number)=>void,restOnly=false){
   const req=++this.serial,key=style+'/'+pack;
   const old=this.shown&&this.shown.key===key?this.shown.pose:undefined;
   if(this.lastKey!==key){this.cache.clear();this.lastKey=key;this.hideProp();}
@@ -76,17 +77,24 @@ export class NaturalPlayer{
   const from=this.shown&&this.shown.key===key?this.shown.pose:old;
   const reduced=this.reduced();
   const previous=care(from?.motion),next=care(motion),changed=previous!==next;
+  const sleeping=motion==='sleeping'?sleepPlan(pack,style):null;
+  const wasSleeping=isSleepPose(from);
+  const falling=!!sleeping&&!wasSleeping&&!restOnly;
+  const waking=!!from&&wasSleeping&&!sleeping;
+  const phase=(value?:'entering'|'breathing'|'waking')=>{if(value)this.canvas.dataset.sleepPhase=value;else delete this.canvas.dataset.sleepPhase;};
   const priorToy=this.propKey===key+'/playing'&&this.accessory&&!this.accessory.hidden?this.propPosition:undefined;
   const interacts=!!(previous||next);
   const candidates=from?naturalBridge(pack,style,from,motion,!!extra&&!interacts):[];
   // No care row, hungry effect, or extra meal art is allowed in a neutral
   // bridge between different actions. An accessory exists only in its action.
-  const sequence=reduced||(previous&&previous===next)?[]:candidates.filter(p=>interacts?(p.motion==='idle'||p.motion==='happy')&&!p.extra:!care(p.motion));
+  const middle=reduced||restOnly||(previous&&previous===next)||(sleeping&&wasSleeping)?[]:candidates.filter(p=>!isSleepPose(p)&&(interacts?(p.motion==='idle'||p.motion==='happy')&&!p.extra:!care(p.motion)));
+  const sequence=reduced||restOnly?[]:[...(waking&&from?wakePlan(pack,style,from):[]),...middle];
+  const entry=falling&&!reduced?sleeping!.entry:[];
   const poses=new Map<string,Loaded>();
   const poseKey=(p:Pose)=>p.motion+(p.extra?':extra':'');
   poses.set(poseKey({motion,frame:0}),target);
-  const timeline=naturalTimeline(target.clip,motion,!!extra&&!next);
-  const all=[...sequence,...timeline.map(v=>v.pose),{motion:'happy',frame:0} as Pose,{motion:'idle',frame:0} as Pose];
+  const timeline=sleeping?sleeping.loop:naturalTimeline(target.clip,motion,!!extra&&!next);
+  const all=[...sequence,...entry,...timeline.map(v=>v.pose),{motion:'happy',frame:0} as Pose,{motion:'idle',frame:0} as Pose];
   if(from)all.push(from);
   const mappedPose=(p:Pose)=>{
    const groom=groomingPose(pack,style,p);
@@ -96,7 +104,7 @@ export class NaturalPlayer{
   await Promise.all([...all,...renderPoses].map(async p=>{if(poses.has(poseKey(p)))return;const loaded=await this.load(pack,style,p);if(loaded)poses.set(poseKey(p),loaded);}));
   if(req!==this.serial)return;
   const available=(p:Pose)=>poses.has(poseKey(mappedPose(p).pose));
-  const bridge=sequence.filter(available),loop=timeline.filter(p=>available(p.pose));
+  const bridge=sequence.filter(available),sleepEntry=entry.filter(available),loop=timeline.filter(p=>available(p.pose));
   if(!loop.length){this.stop();failed();return;}
   cancelAnimationFrame(this.raf);this.active=true;
   const paint=(logical:Pose)=>{
@@ -106,6 +114,8 @@ export class NaturalPlayer{
    const rect=poseRect(loaded.clip,pose.frame,loaded.image.naturalWidth,loaded.image.naturalHeight);
    this.context.clearRect(0,0,this.canvas.width,this.canvas.height);
    this.context.save();
+   const flip=sleepMirror(pack,style,pose);
+   if(flip){this.context.translate(this.canvas.width,0);this.context.scale(-1,1);}
    if(mapped.mask){
     // Crop only a reviewed, disconnected toy rectangle; the bitmap itself is untouched.
     const [x,y,w,h]=mapped.mask;const sx=this.canvas.width/rect[2],sy=this.canvas.height/rect[3];
@@ -114,6 +124,7 @@ export class NaturalPlayer{
    this.context.drawImage(loaded.image,...rect,0,0,this.canvas.width,this.canvas.height);
    this.context.restore();
    this.shown={key,pose:logical};this.canvas.dataset.pose=logical.motion+':'+logical.frame+(logical.extra?':drawn':'');
+   if(isSleepPose(pose))this.canvas.dataset.sleepFacing=flip?'aligned-flip':pose.motion==='sleep-enter'?'aligned-drawing':'native';else delete this.canvas.dataset.sleepFacing;
    this.canvas.dataset.drawnMotion=pose.motion;this.canvas.dataset.drawnFrame=String(pose.frame);this.canvas.dataset.propMask=mapped.mask?'isolated':'none';
    this.canvas.dataset.accessoryTreatment=accessoryTreatment(logical.motion);
    if(logical.motion==='washing'){
@@ -123,38 +134,46 @@ export class NaturalPlayer{
    }else{delete this.canvas.dataset.grooming;delete this.canvas.dataset.groomingArt;delete this.canvas.dataset.groomingKey;}
    this.canvas.dataset.playStrategy=logical.motion==='playing'?playStrategy(pack,style):'none';
   };
-  if(!from||reduced){paint(reduced||!care(motion)?{motion,frame:reduced&&motion==='washing'?4:0}:{motion:'idle',frame:0});show();}
+  if(restOnly&&sleeping){this.hideProp();paint(sleeping.resting);phase('breathing');show();}
+  else if(!from||reduced){paint(sleeping?(reduced?sleeping.resting:sleepEntry[0]??sleeping.resting):reduced||!care(motion)?{motion,frame:reduced&&motion==='washing'?4:0}:{motion:'idle',frame:0});show();}
   else show();
-  const duration=naturalDuration(target.clip);
-  if(reduced){if(motion==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();started(duration);return;}
+  const duration=sleeping?sleeping.duration:naturalDuration(target.clip);
+  if(reduced){phase(sleeping?'breathing':undefined);if(motion==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();started(duration);return;}
   // Playing exclusively owns the separate accessory layer. Feeding is a
   // single authored sequence including the dish or food and the chewing.
   // This retains the real food instead of introducing a different SVG first.
-  const exitMs=changed?(previous==='playing'&&priorToy?340:previous==='eat'?160:0):0;
+  const exitMs=restOnly?0:changed?(previous==='playing'&&priorToy?340:previous==='eat'?160:0):0;
   const enterMs=next==='playing'?(changed||!priorToy?340:180):0;
-  const step=110,bridgeTime=bridge.length*step;
+  const step=sleeping||waking?180:110,bridgeTime=bridge.length*step;
+  const sleepStep=240,sleepEntryTime=sleepEntry.length*sleepStep;
   const begin=performance.now();let announced=false;
   const tick=(now:number)=>{
    if(req!==this.serial||!this.active)return;
-   if(this.reduced()){paint({motion,frame:motion==='washing'?4:0});if(next==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();if(!announced)started(duration);return;}
+   if(this.reduced()){paint(sleeping?sleeping.resting:{motion,frame:motion==='washing'?4:0});phase(sleeping?'breathing':undefined);if(next==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();if(!announced)started(duration);return;}
    const elapsed=Math.max(0,now-begin);
    if(elapsed<exitMs){
+    phase(sleeping?'entering':waking?'waking':undefined);
     // Keep the actual last source pose intact during departure. On meal exit,
     // never paint another food item as the original dish disappears.
     if(from)paint(from);
     if(previous==='playing')this.drawToy(pack,style,'exit',elapsed/exitMs,priorToy);else this.hideProp();
    }else if(elapsed<exitMs+bridgeTime){
+    phase(sleeping?'entering':waking?'waking':undefined);
     const p=bridge[Math.min(bridge.length-1,Math.floor((elapsed-exitMs)/step))];
     paint(p);
     this.hideProp();
-   }else if(elapsed<exitMs+bridgeTime+enterMs){
+   }else if(elapsed<exitMs+bridgeTime+sleepEntryTime){
+    phase('entering');paint(sleepEntry[Math.min(sleepEntry.length-1,Math.floor((elapsed-exitMs-bridgeTime)/sleepStep))]);this.hideProp();
+   }else if(elapsed<exitMs+bridgeTime+sleepEntryTime+enterMs){
+    phase();
     // This whole path uses the same reviewed toy-free body sequence.
     // No original ball is shown before the species-specific toy arrives.
     paint(!changed&&from?.motion==='playing'?from:{motion:'playing',frame:0});
-    this.drawToy(pack,style,'enter',(elapsed-exitMs-bridgeTime)/enterMs,changed?undefined:priorToy);
+    this.drawToy(pack,style,'enter',(elapsed-exitMs-bridgeTime-sleepEntryTime)/enterMs,changed?undefined:priorToy);
    }else{
     if(!announced){announced=true;started(duration);}
-    const time=(elapsed-exitMs-bridgeTime-enterMs)%duration;
+    const time=(elapsed-exitMs-bridgeTime-sleepEntryTime-enterMs)%duration;
+    phase(sleeping?'breathing':undefined);
     paint(timedPoseAt(loop,time));
     if(next==='playing')this.drawToy(pack,style,'active',time/duration);else this.hideProp();
    }

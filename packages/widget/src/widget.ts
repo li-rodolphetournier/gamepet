@@ -306,6 +306,7 @@ export class GamePet extends HTMLElement {
   private get visualState():AvatarState{
     const preview=this.getAttribute('preview-mood');
     if(this.preview&&(preview==='feeding'||preview==='washing'))return 'happy';
+    if(this.preview&&preview==='breathing')return 'sleeping';
     return isAvatarState(preview)?preview:resolveAvatarState(mood(this.state),this.transient);
   }
   private applyAvatar(state:AvatarState,forceLegacy=false){
@@ -316,6 +317,7 @@ export class GamePet extends HTMLElement {
     const atlas=avatarPoseUrl(style,pack);
     const previewFeed=this.preview&&this.getAttribute('preview-mood')==='feeding';
     const washing=this.isWashing;
+    const restOnly=this.preview&&this.getAttribute('preview-mood')==='breathing';
     const motion=foxMotion(pack,style,state,!!this.transient,this.hasAttribute('preview-mood'),previewFeed?'feed':this.transient?this.transientAction:undefined);
     const idleArt=motion==='idle'?avatarIdleUrl(style,pack):null;
     const actionArt=isFoxActionMotion(motion)?avatarActionUrl(motion):null;
@@ -337,7 +339,7 @@ export class GamePet extends HTMLElement {
     const useNatural=!forceLegacy&&!comparison&&candidates.length===0&&!!naturalMotion&&!!this.natural;
     const epoch=this.actionEpoch;
     if(useNatural&&naturalMotion){
-      const signature=JSON.stringify(['natural',pack,style,naturalMotion,this.transient?epoch:0,this.reducedMotion()]);
+      const signature=JSON.stringify(['natural',pack,style,naturalMotion,this.transient?epoch:0,this.reducedMotion(),restOnly]);
       if(signature===this.avatarSignature)return;
       this.avatarSignature=signature;const request=++this.imageRequest;
       if(raster.hidden){fallback.innerHTML=avatarSvg(pack,state);fallback.hidden=false;}
@@ -349,7 +351,7 @@ export class GamePet extends HTMLElement {
       },()=>{
        if(request!==this.imageRequest)return;
        this.avatarSignature='';this.applyAvatar(state,true);
-      },duration=>{if(request===this.imageRequest)this.finishActionAfter(duration+40,epoch);});
+      },duration=>{if(request===this.imageRequest)this.finishActionAfter(duration+40,epoch);},restOnly);
       return;
     }
     this.natural?.stop();canvas.hidden=true;
