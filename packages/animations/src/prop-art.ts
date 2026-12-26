@@ -3,13 +3,22 @@ import type {AvatarStyle} from './avatar-styles.ts';
 // Original small vector accessories: each shape remains rigid and can be
 // animated independently of the companion's bitmap.
 export function propSvg(p:Prop,style:AvatarStyle){
- const c=p.color,k=style==='manga'||style==='vector'?'#343147':'#68513b',outline=style==='manga'?2.5:style==='vector'?2:1.2;
+ const c=p.color,real=style==='realistic',manga=style==='manga',cartoon=style==='cartoon';
+ const k=real?'#514838':manga?'#27232d':cartoon?'#70523b':'#343147';
+ const outline=real?.55:manga?2.45:cartoon?1.35:2;
  const gradient='prop-'+style+'-'+p.shape+'-'+c.replace('#','');
- const fill=style==='realistic'||style==='cartoon'?`url(#${gradient})`:c;
+ const tint=(target:number,amount:number)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-amount)+target*amount).toString(16).padStart(2,'0')).join('');
+ // The small accessory is drawn in a different visual language for each style:
+ // flat fill, inked cel shading, glossy 3D cartoon, or softly modelled material.
+ const fill=style==='vector'?c:`url(#${gradient})`;
+ const defs=style==='vector'?'':manga?`<linearGradient id="${gradient}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${tint(255,.16)}"/><stop offset=".59" stop-color="${c}"/><stop offset=".61" stop-color="${tint(0,.17)}"/><stop offset="1" stop-color="${tint(0,.25)}"/></linearGradient>`:
+  `<radialGradient id="${gradient}" cx="28%" cy="22%" fx="25%" fy="20%" r="85%"><stop offset="0" stop-color="${tint(255,cartoon?.64:.40)}"/><stop offset=".35" stop-color="${tint(255,cartoon?.18:.10)}"/><stop offset=".72" stop-color="${c}"/><stop offset="1" stop-color="${tint(0,real?.42:.28)}"/></radialGradient>`;
+ const light=real?'#ffffff65':cartoon?'#ffffffaa':manga?'#fff5':'#ffffff77';
+ const accent=real?tint(0,.24):manga?'#292431':k;
  const path=(d:string,f=fill)=>`<path d="${d}" fill="${f}"/>`;
  const circ=(x:number,y:number,r:number,f=fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
  const ell=(x:number,y:number,rx:number,ry:number,f=fill)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
- const line=(d:string)=>`<path d="${d}" fill="none" stroke-linecap="round"/>`;
+ const line=(d:string)=>`<path d="${d}" fill="none" stroke="${accent}" stroke-linecap="round"/>`;
  const shape:Record<PropShape,()=>string>={
  fish:()=>path('M10 24 Q23 8 39 22 L51 12 L49 35 L39 27 Q23 43 10 24Z')+circ(17,23,2,'#24263c')+line('M28 17 Q22 24 28 31'),
  meat:()=>path('M8 33Q4 19 17 10Q30 3 43 14Q53 28 41 36L29 37Q16 44 8 33Z')+ell(23,24,7,5,'#fff0c8'),
@@ -27,11 +36,11 @@ export function propSvg(p:Prop,style:AvatarStyle){
  berry:()=>circ(18,30,12)+circ(37,34,11)+circ(29,18,11)+path('M28 13Q25 3 43 6Q43 13 28 13Z','#69ac62'),
  crystal:()=>path('M28 4L45 17L45 36L28 52L11 36L11 17Z')+path('M28 4L28 52L11 36L11 17Z','#ffffff55')+line('M11 17L28 24L45 17M28 24V52'),
  drop:()=>path('M28 5Q6 29 12 39Q16 51 28 51Q43 51 45 38Q48 28 28 5Z')+ell(22,30,4,9,'#ffffffaa'),
- rope:()=>path('M8 14Q18 7 22 17L35 33Q44 29 49 37Q55 47 44 50Q35 53 31 43L18 27Q9 32 5 23Q2 17 8 14Z')+line('M19 21L31 37M17 25L29 41'),
+ rope:()=>path('M8 14Q18 7 22 17L35 33Q44 29 49 37Q55 47 44 50Q35 53 31 43L18 27Q9 32 5 23Q2 17 8 14Z')+line('M19 21L31 37M17 25L29 41')+(real?line('M12 17L17 23M21 25L25 22M24 32L29 29M28 37L32 34M36 40L42 44M41 37L47 41'):''),
  feather:()=>path('M9 49Q3 14 46 5Q56 22 29 39Z')+line('M7 52L42 10M17 37L12 24M24 28L37 29'),
- ball:()=>circ(28,28,21)+path('M13 14Q36 3 47 25Q27 14 12 39Q5 27 13 14Z','#ffffff77')+line('M11 22Q27 19 40 44'),
- ring:()=>`<circle cx="28" cy="28" r="18" stroke="${c}" stroke-width="9" fill="none"/><path d="M13 19Q20 9 31 11" stroke="#fff9" stroke-width="3" fill="none" stroke-linecap="round"/>`,
- log:()=>path('M10 12L43 12L43 44L10 44Z')+ell(43,28,10,16,'#deb88d')+ell(43,28,6,10,'#b68b65')+line('M10 20L33 20M10 37L32 37'),
+ ball:()=>circ(28,28,21)+path('M13 14Q36 3 47 25Q27 14 12 39Q5 27 13 14Z',light)+line('M11 22Q27 19 40 44')+(real?`<path d="M13 33Q26 48 43 35" stroke="${tint(0,.40)}" stroke-width=".7" stroke-dasharray="1.4 2" fill="none"/><ellipse cx="19" cy="14" rx="4.7" ry="2.5" fill="#fff5" stroke="none"/>`:'') ,
+ ring:()=>`<circle cx="28" cy="28" r="18" stroke="${fill}" stroke-width="9" fill="none"/><path d="M13 19Q20 9 31 11" stroke="#fff9" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ log:()=>path('M10 12L43 12L43 44L10 44Z')+ell(43,28,10,16,'#deb88d')+ell(43,28,6,10,'#b68b65')+line('M10 20L33 20M10 37L32 37')+(real?line('M12 16Q25 23 35 18M12 27Q25 32 35 25M11 40Q24 35 33 41M42 25Q46 27 42 32'):''),
  tunnel:()=>path('M4 45V28Q4 7 28 7Q52 7 52 28V45Z')+path('M17 45V29Q17 18 28 18Q39 18 39 29V45Z','#514a50')+line('M8 29H15M41 29H49'),
  branch:()=>path('M5 38L10 31L29 29L40 8L47 10L36 30L51 30L52 37L32 40L16 49Z')+path('M40 11Q46 2 52 5Q51 16 40 11Z','#85bf70'),
  shell:()=>path('M7 36Q4 9 28 5Q52 9 49 36L29 49Z')+line('M29 49L16 13M29 49L28 7M29 49L40 13'),
@@ -42,7 +51,8 @@ export function propSvg(p:Prop,style:AvatarStyle){
  stone:()=>path('M6 38L9 17L23 6L42 10L51 29L43 47L17 49Z')+path('M9 17L23 6L42 10L26 27Z','#fff4')+line('M26 27L17 49'),
  nest:()=>ell(28,28,23,19)+line('M8 17Q30 41 48 18M6 30Q28 11 50 34M13 43Q28 24 44 42'),
  mouse:()=>ell(25,33,19,12)+circ(37,23,8)+circ(37,16,5,'#eec7dc')+circ(43,27,2,'#303044')+line('M6 33Q-1 35 6 46Q13 51 18 47'),
+ trough:()=>path('M4 23H52L46 42H10Z','#9a6d40')+ell(28,23,24,7,'#c29b62')+[10,18,26,34,42].map((x,i)=>circ(x,22+(i%2)*2,3,i%2?'#8fba55':'#e3c36c')).join('')+path('M12 41H17L16 48H11Z','#775031')+path('M39 41H44L45 48H40Z','#775031'),
  bone:()=>path('M14 13Q7 6 3 13Q0 21 9 23L36 42Q37 52 46 52Q55 50 52 42Q53 32 43 32L18 15Q21 5 14 13Z'),
  };
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" aria-hidden="true"><defs><radialGradient id="${gradient}" cx=".28" cy=".2" r=".92"><stop stop-color="#fff5"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></radialGradient></defs><g stroke="${k}" stroke-width="${outline}" stroke-linejoin="round">${shape[p.shape]()}</g></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" aria-hidden="true" data-art-style="${style}"><defs>${defs}</defs><g stroke="${k}" stroke-width="${outline}" stroke-linejoin="round">${shape[p.shape]()}</g></svg>`;
 }

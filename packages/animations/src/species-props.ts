@@ -3,14 +3,14 @@ import type {AvatarStyle} from './avatar-styles.ts';
 import type {Pose} from './natural-transition.ts';
 import {PROP_POSES} from './prop-pose-data.ts';
 
-export type PropShape='fish'|'meat'|'kibble'|'seed'|'fruit'|'leaf'|'bamboo'|'grass'|'insect'|'nectar'|'algae'|'shrimp'|'acorn'|'berry'|'crystal'|'drop'|'rope'|'feather'|'ball'|'ring'|'log'|'tunnel'|'branch'|'shell'|'bubble'|'flower'|'puzzle'|'wheel'|'stone'|'nest'|'mouse'|'bone';
+export type PropShape='fish'|'meat'|'kibble'|'seed'|'fruit'|'leaf'|'bamboo'|'grass'|'insect'|'nectar'|'algae'|'shrimp'|'acorn'|'berry'|'crystal'|'drop'|'rope'|'feather'|'ball'|'ring'|'log'|'tunnel'|'branch'|'shell'|'bubble'|'flower'|'puzzle'|'wheel'|'stone'|'nest'|'mouse'|'bone'|'trough';
 export type Prop={label:string;shape:PropShape;color:string;motion?:'roll'|'float'|'bob'|'slide'};
 type Set=[food:Prop,toy:Prop];
 const food=(label:string,shape:PropShape,color:string):Prop=>({label,shape,color});
 const toy=(label:string,shape:PropShape,color:string,motion:Prop['motion']='slide'):Prop=>({label,shape,color,motion});
 // Fictional care items, not animal husbandry advice. Each species has its own pair.
 export const SPECIES_PROPS={
- pixel:[food('Étoiles sucrées','crystal','#ffe780'),toy('Orbe étoilée','ball','#8296ff','float')],
+ pixel:[food('Ration gourmande de Pixel','kibble','#e8af72'),toy('Orbe étoilée','ball','#8296ff','float')],
  fox:[food('Baies des bois','berry','#b83c6e'),toy('Balle de feuilles','ball','#e3a057','roll')],
  raccoon:[food('Fruits et graines','fruit','#e65855'),toy('Boîte à trésors','puzzle','#bb8a50')],
  'flask-blue':[food('Essence bleue','drop','#36c7ed'),toy('Bulle lumineuse','bubble','#88dfff','float')],
@@ -20,22 +20,22 @@ export const SPECIES_PROPS={
  cat:[food('Croquettes au poisson','kibble','#bd986d'),toy('Souris en tissu','mouse','#c58cc8','roll')],
  dog:[food('Croquettes','kibble','#b77b45'),toy('Corde à mâcher','rope','#d15f58','roll')],
  corgi:[food('Croquettes','kibble','#d39b4e'),toy('Balle rebondissante','ball','#ed7349','roll')],
- horse:[food('Foin','grass','#d6b95a'),toy('Balle d’écurie','ball','#5489d6','roll')],
+ horse:[food('Auge de foin','trough','#d6b95a'),toy('Balle d’écurie','ball','#5489d6','roll')],
  tortoise:[food('Feuilles vertes','leaf','#72b662'),toy('Petit tunnel','tunnel','#b7aa80')],
- shark:[food('Poisson','fish','#779bbd'),toy('Poisson factice','fish','#e9a43c','float')],
+ shark:[food('Bouchées marines','fish','#779bbd'),toy('Poisson factice','fish','#e9a43c','float')],
  clownfish:[food('Petites crevettes','shrimp','#ef9f86'),toy('Anneau de récif','ring','#52d5ba','float')],
- parrotfish:[food('Algues','algae','#56ae99'),toy('Coquillage coloré','shell','#e0a7d8','float')],
+ parrotfish:[food('Ration marine végétale','algae','#56ae99'),toy('Coquillage coloré','shell','#e0a7d8','float')],
  scorpionfish:[food('Crevette','shrimp','#ed927c'),toy('Rocher creux','tunnel','#a183aa')],
- dolphin:[food('Poisson','fish','#72b7e5'),toy('Anneau flottant','ring','#f2a94d','float')],
+ dolphin:[food('Petites bouchées marines','fish','#72b7e5'),toy('Anneau flottant','ring','#f2a94d','float')],
  velociraptor:[food('Morceau de viande','meat','#d56f57'),toy('Balle de cuir','ball','#be9760','roll')],
- unicorn:[food('Pomme enchantée','fruit','#f193c9'),toy('Étoile magique','crystal','#b091ff','float')],
+ unicorn:[food('Herbes enchantées','grass','#87bd72'),toy('Étoile magique','crystal','#b091ff','float')],
  parrot:[food('Graines et fruits','seed','#e8bf74'),toy('Perchoir à anneaux','ring','#ee825b','bob')],
  mouse:[food('Graines','seed','#d6ab72'),toy('Mini tunnel','tunnel','#d9a8d1')],
  hamster:[food('Mélange de graines','seed','#c6a258'),toy('Roue','wheel','#a1b9ed','roll')],
  rat:[food('Graines et fruits','fruit','#d9a069'),toy('Labyrinthe','puzzle','#b5a0e9')],
  lemming:[food('Herbes de toundra','grass','#8bae75'),toy('Tunnel de mousse','tunnel','#9db47c')],
- pig:[food('Légumes','leaf','#83c17d'),toy('Balle à fouiller','ball','#f08aa1','roll')],
- boar:[food('Glands','acorn','#ba8c57'),toy('Souche à fouiller','log','#a77c51')],
+ pig:[food('Auge de légumes et céréales','trough','#ad8154'),toy('Balle à fouiller','ball','#f08aa1','roll')],
+ boar:[food('Ration végétale','leaf','#8cae62'),toy('Souche à fouiller','log','#a77c51')],
  peacock:[food('Graines','seed','#e3bf6b'),toy('Plume colorée','feather','#4dbb9e','bob')],
  'snowy-owl':[food('Petit morceau de viande','meat','#bc7867'),toy('Leurre de plume','feather','#8aaecd','bob')],
  ermine:[food('Petit morceau de viande','meat','#ca7a63'),toy('Tunnel de neige','tunnel','#a4d5ef')],
@@ -52,7 +52,7 @@ export const SPECIES_PROPS={
  tanuki:[food('Fruits sauvages','berry','#bd8054'),toy('Gland à rouler','acorn','#bb9956','roll')],
  pangolin:[food('Fourmis et termites','insect','#c4a26c'),toy('Termitière factice','puzzle','#d1ad89')],
  giraffe:[food('Feuilles d’acacia','leaf','#8cc86a'),toy('Branche suspendue','branch','#bb965e','bob')],
- gorilla:[food('Fruits','fruit','#e4bc4a'),toy('Puzzle à fruits','puzzle','#b99565')],
+ gorilla:[food('Feuilles et fruits','leaf','#76b75a'),toy('Puzzle à fruits','puzzle','#b99565')],
  python:[food('Proie fictive','meat','#bd836a'),toy('Tunnel de liège','tunnel','#c19b68')],
  alligator:[food('Poisson','fish','#72a8b8'),toy('Tronc flottant','log','#b2976a','float')],
  axolotl:[food('Petites crevettes','shrimp','#f19d9d'),toy('Bulles d’eau','bubble','#83cee9','float')],
@@ -71,14 +71,38 @@ export const SPECIES_PROPS={
 export const speciesProps=(pack:PackId)=>SPECIES_PROPS[pack];
 
 export type Mask=readonly [number,number,number,number];
+export type PlayStrategy='isolated-play'|'expressive-body';
+/** The strategy is fixed for the entire action, not chosen differently at every key.
+ * A source playing key is eligible only when its legacy object has been
+ * removed by a reviewed mask or the drawing is already free of it.
+ * When fewer than two distinct safe play drawings exist, use the intact
+ * expressive sequence instead of alternating between an old object and a new one.
+ */
+export function safePlayFrames(pack:PackId,style:AvatarStyle):number[]{
+ return (PROP_POSES[style+'/'+pack]??[]).flatMap((rule,i)=>rule===null?[]:[i]);
+}
+export function playStrategy(pack:PackId,style:AvatarStyle):PlayStrategy{
+ return safePlayFrames(pack,style).length>=2?'isolated-play':'expressive-body';
+}
 export function playPose(pack:PackId,style:AvatarStyle,p:Pose):{pose:Pose;mask:Mask|null;native:boolean}{
  if(p.motion!=='playing')return {pose:p,mask:null,native:false};
- if(p.extra)return {pose:{motion:'happy',frame:p.frame,extra:true},mask:null,native:false};
- const rect=PROP_POSES[style+'/'+pack]?.[p.frame];
- if(rect){return {pose:p,mask:rect.length===4?rect as unknown as Mask:null,native:true};}
- // A contacting toy cannot be erased without damaging the animal. Use an
- // intact expressive key from its own happy sequence instead of cutting it.
- return {pose:{motion:'happy',frame:p.frame},mask:null,native:false};
+ const rules=PROP_POSES[style+'/'+pack]??[],safe=safePlayFrames(pack,style);
+ if(safe.length>=2){
+  // Use only reviewed full play drawings, including when a legacy extra frame
+  // is requested. Never switch to a different facial/body sequence mid-action.
+  const frame=safe.reduce((best,n)=>Math.abs(n-p.frame)<Math.abs(best-p.frame)?n:best,safe[0]);
+  const rect=rules[frame]!;
+  return {pose:{motion:'playing',frame},mask:rect.length===4?rect as unknown as Mask:null,native:true};
+ }
+ // All expressive poses were visually reviewed as free of old food and toys.
+ // A real drawn key remains visible while the one independent toy moves.
+ const count=pack==='fox'&&style==='cartoon'?6:3;
+ return {pose:{motion:'happy',frame:Math.min(count-1,Math.max(0,p.frame))},mask:null,native:false};
+}
+/** Food belongs to its original meal illustration. No synthetic food is ever
+ * layered over a meal (it would change into the bowl, trough or actual bite). */
+export function accessoryTreatment(motion?:string):'native-meal'|'separate-toy'|'none'{
+ return motion==='eat'?'native-meal':motion==='playing'?'separate-toy':'none';
 }
 export type PropPhase='enter'|'active'|'exit'|'hidden';
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
@@ -90,8 +114,17 @@ export function propFrame(prop:Prop,phase:PropPhase,progress:number,anchor:{x:nu
   const f=phase==='enter'?e:1-e;
   return {x:anchor.x+sign*(1-f)*32,y:anchor.y+(prop.motion==='float'?(1-f)*12:0),opacity:f,rotation:prop.motion==='roll'?sign*(1-f)*160:0,scale:.9+.1*f};
  }
- const wave=Math.sin(t*Math.PI*2);
- return {x:anchor.x+(prop.motion==='roll'?wave*5:0),y:anchor.y-(prop.motion==='float'||prop.motion==='bob'?Math.abs(wave)*6:prop.motion==='roll'?Math.abs(wave)*2:0),opacity:1,rotation:prop.motion==='roll'?wave*35:prop.motion==='bob'?wave*8:0,scale:1};
+ const wave=Math.sin(t*Math.PI*2),inward=(1-Math.cos(t*Math.PI*2))/2;
+ // A small depth cue as the toy travels from the edge toward the companion.
+ // It stays in the foreground and returns precisely to the entrance endpoint.
+ return {x:anchor.x-side*inward*(prop.motion==='roll'?5:3),y:anchor.y-(prop.motion==='float'||prop.motion==='bob'?Math.abs(wave)*5:prop.motion==='roll'?Math.abs(wave)*2:0)+inward*2,opacity:1,rotation:prop.motion==='roll'?wave*35:prop.motion==='bob'?wave*8:0,scale:1+inward*.05};
+}
+
+export type PropPosition=ReturnType<typeof propFrame>;
+/** Reuse the exact displayed coordinates when a button interrupts an action. */
+export function blendPropPosition(from:PropPosition,to:PropPosition,progress:number):PropPosition{
+ const t=ease(progress),mix=(a:number,b:number)=>a+(b-a)*t;
+ return {x:mix(from.x,to.x),y:mix(from.y,to.y),opacity:mix(from.opacity,to.opacity),rotation:mix(from.rotation,to.rotation),scale:mix(from.scale,to.scale)};
 }
 
 export function propAnchor(pack:PackId,style:AvatarStyle){
@@ -101,6 +134,13 @@ export function propAnchor(pack:PackId,style:AvatarStyle){
   const y=masks.reduce((sum,m)=>sum+(m[1]+m[3]/2)/256*100,0)/masks.length;
   return {x:Math.min(89,Math.max(11,x)),y:Math.min(87,Math.max(22,y)),side:(x<50?-1:1) as -1|1};
  }
+ const left:Record<AvatarStyle,readonly PackId[]>={
+  vector:['alligator','ankylosaurus','capybara','cat','clownfish','dolphin','diplodocus','ermine','fox','giraffe','horse','mouse','parrot','parrotfish','peacock','pig','rat','red-panda','scorpionfish','shark','snail','stegosaurus','tortoise','trex','unicorn'],
+  manga:['alligator','ankylosaurus','ant','axolotl','boar','cat','clownfish','diplodocus','dog','dolphin','dragon','ermine','fox','horse','ladybug','mouse','parrot','parrotfish','peacock','pig','rat','red-panda','scorpionfish','shark','snail','stegosaurus','tortoise','trex','unicorn','velociraptor'],
+  realistic:['ant','ankylosaurus','boar','clownfish','diplodocus','dolphin','dragon','ermine','fox','hamster','mouse','parrot','peacock','pig','rat','scorpionfish','shark','stegosaurus','trex','unicorn','velociraptor'],
+  cartoon:['ankylosaurus','ant','clownfish','diplodocus','mouse','parrot','rat','snail','stegosaurus'],
+ };
+ const side=left[style].includes(pack)?-1:1;
  const aquatic=['shark','clownfish','parrotfish','scorpionfish','dolphin','axolotl'].includes(pack);
- return {x:86,y:aquatic?62:80,side:1 as const};
+ return {x:side===-1?14:86,y:aquatic?62:80,side:side as -1|1};
 }

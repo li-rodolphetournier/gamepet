@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {PACKS} from '../packages/core/src/catalog.ts';
 import {AVATAR_STYLES} from '../packages/animations/src/avatar-styles.ts';
-import {SPECIES_PROPS,propFrame,propAnchor,playPose,speciesProps} from '../packages/animations/src/species-props.ts';
+import {SPECIES_PROPS,accessoryTreatment,blendPropPosition,propFrame,propAnchor,playPose,playStrategy,safePlayFrames,speciesProps} from '../packages/animations/src/species-props.ts';
 import {PROP_POSES} from '../packages/animations/src/prop-pose-data.ts';
 import {propSvg} from '../packages/animations/src/prop-art.ts';
 test('Every 57 companion has an original, species-specific toy and food in all styles',()=>{
@@ -12,14 +12,25 @@ test('Every 57 companion has an original, species-specific toy and food in all s
   const pair=speciesProps(p);assert.equal(pair.length,2);
   for(const item of pair){assert.ok(item.label.length>2);const svg=propSvg(item,s);assert.ok(svg.startsWith('<svg'));assert.ok(svg.includes('</svg>'));assert.ok(!svg.includes('undefined'));}
   const a=propAnchor(p,s);assert.ok(a.x>=11&&a.x<=89&&a.y>=22&&a.y<=87);
+  const strategy=playStrategy(p,s),safe=safePlayFrames(p,s),drawn=new Set<number>();
   for(let i=0;i<PROP_POSES[s+'/'+p].length;i++){
-   const mapped=playPose(p,s,{motion:'playing',frame:i});
-   const rule=PROP_POSES[s+'/'+p][i];
-   if(rule===null){assert.equal(mapped.pose.motion,'happy');assert.equal(mapped.mask,null);}
-   else{assert.equal(mapped.pose.motion,'playing');if(rule.length===4){const [x,y,w,h]=rule;assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=256&&y+h<=256);assert.deepEqual(mapped.mask,rule);}}
+   for(const extra of [false,true]){
+    const mapped=playPose(p,s,{motion:'playing',frame:i,extra});drawn.add(mapped.pose.frame);
+    assert.equal(mapped.pose.extra,undefined,'never use unreviewed alternate playing art');
+    if(strategy==='expressive-body'){assert.equal(mapped.pose.motion,'happy');assert.equal(mapped.mask,null);}
+    else{assert.equal(mapped.pose.motion,'playing');assert.ok(safe.includes(mapped.pose.frame));const rule=PROP_POSES[s+'/'+p][mapped.pose.frame]!;
+     if(rule.length===4){const [x,y,w,h]=rule;assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=256&&y+h<=256);assert.deepEqual(mapped.mask,rule);}else assert.equal(mapped.mask,null);
+    }
+   }
   }
+  assert.ok(drawn.size>=2,'the action retains distinct whole body drawings');
+  const meal={motion:'eat' as const,frame:1};assert.deepEqual(playPose(p,s,meal).pose,meal);
+  assert.equal(accessoryTreatment('eat'),'native-meal');assert.equal(accessoryTreatment('playing'),'separate-toy');assert.equal(accessoryTreatment('idle'),'none');
+
  }
  assert.equal(speciesProps('panda')[0].shape,'bamboo');
+ assert.equal(speciesProps('pig')[0].shape,'trough');
+ for(const {id:s} of AVATAR_STYLES)assert.equal(playStrategy('pig',s),'isolated-play','pig has original safe play art in every style');
  assert.equal(speciesProps('cat')[1].shape,'mouse');
  assert.equal(speciesProps('dolphin')[1].shape,'ring');
 });
@@ -30,4 +41,19 @@ test('Prop transitions are continuous, reversible and independent of the pet bit
   assert.ok(e0.x>e1.x);
   for(let i=0;i<100;i++){const f=propFrame(item,'enter',i/100,a,1);assert.ok(f.opacity>=0&&f.opacity<=1&&Number.isFinite(f.rotation));}
  }
+});
+
+test('Interrupted playing exits from the exact visible toy, with no reset to its anchor',()=>{
+ const item=speciesProps('pig')[1],a={x:83,y:80};const active=propFrame(item,'active',.225,a,1),out=propFrame(item,'exit',1,a,1);
+ assert.deepEqual(blendPropPosition(active,out,0),active);assert.deepEqual(blendPropPosition(active,out,1),out);
+ const half=blendPropPosition(active,out,.5);assert.ok(half.opacity>0&&half.opacity<1);
+ const incoming=propFrame(item,'enter',.3,a,1),at=propFrame(item,'enter',1,a,1);assert.deepEqual(blendPropPosition(incoming,at,0),incoming);
+});
+
+test('Foreground toy artwork has four distinct style-specific renderings',()=>{
+ const toy=speciesProps('pig')[1];const styles=AVATAR_STYLES.map(({id})=>propSvg(toy,id));assert.equal(new Set(styles).size,4);
+ for(const {id} of AVATAR_STYLES)assert.match(propSvg(toy,id),new RegExp(`data-art-style="${id}"`));
+ assert.doesNotMatch(propSvg(toy,'vector'),/radialGradient|linearGradient/);assert.match(propSvg(toy,'manga'),/linearGradient/);
+ assert.match(propSvg(toy,'cartoon'),/radialGradient/);assert.match(propSvg(toy,'realistic'),/stroke-dasharray/);
+ const anchor={x:83,y:80},a=propFrame(toy,'active',0,anchor,1),b=propFrame(toy,'active',.5,anchor,1);assert.ok(b.x<a.x&&b.scale>a.scale&&b.y>a.y);
 });

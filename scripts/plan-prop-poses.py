@@ -51,6 +51,13 @@ for style in styles:
 # These rectangles exclude all opaque animal pixels.
 for key,frame,rect in [['cartoon/butterfly', 2, [170, 152, 76, 75]], ['cartoon/flask-purple', 2, [179, 162, 69, 70]], ['manga/giraffe', 0, [173, 180, 65, 61]], ['manga/unicorn', 0, [12, 171, 66, 64]], ['realistic/butterfly', 2, [174, 175, 72, 69]], ['realistic/dolphin', 0, [33, 162, 47, 50]], ['realistic/dolphin', 2, [32, 165, 46, 45]], ['realistic/ermine', 0, [9, 173, 53, 52]], ['realistic/flask-purple', 2, [178, 174, 69, 71]], ['realistic/shark', 0, [18, 156, 44, 46]], ['realistic/stegosaurus', 2, [187, 174, 50, 49]], ['realistic/unicorn', 2, [183, 180, 63, 61]]]:
  result[key][frame]=rect
+# V10: each new crop was visually reviewed at full 256px; reject possible remnants.
+for key,frame,rect in [['cartoon/ant', 0, [12, 150, 80, 78]], ['cartoon/dragon', 2, [176, 152, 71, 69]], ['manga/fox', 0, [24, 178, 57, 52]], ['manga/mouse', 2, [10, 170, 63, 61]], ['manga/snowy-owl', 0, [177, 177, 55, 54]], ['manga/snowy-owl', 2, [187, 171, 61, 60]], ['manga/spider', 2, [184, 165, 63, 62]], ['realistic/butterfly', 1, [148, 166, 82, 78]], ['realistic/ermine', 1, [14, 170, 51, 51]], ['realistic/fox', 0, [16, 185, 44, 43]], ['realistic/horse', 2, [194, 197, 47, 47]], ['realistic/peacock', 1, [10, 166, 54, 53]], ['realistic/pig', 0, [17, 177, 54, 52]], ['realistic/pig', 2, [10, 177, 54, 53]], ['realistic/snowy-owl', 0, [177, 178, 47, 45]], ['realistic/snowy-owl', 2, [205, 174, 43, 43]]]:
+ result[key][frame]=rect
+for key,frame in [['manga/dolphin', 2], ['cartoon/pangolin', 2]]:
+ result[key][frame]=None
+# Vector pig: first detached ball is separated from the body shadow.
+result['vector/pig'][0]=[13,169,54,55]
 # A deterministic, reviewable table, never auto-erasing a contacting body part.
 (ROOT/'packages/animations/src/prop-pose-data.ts').write_text('// Candidate isolated toy rectangles, from intact transparent source poses.\nexport const PROP_POSES:Record<string,(number[]|null)[]>= '+json.dumps(result,separators=(',',':'))+';\n')
 for start in range(0,len(reviews),84):
