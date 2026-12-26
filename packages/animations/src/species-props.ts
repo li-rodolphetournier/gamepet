@@ -153,6 +153,7 @@ export function propAnchor(pack:PackId,style:AvatarStyle,logical:Pose={motion:'p
  const side:1|-1=left!==turns?-1:1;
  // Marine toys stay at the height of the mouth instead of on the ground.
  // Never inherit a detached old toy's position for expressive fallback art.
+ if(pack==='clownfish')return {x:side===-1?11:89,y:63,side};
  if(AQUATIC.includes(pack))return {x:side===-1?14:86,y:pack==='axolotl'?65:56,side};
  const masks=mapped.native?(PROP_POSES[style+'/'+pack]??[]).filter((m):m is number[]=>!!m&&m.length===4&&((m[0]+m[2]/2<128)===(side===-1))):[];
  if(masks.length){

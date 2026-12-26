@@ -72,7 +72,7 @@ test('Marine animals play in front of their actual drawn heads in every style',(
    const a=propAnchor(pack as keyof typeof expected,style,{motion:'playing',frame});
    assert.equal(a.side,sides[i]==='left'?-1:1,pack+'/'+style+'/'+frame);
    assert.ok(a.side===1?a.x>50:a.x<50);
-   assert.equal(a.y,56);
+   assert.equal(a.y,pack==='clownfish'?63:56);
   }
  }
 });
