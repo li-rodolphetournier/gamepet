@@ -54,3 +54,10 @@
 .loyalty-note{color:#ced0e5;font-size:14px;line-height:1.5}.loyalty-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.loyalty-actions small{color:#d5c9f3;font-size:13px}.loyalty-inventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.loyalty-reserve h2{margin-top:0}.loyalty-inventory-item{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #59608b;border-radius:14px;background:#242a49}.loyalty-inventory-item.rare{border-color:#579fd2}.loyalty-inventory-item .egg-art{width:64px;flex-shrink:0;height:auto}.loyalty-inventory-item h3{margin:0 0 4px}.loyalty-inventory-item strong{display:block;color:#c7dbf8;margin-bottom:8px}.loyalty-inventory-item button{font-size:14px}
 @media(max-width:850px){.loyalty-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:550px){.loyalty-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.loyalty-day{min-height:82px;padding:5px 2px;font-size:12px}.loyalty-inventory{grid-template-columns:1fr}.loyalty-prize{padding:5px;min-width:75px}.loyalty-prize .egg-art{width:62px}.loyalty-prize small{font-size:11px}.loyalty-heading{align-items:flex-start}.loyalty-heading p{font-size:14px}}
+
+/* Unvalidated days are neutral gray, including their reward artwork. Only
+   earned days regain their colors. The next day stays identifiable by a
+   pale dashed outline without suggesting the reward has been earned. */
+.loyalty-day:not(.done){background:#292c35;border-color:#565a64;color:#c3c6ce}
+.loyalty-day:not(.done) .loyalty-coin,.loyalty-day:not(.done) .egg-art{filter:grayscale(1);opacity:.72}
+.loyalty-day:not(.done).next{outline:2px dashed #b6bac4;outline-offset:-2px}
