@@ -1,10 +1,10 @@
 import {mkdir,readFile,writeFile,rename} from 'node:fs/promises';
 import {join} from 'node:path';
-import type {Outcome,Profile,CatalogSettings} from '../../../packages/economy/src/index.ts';
-import {createProfile} from '../../../packages/economy/src/index.ts';
+import type {Outcome,Profile,CatalogSettings,BalanceSettings} from '../../../packages/economy/src/index.ts';
+import {createProfile,emptyBalance} from '../../../packages/economy/src/index.ts';
 export type Receipt={fingerprint:string;outcome:Outcome};
 export type RecordData={user_id:string;revision:number;profile:Profile;receipts:Record<string,Receipt>};
-export interface Store{load(id:string,sandbox?:boolean):Promise<RecordData>;compareAndSet(id:string,revision:number,data:RecordData,sandbox?:boolean):Promise<boolean>;remove(id:string,sandbox?:boolean):Promise<void>;loadCatalogSettings():Promise<CatalogSettings>;saveCatalogSettings(current:CatalogSettings):Promise<CatalogSettings|null>;}
+export interface Store{load(id:string,sandbox?:boolean):Promise<RecordData>;compareAndSet(id:string,revision:number,data:RecordData,sandbox?:boolean):Promise<boolean>;remove(id:string,sandbox?:boolean):Promise<void>;loadCatalogSettings():Promise<CatalogSettings>;saveCatalogSettings(current:CatalogSettings):Promise<CatalogSettings|null>;loadBalanceSettings():Promise<BalanceSettings>;saveBalanceSettings(current:BalanceSettings):Promise<BalanceSettings|null>;}
 function initial(id:string):RecordData{return {user_id:id,revision:0,profile:createProfile(Date.now()),receipts:{}};}
 // File store is strictly for the loopback demo, single process, never production.
 export class FileStore implements Store{
@@ -16,6 +16,13 @@ export class FileStore implements Store{
   const existing=await this.readCatalog();if(current.revision!==existing.revision)return null;
   const next={revision:current.revision+1,disabled:current.disabled};await mkdir(this.dir,{recursive:true});
   const file=join(this.dir,'catalog-settings.json');await writeFile(file+'.tmp',JSON.stringify(next),{mode:0o600});await rename(file+'.tmp',file);return next;
+ });}
+ private async readBalance():Promise<BalanceSettings>{try{return JSON.parse(await readFile(join(this.dir,'balance-settings.json'),'utf8'));}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;return {revision:0,config:emptyBalance()};}}
+ loadBalanceSettings(){return this.run(()=>this.readBalance());}
+ saveBalanceSettings(current:BalanceSettings){return this.run(async()=>{
+  const existing=await this.readBalance();if(current.revision!==existing.revision)return null;
+  const next={revision:current.revision+1,config:current.config};await mkdir(this.dir,{recursive:true});
+  const file=join(this.dir,'balance-settings.json');await writeFile(file+'.tmp',JSON.stringify(next),{mode:0o600});await rename(file+'.tmp',file);return next;
  });}
  private path(id:string,sandbox=false){if(!/^[a-f0-9-]{36}$/.test(id))throw new Error('Invalid ID');return join(this.dir,(sandbox?'admin-test-':'')+id+'.json');}
  private async read(id:string,sandbox=false):Promise<RecordData>{try{return JSON.parse(await readFile(this.path(id,sandbox),'utf8'));}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;return initial(id);}}
@@ -32,6 +39,10 @@ export class SupabaseStore implements Store{
  async loadCatalogSettings():Promise<CatalogSettings>{const rows=await this.request('?id=eq.catalog&select=revision,disabled','GET',undefined,undefined,'gamepet_catalog_settings');if(rows.length!==1)throw new Error('Catalog settings unavailable');return rows[0];}
  async saveCatalogSettings(current:CatalogSettings):Promise<CatalogSettings|null>{
   const next={revision:current.revision+1,disabled:current.disabled};const rows=await this.request('?id=eq.catalog&revision=eq.'+current.revision,'PATCH',next,'return=representation','gamepet_catalog_settings');return rows.length===1?next:null;
+ }
+ async loadBalanceSettings():Promise<BalanceSettings>{const rows=await this.request('?id=eq.balance&select=revision,config','GET',undefined,undefined,'gamepet_balance_settings');if(rows.length!==1)throw new Error('Balance settings unavailable');return rows[0];}
+ async saveBalanceSettings(current:BalanceSettings):Promise<BalanceSettings|null>{
+  const next={revision:current.revision+1,config:current.config};const rows=await this.request('?id=eq.balance&revision=eq.'+current.revision,'PATCH',next,'return=representation','gamepet_balance_settings');return rows.length===1?next:null;
  }
  async load(id:string,sandbox=false){const table=sandbox?'gamepet_admin_test_profiles':'gamepet_profiles';let rows=await this.request('?user_id=eq.'+encodeURIComponent(id),'GET',undefined,undefined,table);if(!rows.length){await this.request('?on_conflict=user_id','POST',initial(id),'resolution=ignore-duplicates,return=minimal',table);rows=await this.request('?user_id=eq.'+encodeURIComponent(id),'GET',undefined,undefined,table);}if(rows.length!==1)throw new Error('Profile unavailable');return rows[0] as RecordData;}
  async compareAndSet(id:string,revision:number,data:RecordData,sandbox=false){const rows=await this.request('?user_id=eq.'+encodeURIComponent(id)+'&revision=eq.'+revision,'PATCH',{revision:data.revision,profile:data.profile,receipts:data.receipts,updated_at:new Date().toISOString()},'return=representation',sandbox?'gamepet_admin_test_profiles':'gamepet_profiles');return rows.length===1;}

@@ -407,7 +407,7 @@ export class GamePet extends HTMLElement {
     this.root.querySelector('.mood')!.textContent=this.isWashing?'Je fais ma toilette !':moods[visual];
     this.applyAvatar(visual);
     this.root.querySelector('.xp')!.textContent=(this.state.xp%100)+' / 100 XP';
-    for(const k of STAT_KEYS){const row=this.root.querySelector<HTMLElement>('[data-stat="'+k+'"]')!;const n=Math.round(this.state.stats[k]);row.querySelector('b')!.textContent=n+'%';row.querySelector('progress')!.value=n;row.dataset.low=String(n<30);}
+    for(const k of STAT_KEYS){const row=this.root.querySelector<HTMLElement>('[data-stat="'+k+'"]')!;const n=Math.round(this.state.stats[k]);const max=this.state.maxStats?.[k];row.querySelector('b')!.textContent=max&&max!==100?Math.round(this.state.stats[k]*max/100)+'/'+max:n+'%';row.querySelector('progress')!.value=n;row.dataset.low=String(n<30);}
     for(const b of this.root.querySelectorAll<HTMLButtonElement>('button[data-action]')){
       const a=b.dataset.action;
       if(a==='feed'||a==='play'){const item=speciesProps(normalizePack(this.getAttribute('avatar-pack')))[a==='feed'?0:1];const verb=a==='feed'?'Nourrir':'Jouer';b.title=verb+' : '+item.label;b.setAttribute('aria-label',verb);const style=normalizeStyle(this.getAttribute('avatar-style'));const iconKey=style+'/'+item.label;if(b.dataset.iconKey!==iconKey){b.querySelector('.icon')!.innerHTML=propSvg(item,style);b.dataset.iconKey=iconKey;}}

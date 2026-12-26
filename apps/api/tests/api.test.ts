@@ -134,3 +134,23 @@ test('wardrobe updates persist per pet and isolated admin fittings do not change
   assert.equal((await app.inject({url:'/v1/profile',headers})).json().wardrobe.pixel,undefined);
  }finally{await app.close();await rm(dir,{recursive:true,force:true});}
 });
+
+test('balance role, validation, version conflict and persistence in server actions',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'gamepet-balance-'));const store=new FileStore(dir);
+ const adminApp=createApp({mode:'demo',store,demoSecret:'test-only',demoAdmin:true});const playerApp=createApp({mode:'demo',store,demoSecret:'test-only'});
+ try{
+  const {token}= (await adminApp.inject({method:'POST',url:'/v1/demo/session'})).json();const headers={authorization:'Bearer '+token};
+  const config={global:{'max.satiety':200,'initial.satiety':100,'decay.satiety':0,'action.feed.satiety':30,'xp.feed':7},categories:{},animals:{}};
+  const payload={revision:0,config};
+  assert.equal((await adminApp.inject({url:'/v1/admin/balance'})).statusCode,401);
+  assert.equal((await playerApp.inject({url:'/v1/admin/balance',headers})).statusCode,403);
+  assert.equal((await playerApp.inject({method:'POST',url:'/v1/admin/balance',headers,payload})).statusCode,403);
+  assert.equal((await adminApp.inject({method:'POST',url:'/v1/admin/balance',headers,payload})).statusCode,200);
+  assert.equal((await adminApp.inject({method:'POST',url:'/v1/admin/balance',headers,payload})).statusCode,409);
+  assert.deepEqual((await new FileStore(dir).loadBalanceSettings()).config,config);
+  assert.equal((await adminApp.inject({method:'POST',url:'/v1/admin/balance',headers,payload:{revision:1,config:{...config,global:{'max.satiety':-1}}}})).statusCode,400);
+  const p=(await adminApp.inject({url:'/v1/profile',headers})).json();assert.equal(p.pet.maxStats.satiety,200);assert.equal(p.pet.stats.satiety,50);
+  const feed=(await adminApp.inject({method:'POST',url:'/v1/command',headers,payload:{requestId:randomUUID(),command:{type:'care',action:'feed'}}})).json();
+  assert.equal(feed.profile.pet.stats.satiety,65);assert.equal(feed.profile.pet.xp,7);
+ }finally{await adminApp.close();await playerApp.close();await rm(dir,{recursive:true,force:true});}
+});

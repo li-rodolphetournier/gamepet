@@ -2,6 +2,9 @@ import {wardrobeCompatible,wardrobeItem,outfitFor,type Wardrobe,type WardrobeSlo
 export {WARDROBE_ITEMS,wardrobeCompatible,outfitFor} from '../../core/src/wardrobe.ts';
 import {PACKS,PACK_CATEGORIES,type PackId} from '../../core/src/catalog.ts';
 import {createPet,advance,interact,type PetState,type Action} from '../../core/src/engine.ts';
+import {emptyBalance,resolveBalance,type BalanceConfig} from '../../core/src/balance.ts';
+export {emptyBalance,resolveBalance,validateBalance} from '../../core/src/balance.ts';
+export type {BalanceConfig,BalanceSettings} from '../../core/src/balance.ts';
 export const RARITIES=['common','rare','epic','legendary'] as const;
 export type Rarity=typeof RARITIES[number];
 export const PRICES:Record<Rarity,number>={common:150,rare:500,epic:1500,legendary:5000};
@@ -37,7 +40,7 @@ export function loyaltyOf(p:{loyalty?:Loyalty}):ResolvedLoyalty{
  // Normalize legacy JSON without an expensive migration.
  return {...existing,eggs:{common:existing.eggs.common,rare:existing.eggs.rare,epic:existing.eggs.epic??0},...(existing.days===LOYALTY_DAYS?{completedPrize:existing.completedPrize??'rare'}:{})};
 }
-export type Profile={wardrobe?:Wardrobe;loyalty?:Loyalty;hiddenAnimals?:PackId[];revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
+export type Profile={inactivePets?:Partial<Record<PackId,PetState>>;wardrobe?:Wardrobe;loyalty?:Loyalty;hiddenAnimals?:PackId[];revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
 export function createProfile(now:number):Profile{return {loyalty:loyaltyOf({}),revision:0,coins:0,owned:['pixel'],selected:'pixel',style:'cartoon',pet:createPet('Pixel',now),lastDay:'',streak:0,whiteDay:'',rewardDay:'',rewards:{}};}
 export const utcDay=(now:number)=>new Date(now).toISOString().slice(0,10);
 export type Command={type:'outfit';animal:PackId;slot:WardrobeSlot;item:WardrobeItemId|null}|{type:'filters';hidden:PackId[]}|{type:'login'}|{type:'white'}|{type:'loyalty-egg';rarity:LoyaltyEgg}|{type:'egg';rarity:Rarity}|{type:'reward';reward:Reward;eventId:string}|{type:'select';animal:PackId;style:AnimalStyle}|{type:'care';action:Action};
@@ -66,16 +69,21 @@ export function validateCommand(raw:unknown):Command{
  }
  throw new GameError('invalid','Commande invalide');
 }
-export function transition(input:Profile,command:Command,now:number,random:()=>number,disabled:readonly PackId[]=[]):Outcome{
- return applyTransition(input,command,now,random,disabled,false);
+export function advanceProfile(input:Profile,now:number,balance:BalanceConfig=emptyBalance()):Profile{
+ const tuning=resolveBalance(balance,input.selected);
+ const pet=input.revision===0&&!input.pet.maxStats?createPet(CATALOG.find(a=>a.id===input.selected)?.name, input.pet.updatedAt, tuning):input.pet;
+ return {...input,pet:advance(pet,now,{},tuning)};
+}
+export function transition(input:Profile,command:Command,now:number,random:()=>number,disabled:readonly PackId[]=[],balance:BalanceConfig=emptyBalance()):Outcome{
+ return applyTransition(input,command,now,random,disabled,false,balance);
 }
 // Only the separately authorized admin test endpoints call this transition.
 // Real profile calculations are never affected by a client-side mode flag.
-export function transitionAdminTest(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[]=[]):Outcome{
- return applyTransition(input,command,now,random,disabled,true);
+export function transitionAdminTest(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[]=[],balance:BalanceConfig=emptyBalance()):Outcome{
+ return applyTransition(input,command,now,random,disabled,true,balance);
 }
-function applyTransition(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[],unlimited:boolean):Outcome{
- const p=structuredClone(input);const day=utcDay(now);p.pet=advance(p.pet,now);
+function applyTransition(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[],unlimited:boolean,balance:BalanceConfig):Outcome{
+ const p=advanceProfile(structuredClone(input),now,balance);const day=utcDay(now);
  if(p.rewardDay!==day){p.rewardDay=day;p.rewards={};}
  let message='';let hatch:Outcome['hatch'];
  function reward(kind:Reward,eventId:string){
@@ -145,14 +153,25 @@ function applyTransition(input:Profile,command:AdminTestCommand,now:number,rando
  case 'white':if(!unlimited&&p.whiteDay===day)throw new GameError('cap','Œuf blanc déjà obtenu aujourd’hui');open('common',0);p.whiteDay=day;break;
  case 'egg':open(command.rarity,PRICES[command.rarity]);break;
  case 'reward':if(command.reward==='login')throw new GameError('invalid','Utiliser la connexion quotidienne');reward(command.reward,command.eventId);break;
- case 'select':if(!p.owned.includes(command.animal))throw new GameError('locked','Compagnon non possédé');p.selected=command.animal;p.style=command.style;message='Compagnon sélectionné';break;
+ case 'select':{
+  if(!p.owned.includes(command.animal))throw new GameError('locked','Compagnon non possédé');
+  if(p.selected!==command.animal){
+   // Legacy shared state belongs to the previously active animal. Inactive
+   // animals pause their needs, retain XP, and do not inherit another's stats.
+   p.inactivePets={...p.inactivePets,[p.selected]:p.pet};
+   const tuning=resolveBalance(balance,command.animal),saved=p.inactivePets[command.animal];
+   p.pet=saved?{...saved,maxStats:{...tuning.max},updatedAt:Math.max(now,saved.updatedAt)}:createPet(CATALOG.find(a=>a.id===command.animal)?.name,now,tuning);
+   delete p.inactivePets[command.animal];p.selected=command.animal;
+  }
+  p.style=command.style;message='Compagnon sélectionné';break;
+ }
  case 'test-buy':{
   if(!unlimited)throw new GameError('invalid','Achat simulé réservé aux administrateurs');
   const product=availableProducts(disabled).find(p=>p.id===command.productId);if(!product)throw new GameError('unavailable','Produit temporairement indisponible');
   for(const animal of product.animals)if(!p.owned.includes(animal))p.owned.push(animal);
   message='Achat simulé : '+product.name+' · aucun paiement';break;
  }
- case 'care':{const r=interact(p.pet,command.action,now);p.pet=r.pet;message=r.accepted?'Action effectuée':'Action non disponible';break;}
+ case 'care':{const r=interact(p.pet,command.action,now,{},resolveBalance(balance,p.selected));p.pet=r.pet;message=r.accepted?'Action effectuée':'Action non disponible';break;}
  }
  p.revision++;
  return {profile:p,message,...(hatch?{hatch}:{})};
