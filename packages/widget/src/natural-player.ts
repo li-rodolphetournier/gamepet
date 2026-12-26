@@ -1,13 +1,17 @@
 import {naturalBridge,naturalClip,naturalDuration,naturalTimeline,poseRect,timedPoseAt,type Pose,type Clip} from '../../animations/src/natural-transition.ts';
+import {playPose,propAnchor,propFrame,speciesProps,type PropPhase} from '../../animations/src/species-props.ts';
+import {propSvg} from '../../animations/src/prop-art.ts';
 import type {HomeMotion} from '../../animations/src/home-animation.ts';
 import type {PackId} from '../../animations/src/avatars.ts';
 import type {AvatarStyle} from '../../animations/src/avatar-styles.ts';
 type Loaded={image:HTMLImageElement;clip:Clip};
+const care=(m?:HomeMotion)=>m==='eat'||m==='playing'?m:null;
+const same=(a:Pose,b:Pose)=>a.motion===b.motion&&a.frame===b.frame&&!!a.extra===!!b.extra;
 export class NaturalPlayer{
  private cache=new Map<string,Promise<HTMLImageElement|null>>();
  private serial=0;private raf=0;private shown?:{key:string;pose:Pose};private lastKey='';private active=false;
- private context:CanvasRenderingContext2D;
- constructor(private canvas:HTMLCanvasElement,private reduced:()=>boolean){
+ private context:CanvasRenderingContext2D;private propKey='';
+ constructor(private canvas:HTMLCanvasElement,private reduced:()=>boolean,private accessory?:HTMLElement){
   const c=canvas.getContext('2d');if(!c)throw new Error('Canvas indisponible');this.context=c;
  }
  private image(url:string){
@@ -23,54 +27,99 @@ export class NaturalPlayer{
   const image=await this.image(clip.url);if(!image||image.naturalWidth%clip.columns||image.naturalHeight%clip.rows||image.naturalWidth/clip.columns!==image.naturalHeight/clip.rows)return null;
   return {image,clip};
  }
- stop(){++this.serial;cancelAnimationFrame(this.raf);this.active=false;this.shown=undefined;this.lastKey='';}
+ private hideProp(){if(this.accessory){this.accessory.hidden=true;delete this.accessory.dataset.prop;delete this.accessory.dataset.phase;}this.propKey='';}
+ private drawProp(pack:PackId,style:AvatarStyle,motion:'eat'|'playing',phase:PropPhase,progress:number){
+  const el=this.accessory;if(!el)return;
+  if(phase==='hidden'){this.hideProp();return;}
+  const prop=speciesProps(pack)[motion==='eat'?0:1],anchor=propAnchor(pack,style);
+  const position=propFrame(prop,phase,progress,anchor,anchor.side);
+  const k=style+'/'+pack+'/'+motion;
+  if(k!==this.propKey){el.innerHTML=propSvg(prop,style);el.dataset.prop=prop.label;el.setAttribute('aria-label',prop.label);this.propKey=k;}
+  el.hidden=false;el.dataset.phase=phase;el.style.opacity=String(position.opacity);
+  el.style.left=position.x+'%';el.style.top=position.y+'%';
+  el.style.transform=`translate(-50%,-50%) rotate(${position.rotation}deg) scale(${position.scale})`;
+ }
+ stop(){++this.serial;cancelAnimationFrame(this.raf);this.active=false;this.shown=undefined;this.lastKey='';this.hideProp();}
  /** Keep the last complete drawing visible while loading another atlas. */
  async play(pack:PackId,style:AvatarStyle,motion:HomeMotion,show:()=>void,failed:()=>void,started:(duration:number)=>void){
   const req=++this.serial,key=style+'/'+pack;
   const old=this.shown&&this.shown.key===key?this.shown.pose:undefined;
-  if(this.lastKey!==key){this.cache.clear();this.lastKey=key;}
-  // Existing playback continues during loading. Only replace after target/bridge are decoded.
+  if(this.lastKey!==key){this.cache.clear();this.lastKey=key;this.hideProp();}
   const target=await this.load(pack,style,{motion,frame:0});
   if(req!==this.serial)return;
   if(!target){this.stop();failed();return;}
   const extra=pack==='pixel'?await this.load(pack,style,{motion:'eat',frame:0,extra:true}):null;
   if(req!==this.serial)return;
-  // Preload both standard sheets, or the fox's calm loop, for fast future switches.
   void this.load(pack,style,{motion:'idle',frame:0});void this.load(pack,style,{motion:'hungry',frame:0});
   const from=this.shown&&this.shown.key===key?this.shown.pose:old;
-  const candidates=from?naturalBridge(pack,style,from,motion,!!extra):[];
   const reduced=this.reduced();
-  const sequence=reduced?[]:candidates;
+  const candidates=from?naturalBridge(pack,style,from,motion,!!extra):[];
+  // Keep the action prop out of unrelated neutral bridge poses. Do not mix
+  // a baked ball from another action into the beginning of a meal.
+  const sequence=reduced?[]:candidates.filter(p=>care(from?.motion)===care(motion)||!care(p.motion));
   const poses=new Map<string,Loaded>();
   const poseKey=(p:Pose)=>p.motion+(p.extra?':extra':'');
   poses.set(poseKey({motion,frame:0}),target);
-  const all=[...sequence,...naturalTimeline(target.clip,motion,!!extra).map(v=>v.pose)];
-  await Promise.all(all.map(async p=>{if(poses.has(poseKey(p)))return;const loaded=await this.load(pack,style,p);if(loaded)poses.set(poseKey(p),loaded);}));
+  const timeline=naturalTimeline(target.clip,motion,!!extra);
+  const all=[...sequence,...timeline.map(v=>v.pose),{motion:'happy',frame:0} as Pose,{motion:'idle',frame:0} as Pose];
+  if(from)all.push(from);
+  const renderPoses=all.map(p=>this.accessory?playPose(pack,style,p).pose:p);
+  await Promise.all([...all,...renderPoses].map(async p=>{if(poses.has(poseKey(p)))return;const loaded=await this.load(pack,style,p);if(loaded)poses.set(poseKey(p),loaded);}));
   if(req!==this.serial)return;
-  const bridge=sequence.filter(p=>poses.has(poseKey(p)));
-  const loop=naturalTimeline(target.clip,motion,!!extra).filter(p=>poses.has(poseKey(p.pose)));
+  const available=(p:Pose)=>poses.has(poseKey(this.accessory?playPose(pack,style,p).pose:p));
+  const bridge=sequence.filter(available),loop=timeline.filter(p=>available(p.pose));
+  if(!loop.length){this.stop();failed();return;}
   cancelAnimationFrame(this.raf);this.active=true;
-  const paint=(pose:Pose)=>{
-   const loaded=poses.get(poseKey(pose));if(!loaded)return;
-   if(this.shown?.key===key&&this.shown.pose.motion===pose.motion&&this.shown.pose.frame===pose.frame&&!!this.shown.pose.extra===!!pose.extra)return;
+  const paint=(logical:Pose)=>{
+   const mapped=this.accessory?playPose(pack,style,logical):{pose:logical,mask:null,native:false};
+   const pose=mapped.pose,loaded=poses.get(poseKey(pose));if(!loaded)return;
+   if(this.shown?.key===key&&same(this.shown.pose,logical))return;
    const rect=poseRect(loaded.clip,pose.frame,loaded.image.naturalWidth,loaded.image.naturalHeight);
    this.context.clearRect(0,0,this.canvas.width,this.canvas.height);
+   this.context.save();
+   if(mapped.mask){
+    // Crop only a reviewed, disconnected toy rectangle; the bitmap itself is untouched.
+    const [x,y,w,h]=mapped.mask;const sx=this.canvas.width/rect[2],sy=this.canvas.height/rect[3];
+    this.context.beginPath();this.context.rect(0,0,this.canvas.width,this.canvas.height);this.context.rect(x*sx,y*sy,w*sx,h*sy);this.context.clip('evenodd');
+   }
    this.context.drawImage(loaded.image,...rect,0,0,this.canvas.width,this.canvas.height);
-   this.shown={key,pose};this.canvas.dataset.pose=pose.motion+':'+pose.frame+(pose.extra?':drawn':'');
+   this.context.restore();
+   this.shown={key,pose:logical};this.canvas.dataset.pose=logical.motion+':'+logical.frame+(logical.extra?':drawn':'');
+   this.canvas.dataset.drawnMotion=pose.motion;this.canvas.dataset.propMask=mapped.mask?'isolated':'none';
   };
-  if(!from||reduced){paint({motion,frame:0});show();}
+  if(!from||reduced){paint(reduced||!care(motion)?{motion,frame:0}:{motion:'idle',frame:0});show();}
   else show();
   const duration=naturalDuration(target.clip);
-  if(reduced){started(duration);return;}
-  const step=105;const begin=performance.now();let announced=false;
+  if(reduced){if(motion==='playing')this.drawProp(pack,style,'playing','active',0);else this.hideProp();started(duration);return;}
+  const previous=care(from?.motion),next=care(motion),changed=previous!==next;
+  // A real separate accessory enters/leaves the scene on its own timeline.
+  // Meal art retains its original bite/chewing frames; the plated food is
+  // introduced before contact and cleared before the original drawing appears.
+  const exitMs=changed&&previous?340:0,enterMs=changed&&next?(next==='eat'?560:340):0;
+  const step=110,bridgeTime=bridge.length*step;
+  const begin=performance.now();let announced=false;
   const tick=(now:number)=>{
    if(req!==this.serial||!this.active)return;
-   if(this.reduced()){paint({motion,frame:0});if(!announced)started(duration);return;}
-   const elapsed=Math.max(0,now-begin),bridgeTime=bridge.length*step;
-   if(elapsed<bridgeTime){paint(bridge[Math.floor(elapsed/step)]);}
-   else{
+   if(this.reduced()){paint({motion,frame:0});if(next==='playing')this.drawProp(pack,style,next,'active',0);else this.hideProp();if(!announced)started(duration);return;}
+   const elapsed=Math.max(0,now-begin);
+   if(elapsed<exitMs){
+    // Recover a full, neutral illustrated pose while the accessory exits.
+    if(previous==='eat')paint({motion:'happy',frame:0});else if(from)paint(from);
+    this.drawProp(pack,style,previous!,'exit',elapsed/exitMs);
+   }else if(elapsed<exitMs+bridgeTime){
+    const p=bridge[Math.min(bridge.length-1,Math.floor((elapsed-exitMs)/step))];
+    paint(p);
+    if(next==='playing'&&previous==='playing')this.drawProp(pack,style,next,'active',0);else this.hideProp();
+   }else if(elapsed<exitMs+bridgeTime+enterMs){
+    // Hold an authentic neutral key before launching the action. The animal
+    // does not stretch to follow an incoming object.
+    if(next==='eat')paint({motion:'happy',frame:0});else paint({motion:'playing',frame:0});
+    this.drawProp(pack,style,next!,'enter',(elapsed-exitMs-bridgeTime)/enterMs);
+   }else{
     if(!announced){announced=true;started(duration);}
-    paint(timedPoseAt(loop,(elapsed-bridgeTime)%duration));
+    const time=(elapsed-exitMs-bridgeTime-enterMs)%duration;
+    paint(timedPoseAt(loop,time));
+    if(next==='playing')this.drawProp(pack,style,next,'active',time/duration);else this.hideProp();
    }
    this.raf=requestAnimationFrame(tick);
   };

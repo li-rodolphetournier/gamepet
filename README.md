@@ -206,3 +206,13 @@ Le catalogue comprend désormais 51 compagnons (5 marins : requin, poisson-clown
 ### Tanuki et pangolin
 
 57 compagnons, 10 familles, quatre styles et 2 280 séquences d'animation. Les deux animaux sauvages disposent de 240 nouvelles poses indépendantes, 80 séquences, sans déformation interpolée. Le tanuki est un chien viverrin sans queue annelée ; le pangolin a des écailles superposées et se roule en boule pour dormir.
+
+### Accessoires et transitions (branche dédiée)
+Les 57 compagnons disposent d'un repas et d'un jouet adaptés à leur espèce. Les
+accessoires SVG sont indépendants du canvas animal : entrée à 340 ms, mouvement
+rigide et sortie à 340 ms. Les dessins de repas existants restent intacts pour
+préserver les prises et la mastication. Pour le jeu, les anciens objets isolés
+validés sont masqués uniquement au rendu ; les contacts inséparables utilisent
+un dessin intact heureux du même animal et du même style. Aucune interpolation
+du corps, aucun changement de progression ni de boutique. Le studio présente
+les intitulés ; les titres des boutons du widget les complètent.

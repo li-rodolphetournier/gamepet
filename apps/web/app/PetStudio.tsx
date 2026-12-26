@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import {speciesProps} from '../../../packages/animations/src/species-props.ts';
 import {PACKS,PACK_CATEGORIES,type PackId} from '../../../packages/core/src/catalog.ts';
 import {type AnimalStyle} from '../../../packages/economy/src/index.ts';
 const STYLES:Record<AnimalStyle,string>={vector:'Original',realistic:'Hyperréaliste',manga:'Manga',cartoon:'Dessin animé'};
@@ -19,5 +20,5 @@ export function PetStudio({ready}:{ready:boolean}){
  <label>Style<select value={style} onChange={e=>setStyle(e.target.value as AnimalStyle)}>{Object.entries(STYLES).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
  <label>Animation<select value={motion} onChange={e=>setMotion(e.target.value)}>{MOTIONS.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label></div>
  <label className="studio-motion"><input type="checkbox" checked={motionAllowed} onChange={e=>setMotionAllowed(e.target.checked)}/> Autoriser le mouvement dans cet aperçu seulement</label>
- <div ref={host} className="studio-pet"/><p className="studio-note">En mode automatique, utilise les boutons Nourrir, Jouer, Dormir et Réveiller pour observer les passages entre les animations.</p></section>;
+ <div className="studio-items" aria-label="Accessoires du compagnon"><span>Repas : <strong>{speciesProps(pet)[0].label}</strong></span><span>Jouet : <strong>{speciesProps(pet)[1].label}</strong></span></div><div ref={host} className="studio-pet"/><p className="studio-note">En mode automatique, utilise les boutons Nourrir, Jouer, Dormir et Réveiller pour observer l’arrivée et le retrait séparés des accessoires.</p></section>;
 }

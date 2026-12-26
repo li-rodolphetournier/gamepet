@@ -21,3 +21,5 @@
 .studio-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.studio-controls label{font-weight:700}.studio-controls select{display:block;width:100%;margin-top:5px}.studio-motion{display:flex;align-items:center;gap:8px;font-size:14px}.studio-motion input{accent-color:#ba9aff;width:22px;height:22px}.studio-pet{max-width:390px;margin:12px auto}.studio-pet game-pet{width:100%;margin:auto}.studio-note{color:#c3cae4;text-align:center}.studio-pet game-pet::part(art){width:180px;height:180px}@media(max-width:500px){.studio-controls{grid-template-columns:1fr}}
 
 .hero[hidden],.stats[hidden],.companion[hidden]{display:none!important}
+
+.studio-items{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}.studio-items span{padding:7px 12px;border:1px solid #7665af;border-radius:12px;color:#e8e2ff;background:#292345;font-size:14px}.studio-items strong{color:#fff}
