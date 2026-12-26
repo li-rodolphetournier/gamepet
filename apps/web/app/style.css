@@ -61,3 +61,7 @@
 .loyalty-day:not(.done){background:#292c35;border-color:#565a64;color:#c3c6ce}
 .loyalty-day:not(.done) .loyalty-coin,.loyalty-day:not(.done) .egg-art{filter:grayscale(1);opacity:.72}
 .loyalty-day:not(.done).next{outline:2px dashed #b6bac4;outline-offset:-2px}
+
+/* Gold is the new cycle prize; future calendar cells stay grey. */
+.loyalty-prize{border-color:#d8b15d;background:#42351f;color:#fff0c8}
+.loyalty-inventory-item.epic{border-color:#d8b15d}

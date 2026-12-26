@@ -110,10 +110,10 @@ test('loyalty: independent simultaneous login requests cannot award twice and ad
   assert.equal(normal.loyalty.days,1);assert.equal(normal.coins,60);
   assert.equal((await post('/v1/command',{type:'test-loyalty-complete'},'https://game.fr')).statusCode,400);
   const completed=await post('/v1/admin/test/command',{type:'test-loyalty-complete'},'https://game.fr');
-  assert.equal(completed.statusCode,200);assert.equal(completed.json().profile.loyalty.days,30);assert.equal(completed.json().profile.loyalty.eggs.rare,1);
-  const opened=await post('/v1/admin/test/command',{type:'loyalty-egg',rarity:'rare'},'https://game.fr');
-  assert.equal(opened.json().hatch.rarity,'rare');assert.equal(opened.json().profile.loyalty.eggs.rare,0);
-  assert.equal((await post('/v1/admin/test/command',{type:'loyalty-egg',rarity:'rare'},'https://game.fr')).statusCode,409);
+  assert.equal(completed.statusCode,200);assert.equal(completed.json().profile.loyalty.days,30);assert.equal(completed.json().profile.loyalty.eggs.epic,1);
+  const opened=await post('/v1/admin/test/command',{type:'loyalty-egg',rarity:'epic'},'https://game.fr');
+  assert.equal(opened.json().hatch.rarity,'epic');assert.equal(opened.json().profile.loyalty.eggs.epic,0);
+  assert.equal((await post('/v1/admin/test/command',{type:'loyalty-egg',rarity:'epic'},'https://game.fr')).statusCode,409);
   const after=(await app.inject({url:'/v1/profile',headers:{authorization:'Bearer '+a.token}})).json();
   assert.deepEqual(after.loyalty,normal.loyalty);assert.equal(after.coins,normal.coins);
  }finally{await app.close();await rm(dir,{recursive:true,force:true});}

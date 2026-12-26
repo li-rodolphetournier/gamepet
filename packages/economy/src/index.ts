@@ -20,14 +20,20 @@ export type Reward=keyof typeof REWARDS;
 export type AnimalStyle='vector'|'realistic'|'manga'|'cartoon';
 // The calendar is independent of the old consecutive-day streak. Existing JSON
 // profiles have no loyalty field and start a fresh cycle without losing assets.
-export type LoyaltyEgg='common'|'rare';
-export type Loyalty={cycle:number;days:number;lastDay:string;eggs:Record<LoyaltyEgg,number>};
+export type LoyaltyEgg='common'|'rare'|'epic';
+export type Loyalty={cycle:number;days:number;lastDay:string;eggs:Record<'common'|'rare',number>&{epic?:number};completedPrize?:LoyaltyEgg};
+type ResolvedLoyalty=Omit<Loyalty,'eggs'>&{eggs:Record<LoyaltyEgg,number>};
 export const LOYALTY_DAYS=30;
+export const LOYALTY_PRIZE='epic' as const;
 export const LOYALTY_MILESTONES:Readonly<Partial<Record<number,{coins?:number;egg?:LoyaltyEgg}>>>={
- 1:{coins:50},7:{egg:'common'},14:{coins:200},21:{coins:300,egg:'common'},30:{egg:'rare'}
+ 1:{coins:50},7:{egg:'common'},14:{coins:200},21:{coins:300,egg:'common'},30:{egg:LOYALTY_PRIZE}
 };
-export function loyaltyOf(p:{loyalty?:Loyalty}):Loyalty{
- return p.loyalty??{cycle:1,days:0,lastDay:'',eggs:{common:0,rare:0}};
+export function loyaltyOf(p:{loyalty?:Loyalty}):ResolvedLoyalty{
+ const existing=p.loyalty;
+ if(!existing)return {cycle:1,days:0,lastDay:'',eggs:{common:0,rare:0,epic:0}};
+ // Older cycles awarded a rare egg. Never erase it or grant a duplicate prize.
+ // Normalize legacy JSON without an expensive migration.
+ return {...existing,eggs:{common:existing.eggs.common,rare:existing.eggs.rare,epic:existing.eggs.epic??0},...(existing.days===LOYALTY_DAYS?{completedPrize:existing.completedPrize??'rare'}:{})};
 }
 export type Profile={loyalty?:Loyalty;hiddenAnimals?:PackId[];revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
 export function createProfile(now:number):Profile{return {loyalty:loyaltyOf({}),revision:0,coins:0,owned:['pixel'],selected:'pixel',style:'cartoon',pet:createPet('Pixel',now),lastDay:'',streak:0,whiteDay:'',rewardDay:'',rewards:{}};}
@@ -44,7 +50,7 @@ export function validateCommand(raw:unknown):Command{
  switch(r.type){
  case 'login':case 'white':return {type:r.type};
  case 'filters':return {type:'filters',hidden:normalizeSelection(r.hidden)};
- case 'loyalty-egg':if(r.rarity==='common'||r.rarity==='rare')return {type:'loyalty-egg',rarity:r.rarity};break;
+ case 'loyalty-egg':if(r.rarity==='common'||r.rarity==='rare'||r.rarity==='epic')return {type:'loyalty-egg',rarity:r.rarity};break;
  case 'egg':if(RARITIES.includes(r.rarity as Rarity))return {type:'egg',rarity:r.rarity as Rarity};break;
  case 'reward':if(typeof r.reward==='string'&&Object.hasOwn(REWARDS,r.reward)&&typeof r.eventId==='string'&&/^[a-zA-Z0-9:_-]{1,128}$/.test(r.eventId))return {type:'reward',reward:r.reward as Reward,eventId:r.eventId};break;
  case 'select':if(CATALOG.some(p=>p.id===r.animal)&&styles.includes(r.style as AnimalStyle))return {type:'select',animal:r.animal as PackId,style:r.style as AnimalStyle};break;
@@ -78,13 +84,13 @@ function applyTransition(input:Profile,command:AdminTestCommand,now:number,rando
   if(duplicate)p.coins+=compensation;else p.owned.push(animal);
   hatch={animal,rarity,duplicate,compensation};message=duplicate?'Doublon : +'+compensation+' PetCoins':'Nouveau compagnon !';
  }
- function advanceLoyalty(loyalty:Loyalty,profile:Profile,currentDay:string){
-  if(loyalty.days===LOYALTY_DAYS){loyalty.days=0;loyalty.cycle++;}
+ function advanceLoyalty(loyalty:ResolvedLoyalty,profile:Profile,currentDay:string){
+  if(loyalty.days===LOYALTY_DAYS){loyalty.days=0;loyalty.cycle++;delete loyalty.completedPrize;}
   loyalty.days++;loyalty.lastDay=currentDay;
   const milestone=LOYALTY_MILESTONES[loyalty.days];
   const parts=[' · Fidélité : '+loyalty.days+'/'+LOYALTY_DAYS];
   if(milestone?.coins){profile.coins+=milestone.coins;parts.push(' · bonus +'+milestone.coins+' PetCoins');}
-  if(milestone?.egg){loyalty.eggs[milestone.egg]++;parts.push(milestone.egg==='rare'?' · œuf rare gagné !':' · œuf commun gagné !');}
+  if(milestone?.egg){loyalty.eggs[milestone.egg]++;if(loyalty.days===LOYALTY_DAYS)loyalty.completedPrize=milestone.egg;parts.push(milestone.egg==='epic'?' · œuf doré gagné !':' · œuf commun gagné !');}
   return parts.join('');
  }
  switch(command.type){
@@ -110,7 +116,7 @@ function applyTransition(input:Profile,command:AdminTestCommand,now:number,rando
   const loyalty=loyaltyOf(p);p.loyalty=loyalty;
   const count=loyalty.days===LOYALTY_DAYS?LOYALTY_DAYS:LOYALTY_DAYS-loyalty.days;
   for(let i=0;i<count;i++){reward('login',day);advanceLoyalty(loyalty,p,day);}
-  message='Cycle de fidélité simulé · '+count+' jour(s) · œuf rare ajouté à la réserve de test';
+  message='Cycle de fidélité simulé · '+count+' jour(s) · œuf doré ajouté à la réserve de test';
   break;
  }
  case 'loyalty-egg':{
