@@ -1,5 +1,5 @@
-import {wardrobeCompatible,wardrobeItem,outfitFor,type Wardrobe,type WardrobeSlot,type WardrobeItemId} from '../../core/src/wardrobe.ts';
-export {WARDROBE_ITEMS,wardrobeCompatible,outfitFor} from '../../core/src/wardrobe.ts';
+import {WARDROBE_ITEMS,wardrobeCompatible,wardrobeItem,outfitFor,type Wardrobe,type WardrobeSlot,type WardrobeItemId} from '../../core/src/wardrobe.ts';
+export {WARDROBE_ITEMS,wardrobeCompatible,outfitFor,visibleOutfitFor} from '../../core/src/wardrobe.ts';
 import {PACKS,PACK_CATEGORIES,type PackId} from '../../core/src/catalog.ts';
 import {createPet,advance,interact,type PetState,type Action} from '../../core/src/engine.ts';
 import {emptyBalance,resolveBalance,type BalanceConfig} from '../../core/src/balance.ts';
@@ -40,7 +40,7 @@ export function loyaltyOf(p:{loyalty?:Loyalty}):ResolvedLoyalty{
  // Normalize legacy JSON without an expensive migration.
  return {...existing,eggs:{common:existing.eggs.common,rare:existing.eggs.rare,epic:existing.eggs.epic??0},...(existing.days===LOYALTY_DAYS?{completedPrize:existing.completedPrize??'rare'}:{})};
 }
-export type Profile={inactivePets?:Partial<Record<PackId,PetState>>;wardrobe?:Wardrobe;loyalty?:Loyalty;hiddenAnimals?:PackId[];revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
+export type Profile={disabledAccessories?:WardrobeItemId[];inactivePets?:Partial<Record<PackId,PetState>>;wardrobe?:Wardrobe;loyalty?:Loyalty;hiddenAnimals?:PackId[];revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
 export function createProfile(now:number):Profile{return {loyalty:loyaltyOf({}),revision:0,coins:0,owned:['pixel'],selected:'pixel',style:'cartoon',pet:createPet('Pixel',now),lastDay:'',streak:0,whiteDay:'',rewardDay:'',rewards:{}};}
 export const utcDay=(now:number)=>new Date(now).toISOString().slice(0,10);
 export type Command={type:'outfit';animal:PackId;slot:WardrobeSlot;item:WardrobeItemId|null}|{type:'filters';hidden:PackId[]}|{type:'login'}|{type:'white'}|{type:'loyalty-egg';rarity:LoyaltyEgg}|{type:'egg';rarity:Rarity}|{type:'reward';reward:Reward;eventId:string}|{type:'select';animal:PackId;style:AnimalStyle}|{type:'care';action:Action};
@@ -69,21 +69,21 @@ export function validateCommand(raw:unknown):Command{
  }
  throw new GameError('invalid','Commande invalide');
 }
-export function advanceProfile(input:Profile,now:number,balance:BalanceConfig=emptyBalance()):Profile{
+export function advanceProfile(input:Profile,now:number,balance:BalanceConfig=emptyBalance(),disabledAccessories:readonly WardrobeItemId[]=[]):Profile{
  const tuning=resolveBalance(balance,input.selected);
  const pet=input.revision===0&&!input.pet.maxStats?createPet(CATALOG.find(a=>a.id===input.selected)?.name, input.pet.updatedAt, tuning):input.pet;
- return {...input,pet:advance(pet,now,{},tuning)};
+ return {...input,disabledAccessories:[...disabledAccessories],pet:advance(pet,now,{},tuning)};
 }
-export function transition(input:Profile,command:Command,now:number,random:()=>number,disabled:readonly PackId[]=[],balance:BalanceConfig=emptyBalance()):Outcome{
- return applyTransition(input,command,now,random,disabled,false,balance);
+export function transition(input:Profile,command:Command,now:number,random:()=>number,disabled:readonly PackId[]=[],balance:BalanceConfig=emptyBalance(),disabledAccessories:readonly WardrobeItemId[]=[]):Outcome{
+ return applyTransition(input,command,now,random,disabled,false,balance,disabledAccessories);
 }
 // Only the separately authorized admin test endpoints call this transition.
 // Real profile calculations are never affected by a client-side mode flag.
-export function transitionAdminTest(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[]=[],balance:BalanceConfig=emptyBalance()):Outcome{
- return applyTransition(input,command,now,random,disabled,true,balance);
+export function transitionAdminTest(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[]=[],balance:BalanceConfig=emptyBalance(),disabledAccessories:readonly WardrobeItemId[]=[]):Outcome{
+ return applyTransition(input,command,now,random,disabled,true,balance,disabledAccessories);
 }
-function applyTransition(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[],unlimited:boolean,balance:BalanceConfig):Outcome{
- const p=advanceProfile(structuredClone(input),now,balance);const day=utcDay(now);
+function applyTransition(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[],unlimited:boolean,balance:BalanceConfig,disabledAccessories:readonly WardrobeItemId[]):Outcome{
+ const p=advanceProfile(structuredClone(input),now,balance,disabledAccessories);const day=utcDay(now);
  if(p.rewardDay!==day){p.rewardDay=day;p.rewards={};}
  let message='';let hatch:Outcome['hatch'];
  function reward(kind:Reward,eventId:string){
@@ -112,6 +112,7 @@ function applyTransition(input:Profile,command:AdminTestCommand,now:number,rando
  switch(command.type){
  case 'outfit':{
   if(!p.owned.includes(command.animal))throw new GameError('locked','Compagnon non possédé');
+  if(command.item!==null&&disabledAccessories.includes(command.item))throw new GameError('unavailable','Cet accessoire est temporairement désactivé');
   if(command.item!==null&&(!wardrobeCompatible(command.animal,command.slot)||wardrobeItem(command.item)?.slot!==command.slot))throw new GameError('invalid','Vêtement incompatible avec ce compagnon');
   const current=outfitFor(p,command.animal);
   if(command.item===null)delete current[command.slot];else current[command.slot]=command.item;
@@ -186,12 +187,16 @@ export const PRODUCTS=[
 ];
 
 export function availableProducts(disabled:readonly PackId[]=[]){return PRODUCTS.filter(p=>p.animals.every(id=>!disabled.includes(id)));}
-export type CatalogSettings={revision:number;disabled:PackId[]};
+export type CatalogSettings={revision:number;disabled:PackId[];disabledAccessories?:WardrobeItemId[]};
+export function normalizeDisabledAccessories(raw:unknown):WardrobeItemId[]{
+ if(!Array.isArray(raw)||raw.length>WARDROBE_ITEMS.length||raw.some(id=>!wardrobeItem(id)))throw new GameError('invalid','Liste d’accessoires invalide');
+ return WARDROBE_ITEMS.filter(item=>raw.includes(item.id)).map(item=>item.id);
+}
 export function validateCatalogSettings(raw:unknown):CatalogSettings{
  if(!raw||typeof raw!=='object')throw new GameError('invalid','Réglages invalides');
  const r=raw as Record<string,unknown>;
  if(!Number.isSafeInteger(r.revision)||Number(r.revision)<0)throw new GameError('invalid','Version invalide');
- return {revision:Number(r.revision),disabled:normalizeSelection(r.disabled)};
+ return {revision:Number(r.revision),disabled:normalizeSelection(r.disabled),...(r.disabledAccessories!==undefined?{disabledAccessories:normalizeDisabledAccessories(r.disabledAccessories)}:{})};
 }
 
 export function validateAdminTestCommand(raw:unknown):AdminTestCommand{

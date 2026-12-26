@@ -27,7 +27,7 @@ export function createApp(config:Config){
  });
  app.options('/*',async(_req,reply)=>reply.code(204).send());
  app.get('/health',async()=>({ok:true,mode:config.mode}));
- app.get('/v1/catalog',async()=>{const {disabled}=await config.store.loadCatalogSettings();return {animals:CATALOG.filter(p=>!disabled.includes(p.id)),odds:catalogOdds(disabled),prices:PRICES,rewards:REWARDS,wardrobe:WARDROBE_ITEMS,loyalty:{days:LOYALTY_DAYS,milestones:LOYALTY_MILESTONES,dayZone:"UTC"},products:availableProducts(disabled),paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'};});
+ app.get('/v1/catalog',async()=>{const {disabled,disabledAccessories=[]}=await config.store.loadCatalogSettings();return {animals:CATALOG.filter(p=>!disabled.includes(p.id)),odds:catalogOdds(disabled),prices:PRICES,rewards:REWARDS,wardrobe:WARDROBE_ITEMS.filter(item=>!disabledAccessories.includes(item.id)),loyalty:{days:LOYALTY_DAYS,milestones:LOYALTY_MILESTONES,dayZone:"UTC"},products:availableProducts(disabled),paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'};});
  app.get('/v1/catalog/settings',async()=>config.store.loadCatalogSettings());
  app.get('/v1/catalog/permissions',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});return {canManage:canManage(id)};});
  app.post('/v1/catalog/settings',async(req,reply)=>{
@@ -70,22 +70,22 @@ export function createApp(config:Config){
  // The administrator laboratory has separate storage and separate endpoints.
  app.get('/v1/admin/test/profile',async(req,reply)=>{
   const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id))return reply.code(403).send({error:'Administration requise'});
-  const r=await config.store.load(id,true);return advanceProfile(r.profile,Date.now(),(await config.store.loadBalanceSettings()).config);
+  const r=await config.store.load(id,true);return advanceProfile(r.profile,Date.now(),(await config.store.loadBalanceSettings()).config,(await config.store.loadCatalogSettings()).disabledAccessories);
  });
  app.post('/v1/admin/test/command',async(req,reply)=>{
   const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id))return reply.code(403).send({error:'Administration requise'});
   const body=req.body as Record<string,unknown>|null;if(!body||typeof body.requestId!=='string'||!uuid.test(body.requestId))return reply.code(400).send({error:'Identifiant de commande invalide'});
   try{const command=validateAdminTestCommand(body.command),fingerprint=JSON.stringify(command),draw=randomInt(0,1_000_000)/1_000_000,now=Date.now();
    for(let i=0;i<8;i++){const current=await config.store.load(id,true),previous=current.receipts[body.requestId];
-    if(previous){if(previous.fingerprint!==fingerprint)return reply.code(409).send({error:'Identifiant déjà utilisé'});return previous.outcome;}
-    const {disabled}=await config.store.loadCatalogSettings();const balance=(await config.store.loadBalanceSettings()).config;const outcome=transitionAdminTest(current.profile,command,now,()=>draw,disabled,balance);
+    if(previous){if(previous.fingerprint!==fingerprint)return reply.code(409).send({error:'Identifiant déjà utilisé'});return {...previous.outcome,profile:{...previous.outcome.profile,disabledAccessories:(await config.store.loadCatalogSettings()).disabledAccessories??[]}};}
+    const {disabled,disabledAccessories=[]}=await config.store.loadCatalogSettings();const balance=(await config.store.loadBalanceSettings()).config;const outcome=transitionAdminTest(current.profile,command,now,()=>draw,disabled,balance,disabledAccessories);
     const next={user_id:id,revision:current.revision+1,profile:outcome.profile,receipts:keepTestReceipts({...current.receipts,[body.requestId]:{fingerprint,outcome}})};
     if(await config.store.compareAndSet(id,current.revision,next,true))return outcome;
    }
    return reply.code(409).send({error:'Conflit de sauvegarde, réessayer'});
   }catch(e){if(e instanceof GameError)return reply.code(e.code==='invalid'?400:409).send({error:e.message,code:e.code});throw e;}
  });
- app.get('/v1/profile',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});const r=await config.store.load(id);return advanceProfile(r.profile,Date.now(),(await config.store.loadBalanceSettings()).config);});
+ app.get('/v1/profile',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});const r=await config.store.load(id);return advanceProfile(r.profile,Date.now(),(await config.store.loadBalanceSettings()).config,(await config.store.loadCatalogSettings()).disabledAccessories);});
  app.delete('/v1/profile',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});await config.store.remove(id);return {deleted:true};});
  app.post('/v1/command',async(req,reply)=>{
   const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});
@@ -104,8 +104,8 @@ export function createApp(config:Config){
    const draw=randomInt(0,1_000_000)/1_000_000;const now=Date.now();
    for(let i=0;i<8;i++){
     const current=await config.store.load(id);const previous=current.receipts[body.requestId];
-    if(previous){if(previous.fingerprint!==fingerprint)return reply.code(409).send({error:'Identifiant déjà utilisé'});return previous.outcome;}
-    const {disabled}=await config.store.loadCatalogSettings();const balance=(await config.store.loadBalanceSettings()).config;const outcome=transition(current.profile,command,now,()=>draw,disabled,balance);
+    if(previous){if(previous.fingerprint!==fingerprint)return reply.code(409).send({error:'Identifiant déjà utilisé'});return {...previous.outcome,profile:{...previous.outcome.profile,disabledAccessories:(await config.store.loadCatalogSettings()).disabledAccessories??[]}};}
+    const {disabled,disabledAccessories=[]}=await config.store.loadCatalogSettings();const balance=(await config.store.loadBalanceSettings()).config;const outcome=transition(current.profile,command,now,()=>draw,disabled,balance,disabledAccessories);
     const next={user_id:id,revision:current.revision+1,profile:outcome.profile,receipts:{...current.receipts,[body.requestId]:{fingerprint,outcome}}};
     if(await config.store.compareAndSet(id,current.revision,next))return outcome;
    }

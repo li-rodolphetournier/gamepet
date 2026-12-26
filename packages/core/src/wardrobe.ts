@@ -23,4 +23,13 @@ export function normalizeOutfit(raw:unknown,pet?:PackId):Outfit{
  return result;
 }
 export function outfitFor(profile:{wardrobe?:Wardrobe},pet:PackId):Outfit{return normalizeOutfit(profile.wardrobe?.[pet],pet);}
+// Visibility overrides never erase the saved choice. Re-enabling an item
+// immediately restores it to animals which still have it equipped.
+export function visibleOutfitFor(profile:{wardrobe?:Wardrobe;disabledAccessories?:readonly WardrobeItemId[]},pet:PackId,disabled=profile.disabledAccessories??[]):Outfit{
+ return filterOutfit(outfitFor(profile,pet),disabled);
+}
+export function filterOutfit(outfit:Outfit,disabled:readonly WardrobeItemId[]):Outfit{
+ const result={...outfit};for(const slot of ['head','neck'] as const)if(result[slot]&&disabled.includes(result[slot]!))delete result[slot];
+ return result;
+}
 export function parseOutfit(raw:string|null):Outfit{try{return normalizeOutfit(JSON.parse(raw??'{}'));}catch{return {};}}

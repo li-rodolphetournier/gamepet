@@ -154,3 +154,23 @@ test('balance role, validation, version conflict and persistence in server actio
   assert.equal(feed.profile.pet.stats.satiety,65);assert.equal(feed.profile.pet.xp,7);
  }finally{await adminApp.close();await playerApp.close();await rm(dir,{recursive:true,force:true});}
 });
+
+test('accessory settings admin-only, persist, enforce equip and keep prior selections',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'gamepet-accessories-'));const store=new FileStore(dir);
+ const adminApp=createApp({mode:'demo',store,demoSecret:'test-only',demoAdmin:true});const playerApp=createApp({mode:'demo',store,demoSecret:'test-only'});
+ try{
+  const {token}= (await adminApp.inject({method:'POST',url:'/v1/demo/session'})).json();const headers={authorization:'Bearer '+token};
+  const command={type:'outfit',animal:'pixel',slot:'head',item:'santa-hat'};
+  const equip=()=>playerApp.inject({method:'POST',url:'/v1/command',headers,payload:{requestId:randomUUID(),command}});
+  assert.equal((await equip()).statusCode,200);
+  const payload={revision:0,disabled:[],disabledAccessories:['santa-hat','bow-headband','star-collar']};
+  assert.equal((await playerApp.inject({method:'POST',url:'/v1/catalog/settings',headers,payload})).statusCode,403);
+  assert.equal((await adminApp.inject({method:'POST',url:'/v1/catalog/settings',headers,payload})).statusCode,200);
+  assert.equal((await equip()).statusCode,409);
+  const hidden=(await playerApp.inject({url:'/v1/profile',headers})).json();assert.deepEqual(hidden.disabledAccessories,payload.disabledAccessories);assert.equal(hidden.wardrobe.pixel.head,'santa-hat');
+  assert.equal((await adminApp.inject({method:'POST',url:'/v1/catalog/settings',headers,payload:{revision:1,disabled:['cat']}})).statusCode,200);
+  assert.deepEqual((await new FileStore(dir).loadCatalogSettings()).disabledAccessories,payload.disabledAccessories);
+  await adminApp.inject({method:'POST',url:'/v1/catalog/settings',headers,payload:{revision:2,disabled:['cat'],disabledAccessories:[]}});
+  const restored=(await playerApp.inject({url:'/v1/profile',headers})).json();assert.deepEqual(restored.disabledAccessories,[]);assert.equal(restored.wardrobe.pixel.head,'santa-hat');
+ }finally{await adminApp.close();await playerApp.close();await rm(dir,{recursive:true,force:true});}
+});

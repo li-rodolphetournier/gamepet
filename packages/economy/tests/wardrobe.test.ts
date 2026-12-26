@@ -28,3 +28,18 @@ test('owned pet only, anatomy and slots verified, no arbitrary item markup',()=>
  const t=transitionAdminTest(p,{type:'outfit',animal:'clownfish',slot:'head',item:'santa-hat'},now,()=>0);
  assert.equal(t.profile.wardrobe?.clownfish?.head,'santa-hat');assert.equal(p.wardrobe,undefined);
 });
+
+test('availability suppresses rendering but keeps saved outfit; disabled items cannot be equipped',async()=>{
+ const {visibleOutfitFor}=await import('../../core/src/wardrobe.ts');
+ const {advanceProfile,emptyBalance,validateCatalogSettings}=await import('../src/index.ts');
+ let p=createProfile(0);
+ p=transition(p,{type:'outfit',animal:'pixel',slot:'head',item:'santa-hat'},0,()=>0).profile;
+ const hidden=advanceProfile(p,0,emptyBalance(),['santa-hat']);
+ assert.equal(hidden.wardrobe?.pixel?.head,'santa-hat');
+ assert.deepEqual(visibleOutfitFor(hidden,'pixel'),{});
+ assert.throws(()=>transition(p,{type:'outfit',animal:'pixel',slot:'head',item:'santa-hat'},0,()=>0,[],emptyBalance(),['santa-hat']));
+ assert.deepEqual(visibleOutfitFor(advanceProfile(hidden,0,emptyBalance(),[]),'pixel'),{head:'santa-hat'});
+ const removed=transition(hidden,{type:'outfit',animal:'pixel',slot:'head',item:null},0,()=>0,[],emptyBalance(),['santa-hat']).profile;
+ assert.deepEqual(visibleOutfitFor(advanceProfile(removed,0),'pixel'),{});
+ assert.throws(()=>validateCatalogSettings({revision:0,disabled:[],disabledAccessories:['fake']}));
+});

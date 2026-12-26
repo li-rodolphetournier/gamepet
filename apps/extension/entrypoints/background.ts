@@ -1,7 +1,7 @@
 import {browser} from 'wxt/browser';
 import {createPet,advance,interact,type PetState,type Action} from '../../../packages/core/src/engine.ts';
 import {GamePetClient} from '../../../packages/sdk/src/index.ts';
-import {outfitFor} from '../../../packages/core/src/wardrobe.ts';
+import {visibleOutfitFor} from '../../../packages/core/src/wardrobe.ts';
 import type {Profile} from '../../../packages/economy/src/index.ts';
 const actions:Action[]=['feed','play','wash','sleep','wake','pet','heal'];
 let queue=Promise.resolve();
@@ -15,8 +15,8 @@ export default defineBackground(()=>{
     const {token,guest}=await browser.storage.local.get(['token','guest']);
     if(typeof token==='string'&&token){
      const client=new GamePetClient(__GAMEPET_API__,()=>token);
-     if(message.kind==='profile'){const p=await client.checkIn();return {pet:p.pet,animal:p.selected,style:p.style,outfit:outfitFor(p,p.selected)};}
-     const r=await client.command({type:'care',action:message.action});return {pet:r.profile.pet,animal:r.profile.selected,style:r.profile.style,outfit:outfitFor(r.profile,r.profile.selected),accepted:r.message==='Action effectuée'};
+     if(message.kind==='profile'){const p=await client.checkIn();return {pet:p.pet,animal:p.selected,style:p.style,outfit:visibleOutfitFor(p,p.selected)};}
+     const r=await client.command({type:'care',action:message.action});return {pet:r.profile.pet,animal:r.profile.selected,style:r.profile.style,outfit:visibleOutfitFor(r.profile,r.profile.selected),accepted:r.message==='Action effectuée'};
     }
     const p=(guest as PetState|undefined)||createPet('Pixel');
     const r=message.kind==='care'?interact(p,message.action):{pet:advance(p),accepted:true};

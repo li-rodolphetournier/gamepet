@@ -4,8 +4,9 @@ import {EggArt,EGG_NAMES} from './EggArt';
 import {HatchReveal,type HatchResult} from './HatchReveal';
 import {LoyaltyCalendar,LoyaltyEggs} from './LoyaltyCalendar';
 import {Wardrobe} from './Wardrobe';
-import {outfitFor} from '../../../packages/core/src/wardrobe.ts';
+import {visibleOutfitFor,type WardrobeItemId} from '../../../packages/core/src/wardrobe.ts';
 import {CatalogChecks} from './CatalogChecks';
+import {AccessoryChecks} from './AccessoryChecks';
 import {PetStudio} from './PetStudio';
 import {BalanceAdmin} from './BalanceAdmin';
 import {STAT_LABELS} from '../../../packages/core/src/balance.ts';
@@ -24,6 +25,7 @@ const care:Record<Action,string>={feed:'🍎 Nourrir',play:'🎾 Jouer',wash:'�
 export default function Page(){
  const [token,setToken]=useState(''),[profile,setProfile]=useState<Profile|null>(null),[status,setStatus]=useState(''),[tab,setTab]=useState('collection'),[busy,setBusy]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[stripeTest,setStripeTest]=useState(false);
  const [catalog,setCatalog]=useState<CatalogSettings>({revision:0,disabled:[]}),[admin,setAdmin]=useState(false),[draft,setDraft]=useState<PackId[]>([]),[settingsBusy,setSettingsBusy]=useState(false),[settingsStatus,setSettingsStatus]=useState('');
+ const [draftAccessories,setDraftAccessories]=useState<WardrobeItemId[]>([]);
  const [balanceRevision,setBalanceRevision]=useState(0);
  const [testMode,setTestMode]=useState(false),[hatch,setHatch]=useState<{result:HatchResult;style:AnimalStyle;testMode:boolean}|null>(null);
  const modeRef=useRef(false),changingMode=useRef(false),commandLock=useRef(false);
@@ -32,12 +34,12 @@ export default function Page(){
  const visible=CATALOG.filter(p=>!(profile?.hiddenAnimals??[]).includes(p.id)&&(!catalog.disabled.includes(p.id)||profile?.owned.includes(p.id)));
  async function refreshCatalog(t:string){
   const client=new GamePetClient(base,()=>t);const current=await client.request<CatalogSettings>('/v1/catalog/settings');
-  setCatalog(current);setDraft(current.disabled);
-  try{const permissions=await client.request<{canManage:boolean}>('/v1/catalog/permissions');setAdmin(permissions.canManage);if(permissions.canManage){const query=new URLSearchParams(location.search);if(query.get('studio')==='1')setTab('studio');else if(query.get('balance')==='1')setTab('balance');}return permissions.canManage;}catch{setAdmin(false);return false;}
+  setCatalog(current);setDraft(current.disabled);setDraftAccessories(current.disabledAccessories??[]);
+  try{const permissions=await client.request<{canManage:boolean}>('/v1/catalog/permissions');setAdmin(permissions.canManage);if(permissions.canManage){const query=new URLSearchParams(location.search);if(query.get('studio')==='1')setTab('studio');else if(query.get('balance')==='1')setTab('balance');else if(query.get('admin')==='1'||query.get('accessoires')==='1')setTab('admin');}return permissions.canManage;}catch{setAdmin(false);return false;}
  }
  async function saveCatalog(){
   setSettingsBusy(true);setSettingsStatus('');
-  try{const updated=await new GamePetClient(base,()=>token).request<CatalogSettings>('/v1/catalog/settings','POST',{revision:catalog.revision,disabled:draft});setCatalog(updated);setDraft(updated.disabled);setSettingsStatus('Disponibilité enregistrée');}
+  try{const updated=await new GamePetClient(base,()=>token).request<CatalogSettings>('/v1/catalog/settings','POST',{revision:catalog.revision,disabled:draft,disabledAccessories:draftAccessories});setCatalog(updated);setDraft(updated.disabled);setDraftAccessories(updated.disabledAccessories??[]);setProfile(p=>p?{...p,disabledAccessories:updated.disabledAccessories??[]}:p);setSettingsStatus('Disponibilités enregistrées');}
   catch(e){setSettingsStatus((e as Error).message);try{await refreshCatalog(token);}catch{}}finally{setSettingsBusy(false);}
  }
  const widgetRef=useRef<HTMLDivElement>(null);const [widgetReady,setWidgetReady]=useState(false);
@@ -62,13 +64,13 @@ export default function Page(){
   const script=document.createElement('script');script.type='module';script.src='/widget/gamepet.js';script.onload=()=>setWidgetReady(true);document.head.append(script);return()=>script.remove();},[]);
  useEffect(()=>{if(!profile||!widgetRef.current||!widgetReady||tab==='studio')return;const node=widgetRef.current;
   const el=document.createElement('game-pet') as HTMLElement & { connectController:(controller:{load:()=>Promise<Profile['pet']>;act:(a:Action)=>Promise<{pet:Profile['pet'];accepted:boolean}>})=>void};
-  el.setAttribute('avatar-pack',profile.selected);el.setAttribute('avatar-style',profile.style);el.setAttribute('avatar-outfit',JSON.stringify(outfitFor(profile,profile.selected)));
+  el.setAttribute('avatar-pack',profile.selected);el.setAttribute('avatar-style',profile.style);el.setAttribute('avatar-outfit',JSON.stringify(visibleOutfitFor(profile,profile.selected)));
   const client=new GamePetClient(base,()=>token);
   const sandbox=testMode;
   el.connectController({load:async()=>{const p=await (sandbox?client.testProfile():client.profile());if(modeRef.current===sandbox&&!changingMode.current)setProfile(p);return p.pet;},act:async(action)=>{if(changingMode.current||modeRef.current!==sandbox||commandLock.current)return {pet:profile.pet,accepted:false};commandLock.current=true;try{const r=await (sandbox?client.testCommand({type:'care',action}):client.command({type:'care',action}));if(modeRef.current===sandbox){setProfile(r.profile);setStatus(r.message);}return {pet:r.profile.pet,accepted:r.message==='Action effectuée'};}finally{commandLock.current=false;}}});
   node.replaceChildren(el);return()=>el.remove();},[profile?.selected,profile?.style,widgetReady,token,tab==='studio',testMode,balanceRevision]);
 
- const equippedOutfit=profile?JSON.stringify(outfitFor(profile,profile.selected)):'{}';
+ const equippedOutfit=profile?JSON.stringify(visibleOutfitFor(profile,profile.selected)):'{}';
  useEffect(()=>{const el=widgetRef.current?.querySelector('game-pet');if(el)el.setAttribute('avatar-outfit',equippedOutfit);},[equippedOutfit,profile?.selected,profile?.style,widgetReady,tab]);
 
  async function command(c:AdminTestCommand){if(busy||hatch||commandLock.current||changingMode.current)return;commandLock.current=true;setBusy(true);try{const client=new GamePetClient(base,()=>token),sandbox=modeRef.current;if(!sandbox&&(c.type==='test-buy'||c.type==='test-loyalty-complete'))throw new Error('Mode administrateur requis');
@@ -95,8 +97,8 @@ export default function Page(){
  {tab==='missions'&&<section className="card"><h2>Missions quotidiennes</h2><button onClick={()=>setTab('loyalty')}>Voir mes cadeaux de connexion</button><p>Les récompenses des sites seront validées par leurs serveurs.</p>{(demo||testMode)&&<div className="chips">{(['visit','read','vote','tool','mission','battle'] as const).map(reward=><button key={reward} disabled={busy} onClick={()=>command({type:'reward',reward,eventId:reward+'-'+crypto.randomUUID()})}>Simuler {reward}</button>)}</div>}</section>}
  {tab==='shop'&&<section><h2>Boutique · contenu garanti</h2><p>Prix indicatifs uniquement. {testMode?'Achats simulés dans ta collection de test, aucun paiement.':stripeTest?'Stripe en mode test, aucun argent réel.':'Aucun paiement ni œuf payant.'}</p><div className="grid">{products.map(p=><article className="card" key={p.id}><h3>{p.name}</h3><p>{p.animals.length} compagnon(s) garanti(s)</p><strong>{(p.price/100).toFixed(2).replace('.',',')} €</strong><p><details><summary>Contenu exact</summary>{p.animals.map(id=><div key={id}>{CATALOG.find(a=>a.id===id)?.name}</div>)}</details></p><button disabled={busy||!!hatch||(!testMode&&!stripeTest)} onClick={()=>checkout(p.id)}>{testMode?'Acheter en simulation':stripeTest?'Acheter en test':'Pas encore disponible'}</button></article>)}</div></section>}
  {tab==='balance'&&admin&&<BalanceAdmin base={base} token={token} onSaved={()=>setBalanceRevision(n=>n+1)}/>}
- {tab==='studio'&&admin&&<PetStudio ready={widgetReady}/>}
- {tab==='admin'&&admin&&<section className="card"><h2>Administration du catalogue</h2><label className="admin-test-toggle"><input type="checkbox" checked={testMode} disabled={busy||!!hatch} onChange={e=>void toggleTestMode(e.target.checked)}/><span><strong>Mode test illimité</strong><small>PetCoins infinis, œufs et achats autant de fois que souhaité. Les acquisitions de test sont séparées de ta collection normale, et aucun paiement n’est effectué.</small></span></label><p>Décoche un animal ou toute une catégorie pour le retirer des nouvelles éclosions et des offres de la boutique. Les animaux déjà acquis restent utilisables. Pixel reste le compagnon de départ.</p><CatalogChecks mode="admin" unchecked={draft} disabled={settingsBusy} onChange={setDraft}/><div className="catalog-toolbar"><button disabled={settingsBusy||JSON.stringify(draft)===JSON.stringify(catalog.disabled)} onClick={saveCatalog}>Enregistrer la disponibilité</button><button disabled={settingsBusy} onClick={()=>{setDraft(catalog.disabled);setSettingsStatus('');}}>Annuler</button></div><p role="status">{settingsStatus}</p></section>}
+ {tab==='studio'&&admin&&<PetStudio ready={widgetReady} disabledAccessories={catalog.disabledAccessories??[]}/>}
+ {tab==='admin'&&admin&&<section className="card"><h2>Administration du catalogue</h2><label className="admin-test-toggle"><input type="checkbox" checked={testMode} disabled={busy||!!hatch} onChange={e=>void toggleTestMode(e.target.checked)}/><span><strong>Mode test illimité</strong><small>PetCoins infinis, œufs et achats autant de fois que souhaité. Les acquisitions de test sont séparées de ta collection normale, et aucun paiement n’est effectué.</small></span></label><section className="accessory-admin"><h3>Disponibilité des accessoires</h3><p>Active ou désactive le dressing entier, un emplacement ou un seul objet. Un vêtement désactivé disparaît du compagnon mais son choix est conservé. Il réapparaît quand tu le réactives.</p><AccessoryChecks unchecked={draftAccessories} onChange={setDraftAccessories} disabled={settingsBusy}/><div className="catalog-toolbar"><button disabled={settingsBusy||(JSON.stringify(draftAccessories)===JSON.stringify(catalog.disabledAccessories??[])&&JSON.stringify(draft)===JSON.stringify(catalog.disabled))} onClick={saveCatalog}>Enregistrer les disponibilités</button></div><p role="status">{settingsStatus}</p></section><p>Décoche un animal ou toute une catégorie pour le retirer des nouvelles éclosions et des offres de la boutique. Les animaux déjà acquis restent utilisables. Pixel reste le compagnon de départ.</p><CatalogChecks mode="admin" unchecked={draft} disabled={settingsBusy} onChange={setDraft}/><div className="catalog-toolbar"><button disabled={settingsBusy||(JSON.stringify(draft)===JSON.stringify(catalog.disabled)&&JSON.stringify(draftAccessories)===JSON.stringify(catalog.disabledAccessories??[]))} onClick={saveCatalog}>Enregistrer la disponibilité</button><button disabled={settingsBusy} onClick={()=>{setDraft(catalog.disabled);setDraftAccessories(catalog.disabledAccessories??[]);setSettingsStatus('');}}>Annuler</button></div><p role="status">{settingsStatus}</p></section>}
  </>:<p>Chargement du compte… <button onClick={()=>load(token)}>Réessayer</button></p>}
  {hatch&&<HatchReveal hatch={hatch.result} style={hatch.style} testMode={hatch.testMode} onClose={closeHatch}/>}
  <p className="status" role="status">{status}</p><footer>GamePet · Prototype privé. Sans publicité récompensée, ni collecte de navigation.</footer></main>
