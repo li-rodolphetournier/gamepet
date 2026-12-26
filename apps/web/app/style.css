@@ -65,3 +65,11 @@
 /* Gold is the new cycle prize; future calendar cells stay grey. */
 .loyalty-prize{border-color:#d8b15d;background:#42351f;color:#fff0c8}
 .loyalty-inventory-item.epic{border-color:#d8b15d}
+
+/* Dressing: material swatches reflect the chosen animal style. */
+.wardrobe-panel{border-color:#7c69af;background:linear-gradient(140deg,#2c2853,#1d2340 70%)}
+.wardrobe-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.wardrobe-heading h2{margin:4px 0;font-size:30px}.wardrobe-heading p{max-width:620px;line-height:1.5}.wardrobe-heading label{font-weight:700;min-width:145px}.wardrobe-heading select{display:block;width:100%;margin-top:5px}
+.wardrobe-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wardrobe-slot{min-width:0}.wardrobe-slot h3{margin:12px 0;color:#e3ddfe}.wardrobe-items{display:grid;gap:8px}.wardrobe-item{display:flex;gap:12px;align-items:center;padding:11px;border:1px solid #525b81;border-radius:14px;background:#262c4a}.wardrobe-item.equipped{border-color:#80d59d;background:#293f43}.wardrobe-icon{display:grid;place-items:center;flex:none;width:70px;height:70px;border-radius:12px;background:#ececf6}.wardrobe-icon svg{width:62px;max-height:62px;display:block}.wardrobe-item>div:nth-child(2){flex:1;min-width:0}.wardrobe-item h4{margin:0 0 4px;font-size:15px}.wardrobe-item p{font-size:13px;margin:0 0 5px;color:#cbd0e8}.wardrobe-item small{color:#c9e8d2;font-size:12px}.wardrobe-item button{font-size:13px;min-height:44px}.wardrobe-note{font-size:14px;line-height:1.55;color:#d4d0e7}.studio-wardrobe{border:1px solid #655c91;border-radius:12px;padding:12px}.studio-wardrobe summary{font-weight:750;cursor:pointer}
+@media(max-width:750px){.wardrobe-slots{grid-template-columns:1fr}}
+@media(max-width:370px){.wardrobe-item{gap:7px;padding:8px}.wardrobe-icon{width:50px;height:55px}.wardrobe-icon svg{width:46px}.wardrobe-item p{font-size:12px}}

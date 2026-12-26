@@ -1,3 +1,5 @@
+import {wardrobeCompatible,wardrobeItem,outfitFor,type Wardrobe,type WardrobeSlot,type WardrobeItemId} from '../../core/src/wardrobe.ts';
+export {WARDROBE_ITEMS,wardrobeCompatible,outfitFor} from '../../core/src/wardrobe.ts';
 import {PACKS,PACK_CATEGORIES,type PackId} from '../../core/src/catalog.ts';
 import {createPet,advance,interact,type PetState,type Action} from '../../core/src/engine.ts';
 export const RARITIES=['common','rare','epic','legendary'] as const;
@@ -35,10 +37,10 @@ export function loyaltyOf(p:{loyalty?:Loyalty}):ResolvedLoyalty{
  // Normalize legacy JSON without an expensive migration.
  return {...existing,eggs:{common:existing.eggs.common,rare:existing.eggs.rare,epic:existing.eggs.epic??0},...(existing.days===LOYALTY_DAYS?{completedPrize:existing.completedPrize??'rare'}:{})};
 }
-export type Profile={loyalty?:Loyalty;hiddenAnimals?:PackId[];revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
+export type Profile={wardrobe?:Wardrobe;loyalty?:Loyalty;hiddenAnimals?:PackId[];revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
 export function createProfile(now:number):Profile{return {loyalty:loyaltyOf({}),revision:0,coins:0,owned:['pixel'],selected:'pixel',style:'cartoon',pet:createPet('Pixel',now),lastDay:'',streak:0,whiteDay:'',rewardDay:'',rewards:{}};}
 export const utcDay=(now:number)=>new Date(now).toISOString().slice(0,10);
-export type Command={type:'filters';hidden:PackId[]}|{type:'login'}|{type:'white'}|{type:'loyalty-egg';rarity:LoyaltyEgg}|{type:'egg';rarity:Rarity}|{type:'reward';reward:Reward;eventId:string}|{type:'select';animal:PackId;style:AnimalStyle}|{type:'care';action:Action};
+export type Command={type:'outfit';animal:PackId;slot:WardrobeSlot;item:WardrobeItemId|null}|{type:'filters';hidden:PackId[]}|{type:'login'}|{type:'white'}|{type:'loyalty-egg';rarity:LoyaltyEgg}|{type:'egg';rarity:Rarity}|{type:'reward';reward:Reward;eventId:string}|{type:'select';animal:PackId;style:AnimalStyle}|{type:'care';action:Action};
 export type AdminTestCommand=Command|{type:'test-buy';productId:string}|{type:'test-loyalty-complete'};
 export type Outcome={profile:Profile;message:string;hatch?:{animal:PackId;rarity:Rarity;duplicate:boolean;compensation:number}};
 export class GameError extends Error{code:string;constructor(code:string,message:string){super(message);this.code=code;}}
@@ -49,6 +51,12 @@ export function validateCommand(raw:unknown):Command{
  const r=raw as Record<string,unknown>;
  switch(r.type){
  case 'login':case 'white':return {type:r.type};
+ case 'outfit':{
+  if(!CATALOG.some(p=>p.id===r.animal)||(r.slot!=='head'&&r.slot!=='neck'))break;
+  const item=wardrobeItem(r.item);
+  if(r.item!==null&&item?.slot!==r.slot)break;
+  return {type:'outfit',animal:r.animal as PackId,slot:r.slot,item:r.item===null?null:item!.id};
+ }
  case 'filters':return {type:'filters',hidden:normalizeSelection(r.hidden)};
  case 'loyalty-egg':if(r.rarity==='common'||r.rarity==='rare'||r.rarity==='epic')return {type:'loyalty-egg',rarity:r.rarity};break;
  case 'egg':if(RARITIES.includes(r.rarity as Rarity))return {type:'egg',rarity:r.rarity as Rarity};break;
@@ -94,6 +102,15 @@ function applyTransition(input:Profile,command:AdminTestCommand,now:number,rando
   return parts.join('');
  }
  switch(command.type){
+ case 'outfit':{
+  if(!p.owned.includes(command.animal))throw new GameError('locked','Compagnon non possédé');
+  if(command.item!==null&&(!wardrobeCompatible(command.animal,command.slot)||wardrobeItem(command.item)?.slot!==command.slot))throw new GameError('invalid','Vêtement incompatible avec ce compagnon');
+  const current=outfitFor(p,command.animal);
+  if(command.item===null)delete current[command.slot];else current[command.slot]=command.item;
+  p.wardrobe={...p.wardrobe};
+  if(Object.keys(current).length)p.wardrobe[command.animal]=current;else delete p.wardrobe[command.animal];
+  message=command.item===null?'Accessoire retiré':'Accessoire équipé : '+wardrobeItem(command.item)!.name;break;
+ }
  case 'filters':p.hiddenAnimals=normalizeSelection(command.hidden);message='Filtres enregistrés';break;
  case 'login':{
   const loyalty=loyaltyOf(p);

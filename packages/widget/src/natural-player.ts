@@ -1,3 +1,6 @@
+import {WardrobeLayer} from './wardrobe-layer.ts';
+import {wardrobeFit,fitsWardrobeSequence} from '../../animations/src/wardrobe-fit.ts';
+import type {Outfit} from '../../core/src/wardrobe.ts';
 import {naturalBridge,naturalClip,naturalDuration,naturalTimeline,poseRect,timedPoseAt,type Pose,type Clip,type NaturalMotion} from '../../animations/src/natural-transition.ts';
 import {accessoryTreatment,blendPropPosition,playPose,playStrategy,propAnchor,propFrame,speciesProps,type PropPhase,type PropPosition} from '../../animations/src/species-props.ts';
 import {playCycleAt,playDuration,pushAnchor,pushGesture,contactToyPosition,enterToyPosition,exitToyPosition,PUSH_POSE,PLAY_REST,PLAY_PREPARE,PLAY_CONTACT,PLAY_EXIT} from '../../animations/src/play-cycle.ts';
@@ -12,8 +15,10 @@ const same=(a:Pose,b:Pose)=>a.motion===b.motion&&a.frame===b.frame&&!!a.extra===
 export class NaturalPlayer{
  private cache=new Map<string,Promise<HTMLImageElement|null>>();
  private serial=0;private raf=0;private shown?:{key:string;pose:Pose};private lastKey='';private active=false;
+ private wardrobe?:WardrobeLayer;
  private context:CanvasRenderingContext2D;private propKey='';private propPosition?:PropPosition;private toyAnchor?:{x:number;y:number;side:1|-1};private anchorMove?:{from:PropPosition;at:number};
- constructor(private canvas:HTMLCanvasElement,private reduced:()=>boolean,private accessory?:HTMLElement){
+ constructor(private canvas:HTMLCanvasElement,private reduced:()=>boolean,private accessory?:HTMLElement,wearables?:HTMLElement){
+  if(wearables)this.wardrobe=new WardrobeLayer(wearables);
   const c=canvas.getContext('2d');if(!c)throw new Error('Canvas indisponible');this.context=c;
  }
  private image(url:string){
@@ -63,7 +68,8 @@ export class NaturalPlayer{
   el.style.left=position.x+'%';el.style.top=position.y+'%';
   el.style.transform=`translate(-50%,-50%) rotate(${position.rotation}deg) scale(${position.scale})`;
  }
- stop(){++this.serial;cancelAnimationFrame(this.raf);this.active=false;this.shown=undefined;this.lastKey='';this.hideProp();}
+ setOutfit(outfit:Outfit){this.wardrobe?.setOutfit(outfit);}
+ stop(){this.wardrobe?.clear();++this.serial;cancelAnimationFrame(this.raf);this.active=false;this.shown=undefined;this.lastKey='';this.hideProp();}
  /** Keep the last complete drawing visible while loading another atlas. */
  async play(pack:PackId,style:AvatarStyle,motion:NaturalMotion,show:()=>void,failed:()=>void,started:(duration:number)=>void,restOnly=false,singlePlay=false){
   const req=++this.serial,key=style+'/'+pack;
@@ -109,6 +115,11 @@ export class NaturalPlayer{
   const bridge=sequence.filter(available),sleepEntry=entry.filter(available),loop=timeline.filter(p=>available(p.pose));
   if(!loop.length){this.stop();failed();return;}
   cancelAnimationFrame(this.raf);this.active=true;
+  const clothingPoses=loop.map(p=>mappedPose(p.pose).pose);
+  if(next==='playing')clothingPoses.push(mappedPose(PLAY_REST).pose,mappedPose(PUSH_POSE).pose);
+  const allowWardrobe=motion!=='sleeping'&&motion!=='washing'&&fitsWardrobeSequence(pack,style,clothingPoses);
+  const allowNeck=clothingPoses.every(p=>!!wardrobeFit(pack,style,p)?.[5]);
+  if(!allowWardrobe)this.wardrobe?.clear();
   // An independently illustrated torso is overlaid on the original resting
   // frame. Fixed anchors and a feathered boundary keep the silhouette, head,
   // horn, paws and tail stable. No body scaling or animated opacity.
@@ -116,7 +127,9 @@ export class NaturalPlayer{
   const paint=(logical:Pose)=>{
    const mapped=mappedPose(logical);
    const pose=mapped.pose,loaded=poses.get(poseKey(pose));if(!loaded)return;
-   if(this.shown?.key===key&&same(this.shown.pose,logical))return;
+   const fitAllowed=allowWardrobe&&!isSleepPose(pose)&&logical.motion!=='washing'&&
+    (motion!=='idle'||logical.motion==='idle');
+   if(this.shown?.key===key&&same(this.shown.pose,logical)){this.wardrobe?.setFrame(pack,style,pose,fitAllowed,allowNeck);return;}
    const rect=poseRect(loaded.clip,pose.frame,loaded.image.naturalWidth,loaded.image.naturalHeight);
    this.context.clearRect(0,0,this.canvas.width,this.canvas.height);
    this.context.save();
@@ -148,6 +161,7 @@ export class NaturalPlayer{
     }
    }else this.context.drawImage(loaded.image,...rect,0,0,this.canvas.width,this.canvas.height);
    this.context.restore();
+   this.wardrobe?.setFrame(pack,style,pose,fitAllowed,allowNeck);
    this.shown={key,pose:logical};this.canvas.dataset.pose=logical.motion+':'+logical.frame+(logical.extra?':drawn':'');
    if(isSleepPose(pose))this.canvas.dataset.sleepFacing=flip?'aligned-flip':pose.motion==='sleep-enter'?'aligned-drawing':'native';else delete this.canvas.dataset.sleepFacing;
    this.canvas.dataset.drawnMotion=pose.motion;this.canvas.dataset.drawnFrame=String(pose.frame);this.canvas.dataset.propMask=mapped.mask?'isolated':'none';

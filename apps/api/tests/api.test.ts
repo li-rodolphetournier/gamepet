@@ -118,3 +118,19 @@ test('loyalty: independent simultaneous login requests cannot award twice and ad
   assert.deepEqual(after.loyalty,normal.loyalty);assert.equal(after.coins,normal.coins);
  }finally{await app.close();await rm(dir,{recursive:true,force:true});}
 });
+
+test('wardrobe updates persist per pet and isolated admin fittings do not change normal outfit',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'gamepet-wardrobe-'));const app=createApp({mode:'demo',store:new FileStore(dir),demoSecret:'test-only',demoAdmin:true});
+ try{
+  const a=(await app.inject({method:'POST',url:'/v1/demo/session'})).json();const headers={authorization:'Bearer '+a.token};
+  const post=(route:string,command:unknown)=>app.inject({method:'POST',url:route,headers,payload:{command,requestId:randomUUID()}});
+  const hat={type:'outfit',animal:'pixel',slot:'head',item:'santa-hat'};
+  assert.equal((await post('/v1/command',hat)).statusCode,200);
+  assert.equal((await post('/v1/command',{type:'outfit',animal:'cat',slot:'head',item:'santa-hat'})).statusCode,409);
+  assert.equal((await post('/v1/admin/test/command',{...hat,item:'bow-headband'})).statusCode,200);
+  assert.equal((await app.inject({url:'/v1/profile',headers})).json().wardrobe.pixel.head,'santa-hat');
+  assert.equal((await app.inject({url:'/v1/admin/test/profile',headers})).json().wardrobe.pixel.head,'bow-headband');
+  assert.equal((await post('/v1/command',{...hat,item:null})).statusCode,200);
+  assert.equal((await app.inject({url:'/v1/profile',headers})).json().wardrobe.pixel,undefined);
+ }finally{await app.close();await rm(dir,{recursive:true,force:true});}
+});
