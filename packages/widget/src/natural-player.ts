@@ -1,12 +1,13 @@
 import {naturalBridge,naturalClip,naturalDuration,naturalTimeline,poseRect,timedPoseAt,type Pose,type Clip,type NaturalMotion} from '../../animations/src/natural-transition.ts';
 import {accessoryTreatment,blendPropPosition,playPose,playStrategy,propAnchor,propFrame,speciesProps,type PropPhase,type PropPosition} from '../../animations/src/species-props.ts';
+import {playCycleAt,playDuration,pushAnchor,pushGesture,contactToyPosition,enterToyPosition,exitToyPosition,PUSH_POSE,PLAY_REST,PLAY_PREPARE,PLAY_CONTACT,PLAY_EXIT} from '../../animations/src/play-cycle.ts';
 import {propSvg} from '../../animations/src/prop-art.ts';
 import {groomingAtlas,groomingKind,groomingPose,GROOMING_TIMELINE} from '../../animations/src/grooming.ts';
 import {isSleepPose,sleepPlan,wakePlan,sleepMirror,UNICORN_BREATH_REGION} from '../../animations/src/sleep-plan.ts';
 import type {PackId} from '../../animations/src/avatars.ts';
 import type {AvatarStyle} from '../../animations/src/avatar-styles.ts';
 type Loaded={image:HTMLImageElement;clip:Clip};
-const care=(m?:NaturalMotion)=>m==='eat'||m==='playing'||m==='washing'?m:null;
+const care=(m?:NaturalMotion)=>m==='play-push'?'playing':m==='eat'||m==='playing'||m==='washing'?m:null;
 const same=(a:Pose,b:Pose)=>a.motion===b.motion&&a.frame===b.frame&&!!a.extra===!!b.extra;
 export class NaturalPlayer{
  private cache=new Map<string,Promise<HTMLImageElement|null>>();
@@ -39,18 +40,18 @@ export class NaturalPlayer{
   return {image,clip};
  }
  private hideProp(){if(this.accessory){this.accessory.hidden=true;delete this.accessory.dataset.prop;delete this.accessory.dataset.phase;delete this.accessory.dataset.depth;delete this.accessory.dataset.style;delete this.accessory.dataset.facing;}this.propKey='';this.propPosition=undefined;this.toyAnchor=undefined;this.anchorMove=undefined;}
- private drawToy(pack:PackId,style:AvatarStyle,phase:PropPhase,progress:number,origin?:PropPosition){
+ private drawToy(pack:PackId,style:AvatarStyle,phase:PropPhase,progress:number,origin?:PropPosition,override?:{anchor:{x:number;y:number;side:1|-1};position:PropPosition}){
   const el=this.accessory;if(!el)return;
   if(phase==='hidden'){this.hideProp();return;}
-  const prop=speciesProps(pack)[1],anchor=propAnchor(pack,style,this.shown?.pose);
-  let position=origin&&(phase==='enter'||phase==='exit')?blendPropPosition(origin,propFrame(prop,phase,1,anchor,anchor.side),progress):propFrame(prop,phase,progress,anchor,anchor.side);
+  const prop=speciesProps(pack)[1],anchor=override?.anchor??propAnchor(pack,style,this.shown?.pose);
+  let position=override?override.position:origin&&(phase==='enter'||phase==='exit')?blendPropPosition(origin,propFrame(prop,phase,1,anchor,anchor.side),progress):propFrame(prop,phase,progress,anchor,anchor.side);
   const now=performance.now();
   // If a real drawing turns, let the same toy move across the foreground
   // instead of teleporting to the opposite edge. Keep its full opacity.
-  if(phase==='active'&&this.toyAnchor&&this.propPosition&&(this.toyAnchor.side!==anchor.side||this.toyAnchor.x!==anchor.x||this.toyAnchor.y!==anchor.y)){
+  if(!override&&phase==='active'&&this.toyAnchor&&this.propPosition&&(this.toyAnchor.side!==anchor.side||this.toyAnchor.x!==anchor.x||this.toyAnchor.y!==anchor.y)){
    this.anchorMove={from:this.propPosition,at:now};
   }
-  if(phase!=='active')this.anchorMove=undefined;
+  if(override||phase!=='active')this.anchorMove=undefined;
   if(this.anchorMove){
    const t=(now-this.anchorMove.at)/140;
    if(t>=1)this.anchorMove=undefined;else position=blendPropPosition(this.anchorMove.from,position,t);
@@ -64,7 +65,7 @@ export class NaturalPlayer{
  }
  stop(){++this.serial;cancelAnimationFrame(this.raf);this.active=false;this.shown=undefined;this.lastKey='';this.hideProp();}
  /** Keep the last complete drawing visible while loading another atlas. */
- async play(pack:PackId,style:AvatarStyle,motion:NaturalMotion,show:()=>void,failed:()=>void,started:(duration:number)=>void,restOnly=false){
+ async play(pack:PackId,style:AvatarStyle,motion:NaturalMotion,show:()=>void,failed:()=>void,started:(duration:number)=>void,restOnly=false,singlePlay=false){
   const req=++this.serial,key=style+'/'+pack;
   const old=this.shown&&this.shown.key===key?this.shown.pose:undefined;
   if(this.lastKey!==key){this.cache.clear();this.lastKey=key;this.hideProp();}
@@ -96,6 +97,7 @@ export class NaturalPlayer{
   const timeline=sleeping?sleeping.loop:naturalTimeline(target.clip,motion,!!extra&&!next);
   const all=[...sequence,...entry,...timeline.map(v=>v.pose),{motion:'happy',frame:0} as Pose,{motion:'idle',frame:0} as Pose];
   if(from)all.push(from);
+  if(previous==='playing'||next==='playing')all.push(PUSH_POSE,PLAY_REST,{motion:'playing',frame:1},{motion:'playing',frame:2});
   const mappedPose=(p:Pose)=>{
    const groom=groomingPose(pack,style,p);
    return this.accessory?playPose(pack,style,groom):{pose:groom,mask:null,native:false};
@@ -155,20 +157,29 @@ export class NaturalPlayer{
     this.canvas.dataset.groomingArt=groomingAtlas(pack,style)&&target.clip.columns===6?'dedicated':'existing-gestures';
     this.canvas.dataset.groomingKey=pose.motion==='washing'?(loaded.clip.url.includes('/mid-')?'intermediate':'original'):pose.motion==='dirty'?'existing':'neutral';
    }else{delete this.canvas.dataset.grooming;delete this.canvas.dataset.groomingArt;delete this.canvas.dataset.groomingKey;}
-   this.canvas.dataset.playStrategy=logical.motion==='playing'?playStrategy(pack,style):'none';
+   this.canvas.dataset.playStrategy=logical.motion==='play-push'?'dedicated-push':logical.motion==='playing'?playStrategy(pack,style):'none';
   };
   if(restOnly&&sleeping){this.hideProp();paint(sleeping.resting);phase('breathing');show();}
   else if(!from||reduced){paint(sleeping?(reduced?sleeping.resting:sleepEntry[0]??sleeping.resting):reduced||!care(motion)?{motion,frame:reduced&&motion==='washing'?4:0}:{motion:'idle',frame:0});show();}
   else show();
-  const duration=sleeping?sleeping.duration:naturalDuration(target.clip);
+  const activeDuration=naturalDuration(target.clip);
+  const duration=sleeping?sleeping.duration:next==='playing'?playDuration(activeDuration):activeDuration;
   if(reduced){phase(sleeping?'breathing':undefined);if(motion==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();started(duration);return;}
-  // Playing exclusively owns the separate accessory layer. Feeding is a
-  // single authored sequence including the dish or food and the chewing.
-  // This retains the real food instead of introducing a different SVG first.
-  const exitMs=restOnly?0:changed?(previous==='playing'&&priorToy?340:previous==='eat'?160:0):0;
-  const enterMs=next==='playing'?(changed||!priorToy?340:180):0;
+  // One play cycle: arrival, play, anticipation, a drawn contact gesture,
+  // outward travel, recovery. Normal button actions play it once; the studio
+  // repeats the complete cycle, with a genuine empty scene between toys.
+  const prop=speciesProps(pack)[1],contact=pushAnchor(pack,style);
+  const contactPosition=contactToyPosition(prop,contact);
+  const normalAnchor=propAnchor(pack,style,PLAY_REST);
+  const fallbackPush=[2,1,0].map(frame=>({motion:'playing',frame} as Pose)).find(p=>available(p)&&propAnchor(pack,style,p).side===normalAnchor.side&&(!same(mappedPose(p).pose,mappedPose(PLAY_REST).pose)))??PLAY_REST;
+  const gesture=available(PUSH_POSE)?PUSH_POSE:fallbackPush;
+  const interrupted=!!(previous==='playing'&&changed&&priorToy);
+  const exitMs=restOnly?0:interrupted?PLAY_PREPARE+PLAY_CONTACT+PLAY_EXIT:changed&&previous==='eat'?160:0;
   const step=sleeping||waking?180:110,bridgeTime=bridge.length*step;
   const sleepStep=240,sleepEntryTime=sleepEntry.length*sleepStep;
+  const playStage=(phase:string)=>{this.canvas.dataset.playPhase=phase;if(phase==='push'||phase==='exit')this.canvas.dataset.pushGesture=pushGesture(pack);else delete this.canvas.dataset.pushGesture;};
+  const toyAt=(phase:PropPhase,position:PropPosition,anchor=contact)=>this.drawToy(pack,style,phase,0,undefined,{anchor,position});
+  let approachFrom:PropPosition|undefined;
   const begin=performance.now();let announced=false;
   const tick=(now:number)=>{
    if(req!==this.serial||!this.active)return;
@@ -176,29 +187,40 @@ export class NaturalPlayer{
    const elapsed=Math.max(0,now-begin);
    if(elapsed<exitMs){
     phase(sleeping?'entering':waking?'waking':undefined);
-    // Keep the actual last source pose intact during departure. On meal exit,
-    // never paint another food item as the original dish disappears.
-    if(from)paint(from);
-    if(previous==='playing')this.drawToy(pack,style,'exit',elapsed/exitMs,priorToy);else this.hideProp();
+    if(interrupted&&priorToy){
+     if(elapsed<PLAY_PREPARE){playStage('prepare');paint(PLAY_REST);toyAt('prepare',blendPropPosition(priorToy,contactPosition,elapsed/PLAY_PREPARE));}
+     else if(elapsed<PLAY_PREPARE+PLAY_CONTACT){playStage('push');paint(gesture);toyAt('push',contactPosition);}
+     else {const t=(elapsed-PLAY_PREPARE-PLAY_CONTACT)/PLAY_EXIT;playStage('exit');paint(t<.65?gesture:PLAY_REST);toyAt('exit',exitToyPosition(prop,contactPosition,contact.side,t));}
+    }else{if(from)paint(from);this.hideProp();}
    }else if(elapsed<exitMs+bridgeTime){
-    phase(sleeping?'entering':waking?'waking':undefined);
+    phase(sleeping?'entering':waking?'waking':undefined);delete this.canvas.dataset.playPhase;delete this.canvas.dataset.pushGesture;
     const p=bridge[Math.min(bridge.length-1,Math.floor((elapsed-exitMs)/step))];
-    paint(p);
-    this.hideProp();
+    paint(p);this.hideProp();
    }else if(elapsed<exitMs+bridgeTime+sleepEntryTime){
     phase('entering');paint(sleepEntry[Math.min(sleepEntry.length-1,Math.floor((elapsed-exitMs-bridgeTime)/sleepStep))]);this.hideProp();
-   }else if(elapsed<exitMs+bridgeTime+sleepEntryTime+enterMs){
-    phase();
-    // This whole path uses the same reviewed toy-free body sequence.
-    // No original ball is shown before the species-specific toy arrives.
-    paint(!changed&&from?.motion==='playing'?from:{motion:'playing',frame:0});
-    this.drawToy(pack,style,'enter',(elapsed-exitMs-bridgeTime-sleepEntryTime)/enterMs,changed?undefined:priorToy);
    }else{
     if(!announced){announced=true;started(duration);}
-    const time=(elapsed-exitMs-bridgeTime-sleepEntryTime-enterMs)%duration;
+    const age=elapsed-exitMs-bridgeTime-sleepEntryTime;
+    const time=next==='playing'&&singlePlay?Math.min(age,duration-1):age%duration;
     phase(sleeping?'breathing':undefined);
-    paint(timedPoseAt(loop,time));
-    if(next==='playing')this.drawToy(pack,style,'active',time/duration);else this.hideProp();
+    if(next==='playing'){
+     const stage=playCycleAt(time,activeDuration);playStage(stage.phase);
+     switch(stage.phase){
+      case 'enter':{
+       approachFrom=undefined;paint(PLAY_REST);
+       const at=singlePlay&&priorToy&&!changed?blendPropPosition(priorToy,contactToyPosition(prop,normalAnchor),stage.progress):enterToyPosition(prop,normalAnchor,stage.progress);
+       toyAt('enter',at,normalAnchor);break;
+      }
+      case 'active':paint(timedPoseAt(loop,stage.activeTime));this.drawToy(pack,style,'active',stage.progress);break;
+      case 'prepare':{
+       approachFrom??=this.propPosition??contactToyPosition(prop,normalAnchor);
+       paint(PLAY_REST);toyAt('prepare',blendPropPosition(approachFrom,contactPosition,stage.progress));break;
+      }
+      case 'push':paint(gesture);toyAt('push',contactPosition);break;
+      case 'exit':paint(stage.progress<.65?gesture:PLAY_REST);toyAt('exit',exitToyPosition(prop,contactPosition,contact.side,stage.progress));break;
+      case 'recover':paint(stage.progress<.45?PLAY_REST:{motion:'idle',frame:0});this.hideProp();break;
+     }
+    }else{delete this.canvas.dataset.playPhase;delete this.canvas.dataset.pushGesture;paint(timedPoseAt(loop,time));this.hideProp();}
    }
    this.raf=requestAnimationFrame(tick);
   };

@@ -351,7 +351,7 @@ export class GamePet extends HTMLElement {
       },()=>{
        if(request!==this.imageRequest)return;
        this.avatarSignature='';this.applyAvatar(state,true);
-      },duration=>{if(request===this.imageRequest)this.finishActionAfter(duration+40,epoch);},restOnly);
+      },duration=>{if(request===this.imageRequest)this.finishActionAfter(duration+40,epoch);},restOnly,!!this.transient&&this.transientAction==='play');
       return;
     }
     this.natural?.stop();canvas.hidden=true;

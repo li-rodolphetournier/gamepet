@@ -6,13 +6,17 @@ import type {PackId} from './avatars.ts';
 import type {AvatarStyle} from './avatar-styles.ts';
 import {groomingAtlas,GROOMING_TIMELINE,GROOMING_REUSED_TIMELINE} from './grooming.ts';
 import {sleepAtlas} from './sleep-plan.ts';
-export type NaturalMotion=HomeMotion|'washing'|'sleep-enter'|'breathing';
+import {pushAtlas} from './play-cycle.ts';
+export type NaturalMotion=HomeMotion|'washing'|'sleep-enter'|'breathing'|'play-push';
 export type Pose={motion:NaturalMotion;frame:number;extra?:boolean};
 export type Clip={url:string;columns:number;rows:number;row:number;firstColumn?:number;timeline:readonly (readonly [number,number])[]};
 const PHYSICAL=['eat','playing','sleeping','happy'] as const;
 const isFox=(p:PackId,s:AvatarStyle)=>p==='fox'&&s==='cartoon';
 const foxName=(m:HomeMotion):FoxActionMotion=>m==='playing'?'play':m==='sleeping'?'breathing':m as FoxActionMotion;
 export function naturalClip(pack:PackId,style:AvatarStyle,motion:NaturalMotion,extra=false):Clip|null{
+ if(motion==='play-push'){
+  const a=pushAtlas(pack,style);return a?{url:avatarGroomingUrl(a.path),columns:a.columns,rows:a.rows,row:a.row,firstColumn:a.firstColumn,timeline:[[0,0],[200,0]]}:null;
+ }
  if(motion==='sleep-enter'||motion==='breathing'){
   const atlas=sleepAtlas(pack,style,motion);
   return atlas?{url:avatarGroomingUrl(atlas.path),columns:atlas.columns,rows:atlas.rows,row:atlas.row,firstColumn:atlas.firstColumn,timeline:[[0,0],[240,0]]}:null;
@@ -38,7 +42,7 @@ function pushDistinct(dst:Pose[],...frames:Pose[]){for(const f of frames)if(!dst
 /** Bridges reference only complete illustrations. Never use optical flow, fades,
  * interpolated scale, or generated positions from another animal/style. */
 export function neutralBridge(pack:PackId,style:AvatarStyle,motion:NaturalMotion,drawn:boolean):Pose[]{
- if(motion==='idle'||motion==='washing'||motion==='sleep-enter'||motion==='breathing')return [];
+ if(motion==='idle'||motion==='washing'||motion==='sleep-enter'||motion==='breathing'||motion==='play-push')return [];
  if(drawn&&pack==='pixel'&&PHYSICAL.includes(motion as typeof PHYSICAL[number]))return [{motion,frame:0,extra:true}];
  const steps=NATURAL_BRIDGES[style+'/'+pack]?.[HOME_MOTIONS.indexOf(motion)-1]??[];
  return steps.map(([m,frame])=>({motion:HOME_MOTIONS[m],frame}));

@@ -102,9 +102,9 @@ export function playPose(pack:PackId,style:AvatarStyle,p:Pose):{pose:Pose;mask:M
 /** Food belongs to its original meal illustration. No synthetic food is ever
  * layered over a meal (it would change into the bowl, trough or actual bite). */
 export function accessoryTreatment(motion?:string):'native-meal'|'separate-toy'|'none'{
- return motion==='eat'?'native-meal':motion==='playing'?'separate-toy':'none';
+ return motion==='eat'?'native-meal':(motion==='playing'||motion==='play-push')?'separate-toy':'none';
 }
-export type PropPhase='enter'|'active'|'exit'|'hidden';
+export type PropPhase='enter'|'active'|'prepare'|'push'|'exit'|'hidden';
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const ease=(t:number)=>{t=clamp(t);return t*t*(3-2*t);};
 export function propFrame(prop:Prop,phase:PropPhase,progress:number,anchor:{x:number;y:number},side:1|-1){
@@ -131,10 +131,10 @@ export function blendPropPosition(from:PropPosition,to:PropPosition,progress:num
 // drawings used by the fallback. The side of a removed legacy ball is NOT
 // evidence of the direction of the animal's head.
 const LEFT_FACING:Record<AvatarStyle,readonly PackId[]>={
- vector:['alligator','ankylosaurus','axolotl','capybara','cat','clownfish','dolphin','diplodocus','ermine','fox','giraffe','horse','lion','mouse','parrotfish','pig','raccoon','rat','shark','snail','stegosaurus','trex','unicorn'],
+ vector:['alligator','ankylosaurus','axolotl','capybara','cat','clownfish','dolphin','diplodocus','dog','fox','giraffe','horse','lion','mouse','parrotfish','pig','raccoon','rat','shark','snail','stegosaurus','trex','unicorn'],
  manga:['alligator','ankylosaurus','ant','axolotl','boar','capybara','cat','clownfish','diplodocus','dog','dolphin','dragon','ermine','fox','hamster','horse','ladybug','lemming','mouse','parrot','parrotfish','peacock','pig','raccoon','rat','red-panda','scorpionfish','shark','snail','stegosaurus','tardigrade','tortoise','trex','unicorn','velociraptor'],
  realistic:['ant','ankylosaurus','boar','clownfish','diplodocus','dolphin','dragon','ermine','fox','hamster','lemming','mouse','parrot','peacock','pig','rat','shark','stegosaurus','trex','unicorn'],
- cartoon:['ankylosaurus','ant','diplodocus','parrot','snail','stegosaurus','trex','velociraptor'],
+ cartoon:['ankylosaurus','ant','diplodocus','parrot','snail','stegosaurus','trex','unicorn','velociraptor'],
 };
 // A handful of original drawings genuinely turn during the action. These
 // are indexed by the displayed artwork key, not the requested timeline key.
