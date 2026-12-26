@@ -20,7 +20,7 @@ clean={
  'pangolin':{'vector':[0,1],'manga':[0,1,2],'realistic':[0,1,2],'cartoon':[0,1,2]},
 }
 # Manually rejected regions: effects, detached marks, not the toy.
-reject={'cartoon/butterfly':[1],'cartoon/pixel':[0],'manga/butterfly':[1],'manga/clownfish':[0],'manga/gorilla':[0],'manga/lemming':[2],'manga/parrotfish':[0],'manga/raccoon':[0,1,2],'vector/fox':[2],'vector/lemming':[2],'vector/lion':[1,2],'vector/spider':[1],'vector/tarantula':[2]}
+reject={'cartoon/butterfly':[1],'cartoon/pixel':[0],'manga/butterfly':[1],'manga/clownfish':[0],'manga/gorilla':[0],'manga/lemming':[2],'manga/parrotfish':[0],'manga/raccoon':[0,1,2],'vector/pixel':[1],'vector/fox':[2],'vector/lemming':[2],'vector/lion':[1,2],'vector/spider':[1],'vector/tarantula':[2]}
 result={}; reviews=[]
 for style in styles:
  paths=[(p.stem.removesuffix('-care'),p,3,5,9) for p in sorted((BASE/style).glob('*-care.webp'))]

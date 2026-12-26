@@ -57,3 +57,33 @@ test('Foreground toy artwork has four distinct style-specific renderings',()=>{
  assert.match(propSvg(toy,'cartoon'),/radialGradient/);assert.match(propSvg(toy,'realistic'),/stroke-dasharray/);
  const anchor={x:83,y:80},a=propFrame(toy,'active',0,anchor,1),b=propFrame(toy,'active',.5,anchor,1);assert.ok(b.x<a.x&&b.scale>a.scale&&b.y>a.y);
 });
+
+test('Marine animals play in front of their actual drawn heads in every style',()=>{
+ const expected={
+  clownfish:['left','left','left','right'],
+  dolphin:['left','left','left','right'],
+  parrotfish:['left','left','right','right'],
+  scorpionfish:['right','left','right','right'],
+  shark:['left','left','left','right'],
+ } as const;
+ const styles=['vector','manga','realistic','cartoon'] as const;
+ for(const [pack,sides] of Object.entries(expected))for(const [i,style] of styles.entries()){
+  for(let frame=0;frame<3;frame++){
+   const a=propAnchor(pack as keyof typeof expected,style,{motion:'playing',frame});
+   assert.equal(a.side,sides[i]==='left'?-1:1,pack+'/'+style+'/'+frame);
+   assert.ok(a.side===1?a.x>50:a.x<50);
+   assert.equal(a.y,56);
+  }
+ }
+});
+test('Use the rendered pose, not legacy mask position; respect actual turning keys',()=>{
+ assert.equal(propAnchor('mouse','cartoon').side,1);
+ assert.equal(propAnchor('giraffe','manga').side,1);
+ assert.equal(propAnchor('horse','realistic').side,1);
+ assert.equal(propAnchor('snail','realistic').side,1);
+ assert.equal(propAnchor('parrot','cartoon',{motion:'playing',frame:0}).side,-1);
+ assert.equal(propAnchor('parrot','cartoon',{motion:'playing',frame:2}).side,1);
+ assert.equal(propAnchor('trex','cartoon',{motion:'playing',frame:1}).side,-1);
+ assert.equal(propAnchor('trex','cartoon',{motion:'playing',frame:2}).side,1);
+ assert.equal(playStrategy('pixel','vector'),'expressive-body');
+});

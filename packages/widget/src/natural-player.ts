@@ -10,7 +10,7 @@ const same=(a:Pose,b:Pose)=>a.motion===b.motion&&a.frame===b.frame&&!!a.extra===
 export class NaturalPlayer{
  private cache=new Map<string,Promise<HTMLImageElement|null>>();
  private serial=0;private raf=0;private shown?:{key:string;pose:Pose};private lastKey='';private active=false;
- private context:CanvasRenderingContext2D;private propKey='';private propPosition?:PropPosition;
+ private context:CanvasRenderingContext2D;private propKey='';private propPosition?:PropPosition;private toyAnchor?:{x:number;y:number;side:1|-1};private anchorMove?:{from:PropPosition;at:number};
  constructor(private canvas:HTMLCanvasElement,private reduced:()=>boolean,private accessory?:HTMLElement){
   const c=canvas.getContext('2d');if(!c)throw new Error('Canvas indisponible');this.context=c;
  }
@@ -27,16 +27,27 @@ export class NaturalPlayer{
   const image=await this.image(clip.url);if(!image||image.naturalWidth%clip.columns||image.naturalHeight%clip.rows||image.naturalWidth/clip.columns!==image.naturalHeight/clip.rows)return null;
   return {image,clip};
  }
- private hideProp(){if(this.accessory){this.accessory.hidden=true;delete this.accessory.dataset.prop;delete this.accessory.dataset.phase;delete this.accessory.dataset.depth;delete this.accessory.dataset.style;}this.propKey='';this.propPosition=undefined;}
+ private hideProp(){if(this.accessory){this.accessory.hidden=true;delete this.accessory.dataset.prop;delete this.accessory.dataset.phase;delete this.accessory.dataset.depth;delete this.accessory.dataset.style;delete this.accessory.dataset.facing;}this.propKey='';this.propPosition=undefined;this.toyAnchor=undefined;this.anchorMove=undefined;}
  private drawToy(pack:PackId,style:AvatarStyle,phase:PropPhase,progress:number,origin?:PropPosition){
   const el=this.accessory;if(!el)return;
   if(phase==='hidden'){this.hideProp();return;}
-  const prop=speciesProps(pack)[1],anchor=propAnchor(pack,style);
-  const position=origin&&(phase==='enter'||phase==='exit')?blendPropPosition(origin,propFrame(prop,phase,1,anchor,anchor.side),progress):propFrame(prop,phase,progress,anchor,anchor.side);
-  this.propPosition=position;
+  const prop=speciesProps(pack)[1],anchor=propAnchor(pack,style,this.shown?.pose);
+  let position=origin&&(phase==='enter'||phase==='exit')?blendPropPosition(origin,propFrame(prop,phase,1,anchor,anchor.side),progress):propFrame(prop,phase,progress,anchor,anchor.side);
+  const now=performance.now();
+  // If a real drawing turns, let the same toy move across the foreground
+  // instead of teleporting to the opposite edge. Keep its full opacity.
+  if(phase==='active'&&this.toyAnchor&&this.propPosition&&(this.toyAnchor.side!==anchor.side||this.toyAnchor.x!==anchor.x||this.toyAnchor.y!==anchor.y)){
+   this.anchorMove={from:this.propPosition,at:now};
+  }
+  if(phase!=='active')this.anchorMove=undefined;
+  if(this.anchorMove){
+   const t=(now-this.anchorMove.at)/140;
+   if(t>=1)this.anchorMove=undefined;else position=blendPropPosition(this.anchorMove.from,position,t);
+  }
+  this.toyAnchor=anchor;this.propPosition=position;
   const k=style+'/'+pack+'/playing';
   if(k!==this.propKey){el.innerHTML=propSvg(prop,style);el.dataset.prop=prop.label;el.setAttribute('aria-label',prop.label);this.propKey=k;}
-  el.hidden=false;el.dataset.phase=phase;el.dataset.depth='front';el.dataset.style=style;el.style.opacity=String(position.opacity);
+  el.hidden=false;el.dataset.phase=phase;el.dataset.depth='front';el.dataset.style=style;el.dataset.facing=anchor.side===-1?'left':'right';el.style.opacity=String(position.opacity);
   el.style.left=position.x+'%';el.style.top=position.y+'%';
   el.style.transform=`translate(-50%,-50%) rotate(${position.rotation}deg) scale(${position.scale})`;
  }

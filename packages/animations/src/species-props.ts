@@ -127,20 +127,38 @@ export function blendPropPosition(from:PropPosition,to:PropPosition,progress:num
  return {x:mix(from.x,to.x),y:mix(from.y,to.y),opacity:mix(from.opacity,to.opacity),rotation:mix(from.rotation,to.rotation),scale:mix(from.scale,to.scale)};
 }
 
-export function propAnchor(pack:PackId,style:AvatarStyle){
- const masks=(PROP_POSES[style+'/'+pack]??[]).filter((x):x is number[]=>!!x&&x.length===4);
+// Facing was reviewed on the actual playing drawings, or the expressive
+// drawings used by the fallback. The side of a removed legacy ball is NOT
+// evidence of the direction of the animal's head.
+const LEFT_FACING:Record<AvatarStyle,readonly PackId[]>={
+ vector:['alligator','ankylosaurus','axolotl','capybara','cat','clownfish','dolphin','diplodocus','ermine','fox','giraffe','horse','lion','mouse','parrotfish','pig','raccoon','rat','shark','snail','stegosaurus','trex','unicorn'],
+ manga:['alligator','ankylosaurus','ant','axolotl','boar','capybara','cat','clownfish','diplodocus','dog','dolphin','dragon','ermine','fox','hamster','horse','ladybug','lemming','mouse','parrot','parrotfish','peacock','pig','raccoon','rat','red-panda','scorpionfish','shark','snail','stegosaurus','tardigrade','tortoise','trex','unicorn','velociraptor'],
+ realistic:['ant','ankylosaurus','boar','clownfish','diplodocus','dolphin','dragon','ermine','fox','hamster','lemming','mouse','parrot','peacock','pig','rat','shark','stegosaurus','trex','unicorn'],
+ cartoon:['ankylosaurus','ant','diplodocus','parrot','snail','stegosaurus','trex','velociraptor'],
+};
+// A handful of original drawings genuinely turn during the action. These
+// are indexed by the displayed artwork key, not the requested timeline key.
+const TURNING_KEYS:Record<string,readonly number[]>={
+ 'vector/axolotl':[2],'vector/diplodocus':[2],'vector/rat':[1],
+ 'vector/trex':[2],'vector/unicorn':[2],
+ 'manga/ant':[2],'manga/diplodocus':[2],'manga/dog':[1,2],
+ 'manga/trex':[2],'manga/velociraptor':[2],
+ 'cartoon/parrot':[2],'cartoon/trex':[2],'cartoon/velociraptor':[2],
+};
+const AQUATIC:readonly PackId[]=['shark','clownfish','parrotfish','scorpionfish','dolphin','axolotl'];
+export function propAnchor(pack:PackId,style:AvatarStyle,logical:Pose={motion:'playing',frame:0}){
+ const mapped=playPose(pack,style,logical.motion==='playing'?logical:{motion:'playing',frame:0});
+ const left=LEFT_FACING[style].includes(pack);
+ const turns=TURNING_KEYS[style+'/'+pack]?.includes(mapped.pose.frame)??false;
+ const side:1|-1=left!==turns?-1:1;
+ // Marine toys stay at the height of the mouth instead of on the ground.
+ // Never inherit a detached old toy's position for expressive fallback art.
+ if(AQUATIC.includes(pack))return {x:side===-1?14:86,y:pack==='axolotl'?65:56,side};
+ const masks=mapped.native?(PROP_POSES[style+'/'+pack]??[]).filter((m):m is number[]=>!!m&&m.length===4&&((m[0]+m[2]/2<128)===(side===-1))):[];
  if(masks.length){
   const x=masks.reduce((sum,m)=>sum+(m[0]+m[2]/2)/256*100,0)/masks.length;
   const y=masks.reduce((sum,m)=>sum+(m[1]+m[3]/2)/256*100,0)/masks.length;
-  return {x:Math.min(89,Math.max(11,x)),y:Math.min(87,Math.max(22,y)),side:(x<50?-1:1) as -1|1};
+  return {x:Math.min(89,Math.max(11,x)),y:Math.min(87,Math.max(22,y)),side};
  }
- const left:Record<AvatarStyle,readonly PackId[]>={
-  vector:['alligator','ankylosaurus','capybara','cat','clownfish','dolphin','diplodocus','ermine','fox','giraffe','horse','mouse','parrot','parrotfish','peacock','pig','rat','red-panda','scorpionfish','shark','snail','stegosaurus','tortoise','trex','unicorn'],
-  manga:['alligator','ankylosaurus','ant','axolotl','boar','cat','clownfish','diplodocus','dog','dolphin','dragon','ermine','fox','horse','ladybug','mouse','parrot','parrotfish','peacock','pig','rat','red-panda','scorpionfish','shark','snail','stegosaurus','tortoise','trex','unicorn','velociraptor'],
-  realistic:['ant','ankylosaurus','boar','clownfish','diplodocus','dolphin','dragon','ermine','fox','hamster','mouse','parrot','peacock','pig','rat','scorpionfish','shark','stegosaurus','trex','unicorn','velociraptor'],
-  cartoon:['ankylosaurus','ant','clownfish','diplodocus','mouse','parrot','rat','snail','stegosaurus'],
- };
- const side=left[style].includes(pack)?-1:1;
- const aquatic=['shark','clownfish','parrotfish','scorpionfish','dolphin','axolotl'].includes(pack);
- return {x:side===-1?14:86,y:aquatic?62:80,side:side as -1|1};
+ return {x:side===-1?14:86,y:80,side};
 }
