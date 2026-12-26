@@ -1,7 +1,7 @@
 import {NaturalPlayer} from './natural-player.ts';
 import {speciesProps} from '../../animations/src/species-props.ts';
 import {propSvg} from '../../animations/src/prop-art.ts';
-import type {HomeMotion} from '../../animations/src/home-animation.ts';
+import type {NaturalMotion} from '../../animations/src/natural-transition.ts';
 import {smoothHomeKeyframes,smoothFoxKeyframes,foxSmoothRows,smoothUrl} from '../../animations/src/smooth-animation.ts';
 import {advance,createPet,interact,level,mood,restorePet,STAT_KEYS,type Action,type PetState,type Stat,type Rules} from '../../core/src/engine.ts';
 import {DEFAULT_PLACEMENT,readPlacement,toPixels,fromPixels,type Placement} from './placement.ts';
@@ -299,12 +299,13 @@ export class GamePet extends HTMLElement {
     const r=interact(this.state,a,Date.now(),this.rules);
     this.state=r.pet;
     if(r.accepted)this.beginAction(a,beforeLevel);
-    this.note=r.accepted?(a==='sleep'?'Bonne nuit !':a==='wake'?'Bonjour !':'Bien joué !'):feedback[r.reason!];
+    this.note=r.accepted?(a==='sleep'?'Bonne nuit !':a==='wake'?'Bonjour !':a==='wash'?'Une petite toilette !':'Bien joué !'):feedback[r.reason!];
     this.write();this.render();
   };
+  private get isWashing(){return (this.preview&&this.getAttribute('preview-mood')==='washing')||!!(this.transient&&this.transientAction==='wash');}
   private get visualState():AvatarState{
     const preview=this.getAttribute('preview-mood');
-    if(this.preview&&preview==='feeding')return 'happy';
+    if(this.preview&&(preview==='feeding'||preview==='washing'))return 'happy';
     return isAvatarState(preview)?preview:resolveAvatarState(mood(this.state),this.transient);
   }
   private applyAvatar(state:AvatarState,forceLegacy=false){
@@ -314,6 +315,7 @@ export class GamePet extends HTMLElement {
     const art=avatarArtUrl(style,pack);
     const atlas=avatarPoseUrl(style,pack);
     const previewFeed=this.preview&&this.getAttribute('preview-mood')==='feeding';
+    const washing=this.isWashing;
     const motion=foxMotion(pack,style,state,!!this.transient,this.hasAttribute('preview-mood'),previewFeed?'feed':this.transient?this.transientAction:undefined);
     const idleArt=motion==='idle'?avatarIdleUrl(style,pack):null;
     const actionArt=isFoxActionMotion(motion)?avatarActionUrl(motion):null;
@@ -328,7 +330,7 @@ export class GamePet extends HTMLElement {
     let raw:unknown={};try{raw=JSON.parse(this.getAttribute('avatar-states')||'{}');}catch{/* fallback */}
     const candidates=avatarCandidates(normalizeImages(raw,document.baseURI),state,safeImage(this.getAttribute('avatar-url'),document.baseURI));
     const canvas=this.root.querySelector<HTMLCanvasElement>('.natural-canvas')!;
-    const naturalMotion:HomeMotion|null=home??(motion==='play'?'playing':motion==='breathing'?'sleeping':motion);
+    const naturalMotion:NaturalMotion|null=washing?'washing':home??(motion==='play'?'playing':motion==='breathing'?'sleeping':motion);
     // The historical comparison is available only in the preview studio.
     // Normal gameplay always uses full, intact illustrated frames.
     const comparison=this.preview&&['original','smooth'].includes(this.getAttribute('animation-quality')||'');
@@ -399,7 +401,7 @@ export class GamePet extends HTMLElement {
     this.root.querySelector('#level')!.textContent='Niv. '+level(this.state);
     const visual=this.visualState;
     this.root.querySelector<HTMLElement>('.scene')!.dataset.mood=visual;
-    this.root.querySelector('.mood')!.textContent=moods[visual];
+    this.root.querySelector('.mood')!.textContent=this.isWashing?'Je fais ma toilette !':moods[visual];
     this.applyAvatar(visual);
     this.root.querySelector('.xp')!.textContent=(this.state.xp%100)+' / 100 XP';
     for(const k of STAT_KEYS){const row=this.root.querySelector<HTMLElement>('[data-stat="'+k+'"]')!;const n=Math.round(this.state.stats[k]);row.querySelector('b')!.textContent=n+'%';row.querySelector('progress')!.value=n;row.dataset.low=String(n<30);}

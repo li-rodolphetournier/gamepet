@@ -5,7 +5,7 @@ import {propSvg} from '../../../packages/animations/src/prop-art.ts';
 import {PACKS,PACK_CATEGORIES,type PackId} from '../../../packages/core/src/catalog.ts';
 import {type AnimalStyle} from '../../../packages/economy/src/index.ts';
 const STYLES:Record<AnimalStyle,string>={vector:'Original',realistic:'Hyperréaliste',manga:'Manga',cartoon:'Dessin animé'};
-const MOTIONS=[['auto','Automatique · boutons interactifs'],['idle','Repos'],['happy','Heureux'],['feeding','Repas'],['playing','Jeu'],['sleeping','Sommeil'],['hungry','Faim'],['dirty','Sale'],['sick','Malade'],['tired','Fatigue'],['evolving','Évolution']] as const;
+const MOTIONS=[['auto','Automatique · boutons interactifs'],['idle','Repos'],['happy','Heureux'],['feeding','Repas'],['playing','Jeu'],['washing','Toilette'],['sleeping','Sommeil'],['hungry','Faim'],['dirty','Sale'],['sick','Malade'],['tired','Fatigue'],['evolving','Évolution']] as const;
 export function PetStudio({ready}:{ready:boolean}){
  const [category,setCategory]=useState<string>('marine'),[pet,setPet]=useState<PackId>('clownfish'),[style,setStyle]=useState<AnimalStyle>('cartoon'),[motion,setMotion]=useState<string>('auto'),[motionAllowed,setMotionAllowed]=useState(false);
  const host=useRef<HTMLDivElement>(null),widget=useRef<HTMLElement|null>(null);
@@ -21,5 +21,5 @@ export function PetStudio({ready}:{ready:boolean}){
  <label>Style<select value={style} onChange={e=>setStyle(e.target.value as AnimalStyle)}>{Object.entries(STYLES).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
  <label>Animation<select value={motion} onChange={e=>setMotion(e.target.value)}>{MOTIONS.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label></div>
  <label className="studio-motion"><input type="checkbox" checked={motionAllowed} onChange={e=>setMotionAllowed(e.target.checked)}/> Autoriser le mouvement dans cet aperçu seulement</label>
- <div className="studio-items" aria-label="Accessoires du compagnon">{speciesProps(pet).map((item,i)=><div className="studio-item" key={i}><span className="studio-item-art" aria-hidden="true" dangerouslySetInnerHTML={{__html:propSvg(item,style)}}/><span className="studio-item-label">{i===0?'Repas':'Jouet'}<strong>{item.label}</strong></span></div>)}</div><div ref={host} className="studio-pet"/><p className="studio-note">En mode automatique, utilise les boutons Nourrir, Jouer, Dormir et Réveiller pour observer l’arrivée et le retrait séparés des accessoires.</p></section>;
+ <div className="studio-items" aria-label="Accessoires du compagnon">{speciesProps(pet).map((item,i)=><div className="studio-item" key={i}><span className="studio-item-art" aria-hidden="true" dangerouslySetInnerHTML={{__html:propSvg(item,style)}}/><span className="studio-item-label">{i===0?'Repas':'Jouet'}<strong>{item.label}</strong></span></div>)}</div><div ref={host} className="studio-pet"/><p className="studio-note">En mode automatique, utilise les boutons Nourrir, Jouer, Laver, Dormir et Réveiller pour observer l’arrivée et le retrait séparés des accessoires.</p></section>;
 }

@@ -1,15 +1,24 @@
 import {HOME_MOTIONS,homeRow,homeTimeline,type HomeMotion} from './home-animation.ts';
 import {foxActionTimeline,FOX_IDLE_TIMELINE,type FoxActionMotion} from './fox-animation.ts';
-import {avatarHomeUrl,avatarActionUrl,avatarIdleUrl} from './avatar-art.ts';
+import {avatarHomeUrl,avatarActionUrl,avatarIdleUrl,avatarGroomingUrl} from './avatar-art.ts';
 import {NATURAL_BRIDGES} from './natural-bridge-data.ts';
 import type {PackId} from './avatars.ts';
 import type {AvatarStyle} from './avatar-styles.ts';
-export type Pose={motion:HomeMotion;frame:number;extra?:boolean};
-export type Clip={url:string;columns:number;rows:number;row:number;timeline:readonly (readonly [number,number])[]};
+import {groomingAtlas,GROOMING_TIMELINE} from './grooming.ts';
+export type NaturalMotion=HomeMotion|'washing';
+export type Pose={motion:NaturalMotion;frame:number;extra?:boolean};
+export type Clip={url:string;columns:number;rows:number;row:number;firstColumn?:number;timeline:readonly (readonly [number,number])[]};
 const PHYSICAL=['eat','playing','sleeping','happy'] as const;
 const isFox=(p:PackId,s:AvatarStyle)=>p==='fox'&&s==='cartoon';
 const foxName=(m:HomeMotion):FoxActionMotion=>m==='playing'?'play':m==='sleeping'?'breathing':m as FoxActionMotion;
-export function naturalClip(pack:PackId,style:AvatarStyle,motion:HomeMotion,extra=false):Clip|null{
+export function naturalClip(pack:PackId,style:AvatarStyle,motion:NaturalMotion,extra=false):Clip|null{
+ if(motion==='washing'){
+  if(extra)return null;
+  const atlas=groomingAtlas(pack,style);
+  if(atlas)return {url:avatarGroomingUrl(atlas.path),columns:atlas.columns,rows:atlas.rows,row:atlas.row,firstColumn:atlas.firstColumn,timeline:GROOMING_TIMELINE};
+  const source=naturalClip(pack,style,'dirty');
+  return source?{...source,timeline:GROOMING_TIMELINE}:null;
+ }
  if(extra){
   if(pack!=='pixel'||!PHYSICAL.includes(motion as typeof PHYSICAL[number]))return null;
   const source=avatarHomeUrl(pack,'idle',style);if(!source)return null;
@@ -23,13 +32,13 @@ const same=(a:Pose,b:Pose)=>a.motion===b.motion&&a.frame===b.frame&&!!a.extra===
 function pushDistinct(dst:Pose[],...frames:Pose[]){for(const f of frames)if(!dst.length||!same(dst.at(-1)!,f))dst.push(f);}
 /** Bridges reference only complete illustrations. Never use optical flow, fades,
  * interpolated scale, or generated positions from another animal/style. */
-export function neutralBridge(pack:PackId,style:AvatarStyle,motion:HomeMotion,drawn:boolean):Pose[]{
- if(motion==='idle')return [];
+export function neutralBridge(pack:PackId,style:AvatarStyle,motion:NaturalMotion,drawn:boolean):Pose[]{
+ if(motion==='idle'||motion==='washing')return [];
  if(drawn&&pack==='pixel'&&PHYSICAL.includes(motion as typeof PHYSICAL[number]))return [{motion,frame:0,extra:true}];
  const steps=NATURAL_BRIDGES[style+'/'+pack]?.[HOME_MOTIONS.indexOf(motion)-1]??[];
  return steps.map(([m,frame])=>({motion:HOME_MOTIONS[m],frame}));
 }
-export function naturalBridge(pack:PackId,style:AvatarStyle,from:Pose,to:HomeMotion,drawn=false):Pose[]{
+export function naturalBridge(pack:PackId,style:AvatarStyle,from:Pose,to:NaturalMotion,drawn=false):Pose[]{
  const result:Pose[]=[];
  // Complete a discrete exit through existing poses; no numeric pose mixing.
  if(from.extra){pushDistinct(result,{motion:from.motion,frame:0});}
@@ -47,7 +56,8 @@ export function naturalBridge(pack:PackId,style:AvatarStyle,from:Pose,to:HomeMot
 export type TimedPose={at:number;pose:Pose};
 /** Additional independently drawn Pixel frames are inserted between existing keys,
  * in both directions. Other variants use only their original illustrated poses. */
-export function naturalTimeline(clip:Clip,motion:HomeMotion,drawn=false):TimedPose[]{
+export function naturalTimeline(clip:Clip,motion:NaturalMotion,drawn=false):TimedPose[]{
+ if(motion==='washing')return GROOMING_TIMELINE.map(([at,frame])=>({at,pose:{motion,frame}}));
  const items:TimedPose[]=[];
  const timeline=clip.timeline;
  for(let i=0;i<timeline.length;i++){
@@ -68,6 +78,6 @@ export function timedPoseAt(timeline:readonly TimedPose[],elapsed:number):Pose{
 }
 export function poseRect(clip:Clip,frame:number,width:number,height:number){
  const w=width/clip.columns,h=height/clip.rows;
- const cell=clip.rows===2?frame:clip.row*clip.columns+frame;
+ const cell=clip.rows===2?frame:clip.row*clip.columns+(clip.firstColumn??0)+frame;
  return [cell%clip.columns*w,Math.floor(cell/clip.columns)*h,w,h] as const;
 }

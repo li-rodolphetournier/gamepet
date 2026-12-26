@@ -1,11 +1,11 @@
-import {naturalBridge,naturalClip,naturalDuration,naturalTimeline,poseRect,timedPoseAt,type Pose,type Clip} from '../../animations/src/natural-transition.ts';
+import {naturalBridge,naturalClip,naturalDuration,naturalTimeline,poseRect,timedPoseAt,type Pose,type Clip,type NaturalMotion} from '../../animations/src/natural-transition.ts';
 import {accessoryTreatment,blendPropPosition,playPose,playStrategy,propAnchor,propFrame,speciesProps,type PropPhase,type PropPosition} from '../../animations/src/species-props.ts';
 import {propSvg} from '../../animations/src/prop-art.ts';
-import type {HomeMotion} from '../../animations/src/home-animation.ts';
+import {groomingAtlas,groomingKind,groomingPose,GROOMING_TIMELINE} from '../../animations/src/grooming.ts';
 import type {PackId} from '../../animations/src/avatars.ts';
 import type {AvatarStyle} from '../../animations/src/avatar-styles.ts';
 type Loaded={image:HTMLImageElement;clip:Clip};
-const care=(m?:HomeMotion)=>m==='eat'||m==='playing'?m:null;
+const care=(m?:NaturalMotion)=>m==='eat'||m==='playing'||m==='washing'?m:null;
 const same=(a:Pose,b:Pose)=>a.motion===b.motion&&a.frame===b.frame&&!!a.extra===!!b.extra;
 export class NaturalPlayer{
  private cache=new Map<string,Promise<HTMLImageElement|null>>();
@@ -23,8 +23,15 @@ export class NaturalPlayer{
   }return pending;
  }
  private async load(pack:PackId,style:AvatarStyle,pose:Pose):Promise<Loaded|null>{
-  const clip=naturalClip(pack,style,pose.motion,pose.extra);if(!clip)return null;
-  const image=await this.image(clip.url);if(!image||image.naturalWidth%clip.columns||image.naturalHeight%clip.rows||image.naturalWidth/clip.columns!==image.naturalHeight/clip.rows)return null;
+  let clip=naturalClip(pack,style,pose.motion,pose.extra);if(!clip)return null;
+  let image=await this.image(clip.url);
+  // A missing dedicated atlas must not drop the action or show an unrelated
+  // happy animation. Fall back to the original drawn cleaning gestures.
+  if(!image&&pose.motion==='washing'){
+   const original=naturalClip(pack,style,'dirty');if(!original)return null;
+   clip={...original,timeline:GROOMING_TIMELINE};image=await this.image(clip.url);
+  }
+  if(!image||image.naturalWidth%clip.columns||image.naturalHeight%clip.rows||image.naturalWidth/clip.columns!==image.naturalHeight/clip.rows)return null;
   return {image,clip};
  }
  private hideProp(){if(this.accessory){this.accessory.hidden=true;delete this.accessory.dataset.prop;delete this.accessory.dataset.phase;delete this.accessory.dataset.depth;delete this.accessory.dataset.style;delete this.accessory.dataset.facing;}this.propKey='';this.propPosition=undefined;this.toyAnchor=undefined;this.anchorMove=undefined;}
@@ -53,7 +60,7 @@ export class NaturalPlayer{
  }
  stop(){++this.serial;cancelAnimationFrame(this.raf);this.active=false;this.shown=undefined;this.lastKey='';this.hideProp();}
  /** Keep the last complete drawing visible while loading another atlas. */
- async play(pack:PackId,style:AvatarStyle,motion:HomeMotion,show:()=>void,failed:()=>void,started:(duration:number)=>void){
+ async play(pack:PackId,style:AvatarStyle,motion:NaturalMotion,show:()=>void,failed:()=>void,started:(duration:number)=>void){
   const req=++this.serial,key=style+'/'+pack;
   const old=this.shown&&this.shown.key===key?this.shown.pose:undefined;
   if(this.lastKey!==key){this.cache.clear();this.lastKey=key;this.hideProp();}
@@ -78,15 +85,19 @@ export class NaturalPlayer{
   const timeline=naturalTimeline(target.clip,motion,!!extra&&!next);
   const all=[...sequence,...timeline.map(v=>v.pose),{motion:'happy',frame:0} as Pose,{motion:'idle',frame:0} as Pose];
   if(from)all.push(from);
-  const renderPoses=all.map(p=>this.accessory?playPose(pack,style,p).pose:p);
+  const mappedPose=(p:Pose)=>{
+   const groom=groomingPose(pack,style,p);
+   return this.accessory?playPose(pack,style,groom):{pose:groom,mask:null,native:false};
+  };
+  const renderPoses=all.map(p=>mappedPose(p).pose);
   await Promise.all([...all,...renderPoses].map(async p=>{if(poses.has(poseKey(p)))return;const loaded=await this.load(pack,style,p);if(loaded)poses.set(poseKey(p),loaded);}));
   if(req!==this.serial)return;
-  const available=(p:Pose)=>poses.has(poseKey(this.accessory?playPose(pack,style,p).pose:p));
+  const available=(p:Pose)=>poses.has(poseKey(mappedPose(p).pose));
   const bridge=sequence.filter(available),loop=timeline.filter(p=>available(p.pose));
   if(!loop.length){this.stop();failed();return;}
   cancelAnimationFrame(this.raf);this.active=true;
   const paint=(logical:Pose)=>{
-   const mapped=this.accessory?playPose(pack,style,logical):{pose:logical,mask:null,native:false};
+   const mapped=mappedPose(logical);
    const pose=mapped.pose,loaded=poses.get(poseKey(pose));if(!loaded)return;
    if(this.shown?.key===key&&same(this.shown.pose,logical))return;
    const rect=poseRect(loaded.clip,pose.frame,loaded.image.naturalWidth,loaded.image.naturalHeight);
@@ -101,9 +112,14 @@ export class NaturalPlayer{
    this.context.restore();
    this.shown={key,pose:logical};this.canvas.dataset.pose=logical.motion+':'+logical.frame+(logical.extra?':drawn':'');
    this.canvas.dataset.drawnMotion=pose.motion;this.canvas.dataset.drawnFrame=String(pose.frame);this.canvas.dataset.propMask=mapped.mask?'isolated':'none';
-   this.canvas.dataset.accessoryTreatment=accessoryTreatment(logical.motion);this.canvas.dataset.playStrategy=logical.motion==='playing'?playStrategy(pack,style):'none';
+   this.canvas.dataset.accessoryTreatment=accessoryTreatment(logical.motion);
+   if(logical.motion==='washing'){
+    this.canvas.dataset.grooming=groomingKind(pack);
+    this.canvas.dataset.groomingArt=groomingAtlas(pack,style)&&target.clip.columns===6?'dedicated':'existing-gestures';
+   }else{delete this.canvas.dataset.grooming;delete this.canvas.dataset.groomingArt;}
+   this.canvas.dataset.playStrategy=logical.motion==='playing'?playStrategy(pack,style):'none';
   };
-  if(!from||reduced){paint(reduced||!care(motion)?{motion,frame:0}:{motion:'idle',frame:0});show();}
+  if(!from||reduced){paint(reduced||!care(motion)?{motion,frame:reduced&&motion==='washing'?2:0}:{motion:'idle',frame:0});show();}
   else show();
   const duration=naturalDuration(target.clip);
   if(reduced){if(motion==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();started(duration);return;}
@@ -116,7 +132,7 @@ export class NaturalPlayer{
   const begin=performance.now();let announced=false;
   const tick=(now:number)=>{
    if(req!==this.serial||!this.active)return;
-   if(this.reduced()){paint({motion,frame:0});if(next==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();if(!announced)started(duration);return;}
+   if(this.reduced()){paint({motion,frame:motion==='washing'?2:0});if(next==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();if(!announced)started(duration);return;}
    const elapsed=Math.max(0,now-begin);
    if(elapsed<exitMs){
     // Keep the actual last source pose intact during departure. On meal exit,
