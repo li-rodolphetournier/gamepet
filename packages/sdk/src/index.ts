@@ -1,4 +1,4 @@
-import type {Command,Outcome,Profile} from '../../economy/src/index.ts';
+import type {Command,AdminTestCommand,Outcome,Profile} from '../../economy/src/index.ts';
 export type TokenProvider=()=>string|Promise<string>;
 export class GamePetClient{
  private base:string;private token:TokenProvider;
@@ -8,6 +8,8 @@ export class GamePetClient{
   const result=await response.json();if(!response.ok)throw new Error(result.error||'GamePet indisponible');return result;
  }
  profile(){return this.request<Profile>('/v1/profile');}
+ testProfile(){return this.request<Profile>('/v1/admin/test/profile');}
+ testCommand(command:AdminTestCommand,requestId=crypto.randomUUID()){return this.request<Outcome>('/v1/admin/test/command','POST',{command,requestId});}
  command(command:Command,requestId=crypto.randomUUID(),proof?:{site:string;at:number;signature:string}){return this.request<Outcome>('/v1/command','POST',{command,requestId,...(proof?{proof}:{})});}
 }
 // Extension marker is only a cosmetic coordination signal, never proof of identity.

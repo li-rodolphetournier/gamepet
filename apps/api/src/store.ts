@@ -4,7 +4,7 @@ import type {Outcome,Profile,CatalogSettings} from '../../../packages/economy/sr
 import {createProfile} from '../../../packages/economy/src/index.ts';
 export type Receipt={fingerprint:string;outcome:Outcome};
 export type RecordData={user_id:string;revision:number;profile:Profile;receipts:Record<string,Receipt>};
-export interface Store{load(id:string):Promise<RecordData>;compareAndSet(id:string,revision:number,data:RecordData):Promise<boolean>;remove(id:string):Promise<void>;loadCatalogSettings():Promise<CatalogSettings>;saveCatalogSettings(current:CatalogSettings):Promise<CatalogSettings|null>;}
+export interface Store{load(id:string,sandbox?:boolean):Promise<RecordData>;compareAndSet(id:string,revision:number,data:RecordData,sandbox?:boolean):Promise<boolean>;remove(id:string,sandbox?:boolean):Promise<void>;loadCatalogSettings():Promise<CatalogSettings>;saveCatalogSettings(current:CatalogSettings):Promise<CatalogSettings|null>;}
 function initial(id:string):RecordData{return {user_id:id,revision:0,profile:createProfile(Date.now()),receipts:{}};}
 // File store is strictly for the loopback demo, single process, never production.
 export class FileStore implements Store{
@@ -17,11 +17,11 @@ export class FileStore implements Store{
   const next={revision:current.revision+1,disabled:current.disabled};await mkdir(this.dir,{recursive:true});
   const file=join(this.dir,'catalog-settings.json');await writeFile(file+'.tmp',JSON.stringify(next),{mode:0o600});await rename(file+'.tmp',file);return next;
  });}
- private path(id:string){if(!/^[a-f0-9-]{36}$/.test(id))throw new Error('Invalid ID');return join(this.dir,id+'.json');}
- private async read(id:string):Promise<RecordData>{try{return JSON.parse(await readFile(this.path(id),'utf8'));}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;return initial(id);}}
- load(id:string){return this.run(()=>this.read(id));}
- compareAndSet(id:string,revision:number,data:RecordData){return this.run(async()=>{const current=await this.read(id);if(current.revision!==revision)return false;await mkdir(this.dir,{recursive:true});const file=this.path(id);await writeFile(file+'.tmp',JSON.stringify(data),{mode:0o600});await rename(file+'.tmp',file);return true;});}
- remove(id:string){return this.run(async()=>{const {rm}=await import('node:fs/promises');await rm(this.path(id),{force:true});});}
+ private path(id:string,sandbox=false){if(!/^[a-f0-9-]{36}$/.test(id))throw new Error('Invalid ID');return join(this.dir,(sandbox?'admin-test-':'')+id+'.json');}
+ private async read(id:string,sandbox=false):Promise<RecordData>{try{return JSON.parse(await readFile(this.path(id,sandbox),'utf8'));}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;return initial(id);}}
+ load(id:string,sandbox=false){return this.run(()=>this.read(id,sandbox));}
+ compareAndSet(id:string,revision:number,data:RecordData,sandbox=false){return this.run(async()=>{const current=await this.read(id,sandbox);if(current.revision!==revision)return false;await mkdir(this.dir,{recursive:true});const file=this.path(id,sandbox);await writeFile(file+'.tmp',JSON.stringify(data),{mode:0o600});await rename(file+'.tmp',file);return true;});}
+ remove(id:string,sandbox=false){return this.run(async()=>{const {rm}=await import('node:fs/promises');await rm(this.path(id,sandbox),{force:true});});}
 }
 export class SupabaseStore implements Store{
  base:string;key:string;constructor(base:string,key:string){this.base=base.replace(/\/$/,'');this.key=key;}
@@ -33,7 +33,7 @@ export class SupabaseStore implements Store{
  async saveCatalogSettings(current:CatalogSettings):Promise<CatalogSettings|null>{
   const next={revision:current.revision+1,disabled:current.disabled};const rows=await this.request('?id=eq.catalog&revision=eq.'+current.revision,'PATCH',next,'return=representation','gamepet_catalog_settings');return rows.length===1?next:null;
  }
- async load(id:string){let rows=await this.request('?user_id=eq.'+encodeURIComponent(id));if(!rows.length){await this.request('?on_conflict=user_id','POST',initial(id),'resolution=ignore-duplicates,return=minimal');rows=await this.request('?user_id=eq.'+encodeURIComponent(id));}if(rows.length!==1)throw new Error('Profile unavailable');return rows[0] as RecordData;}
- async compareAndSet(id:string,revision:number,data:RecordData){const rows=await this.request('?user_id=eq.'+encodeURIComponent(id)+'&revision=eq.'+revision,'PATCH',{revision:data.revision,profile:data.profile,receipts:data.receipts,updated_at:new Date().toISOString()},'return=representation');return rows.length===1;}
- async remove(id:string){await this.request('?user_id=eq.'+encodeURIComponent(id),'DELETE',undefined,'return=minimal');}
+ async load(id:string,sandbox=false){const table=sandbox?'gamepet_admin_test_profiles':'gamepet_profiles';let rows=await this.request('?user_id=eq.'+encodeURIComponent(id),'GET',undefined,undefined,table);if(!rows.length){await this.request('?on_conflict=user_id','POST',initial(id),'resolution=ignore-duplicates,return=minimal',table);rows=await this.request('?user_id=eq.'+encodeURIComponent(id),'GET',undefined,undefined,table);}if(rows.length!==1)throw new Error('Profile unavailable');return rows[0] as RecordData;}
+ async compareAndSet(id:string,revision:number,data:RecordData,sandbox=false){const rows=await this.request('?user_id=eq.'+encodeURIComponent(id)+'&revision=eq.'+revision,'PATCH',{revision:data.revision,profile:data.profile,receipts:data.receipts,updated_at:new Date().toISOString()},'return=representation',sandbox?'gamepet_admin_test_profiles':'gamepet_profiles');return rows.length===1;}
+ async remove(id:string,sandbox=false){await this.request('?user_id=eq.'+encodeURIComponent(id),'DELETE',undefined,'return=minimal',sandbox?'gamepet_admin_test_profiles':'gamepet_profiles');}
 }

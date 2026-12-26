@@ -1,6 +1,6 @@
 import Fastify,{type FastifyRequest} from 'fastify';
 import {createHmac,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
-import {CATALOG,catalogOdds,PRICES,availableProducts,REWARDS,validateCatalogSettings,GameError,transition,validateCommand,utcDay} from '../../../packages/economy/src/index.ts';
+import {CATALOG,catalogOdds,PRICES,availableProducts,REWARDS,validateCatalogSettings,GameError,transition,validateCommand,utcDay,transitionAdminTest,validateAdminTestCommand,keepTestReceipts} from '../../../packages/economy/src/index.ts';
 import {advance} from '../../../packages/core/src/engine.ts';
 import type {Store} from './store.ts';
 import {createStripe,makeTestCheckout,fulfillTestSession,lookupProduct,type StripeConfig} from './stripe-test.ts';
@@ -59,6 +59,24 @@ export function createApp(config:Config){
    });
   });
  }
+ // The administrator laboratory has separate storage and separate endpoints.
+ app.get('/v1/admin/test/profile',async(req,reply)=>{
+  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id))return reply.code(403).send({error:'Administration requise'});
+  const r=await config.store.load(id,true);return {...r.profile,pet:advance(r.profile.pet,Date.now())};
+ });
+ app.post('/v1/admin/test/command',async(req,reply)=>{
+  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id))return reply.code(403).send({error:'Administration requise'});
+  const body=req.body as Record<string,unknown>|null;if(!body||typeof body.requestId!=='string'||!uuid.test(body.requestId))return reply.code(400).send({error:'Identifiant de commande invalide'});
+  try{const command=validateAdminTestCommand(body.command),fingerprint=JSON.stringify(command),draw=randomInt(0,1_000_000)/1_000_000,now=Date.now();
+   for(let i=0;i<8;i++){const current=await config.store.load(id,true),previous=current.receipts[body.requestId];
+    if(previous){if(previous.fingerprint!==fingerprint)return reply.code(409).send({error:'Identifiant déjà utilisé'});return previous.outcome;}
+    const {disabled}=await config.store.loadCatalogSettings();const outcome=transitionAdminTest(current.profile,command,now,()=>draw,disabled);
+    const next={user_id:id,revision:current.revision+1,profile:outcome.profile,receipts:keepTestReceipts({...current.receipts,[body.requestId]:{fingerprint,outcome}})};
+    if(await config.store.compareAndSet(id,current.revision,next,true))return outcome;
+   }
+   return reply.code(409).send({error:'Conflit de sauvegarde, réessayer'});
+  }catch(e){if(e instanceof GameError)return reply.code(e.code==='invalid'?400:409).send({error:e.message,code:e.code});throw e;}
+ });
  app.get('/v1/profile',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});const r=await config.store.load(id);return {...r.profile,pet:advance(r.profile.pet,Date.now())};});
  app.delete('/v1/profile',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});await config.store.remove(id);return {deleted:true};});
  app.post('/v1/command',async(req,reply)=>{

@@ -9,3 +9,14 @@ test('eggs cost earned coins and rare pool only',()=>{const p=createProfile(now)
 test('article limits are server-side, repeated event rejected',()=>{let p=createProfile(now);for(let n=0;n<3;n++)p=transition(p,{type:'reward',reward:'read',eventId:'article-'+n},now,()=>0).profile;assert.equal(p.coins,30);assert.throws(()=>transition(p,{type:'reward',reward:'read',eventId:'article-4'},now,()=>0));assert.throws(()=>transition(p,{type:'reward',reward:'read',eventId:'article-1'},now,()=>0));});
 test('only owned pets selectable, malformed and ad commands rejected',()=>{assert.throws(()=>transition(createProfile(now),{type:'select',animal:'dragon',style:'cartoon'},now,()=>0));assert.throws(()=>validateCommand({type:'reward',reward:'ad',eventId:'x'}));assert.throws(()=>validateCommand({type:'egg',rarity:'constructor'}));});
 test('shop sells known fixed animal sets without eggs/coins',()=>{assert.equal(PRODUCTS.find(p=>p.id==='collection-all')?.animals.length,57);assert.ok(PRODUCTS.every(p=>p.animals.length>0&&p.price>0));assert.ok(PRODUCTS.every(p=>!p.id.includes('egg')));});
+
+test('Unlimited admin laboratory opens every rarity repeatedly without spending or bypassing the enabled catalogue',async()=>{
+ const {transitionAdminTest,validateAdminTestCommand}=await import('../src/index.ts');const normal=createProfile(now);let p=createProfile(now);
+ for(let i=0;i<6;i++)p=transitionAdminTest(p,{type:'white'},now,()=>.9).profile;
+ for(const rarity of ['common','rare','epic','legendary'] as const){const r=transitionAdminTest(p,{type:'egg',rarity},now,()=>.1);assert.equal(r.hatch?.rarity,rarity);assert.ok(r.profile.coins>=p.coins);p=r.profile;}
+ assert.throws(()=>transitionAdminTest(p,{type:'egg',rarity:'legendary'},now,()=>0,CATALOG.filter(x=>x.rarity==='legendary').map(x=>x.id)),GameError);
+ const bought=transitionAdminTest(p,{type:'test-buy',productId:'collection-all'},now,()=>0);assert.equal(bought.profile.owned.length,57);assert.match(bought.message,/Achat simulé/);
+ assert.throws(()=>transitionAdminTest(p,{type:'test-buy',productId:'animal-cat'},now,()=>0,['cat']),GameError);
+ assert.throws(()=>validateCommand({type:'test-buy',productId:'collection-all'}),GameError);assert.throws(()=>validateAdminTestCommand({type:'test-buy',productId:'unknown'}),GameError);
+ assert.deepEqual(normal.owned,['pixel']);assert.equal(normal.coins,0);
+});

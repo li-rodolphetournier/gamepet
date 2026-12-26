@@ -22,6 +22,7 @@ export type Profile={hiddenAnimals?:PackId[];revision:number;coins:number;owned:
 export function createProfile(now:number):Profile{return {revision:0,coins:0,owned:['pixel'],selected:'pixel',style:'cartoon',pet:createPet('Pixel',now),lastDay:'',streak:0,whiteDay:'',rewardDay:'',rewards:{}};}
 export const utcDay=(now:number)=>new Date(now).toISOString().slice(0,10);
 export type Command={type:'filters';hidden:PackId[]}|{type:'login'}|{type:'white'}|{type:'egg';rarity:Rarity}|{type:'reward';reward:Reward;eventId:string}|{type:'select';animal:PackId;style:AnimalStyle}|{type:'care';action:Action};
+export type AdminTestCommand=Command|{type:'test-buy';productId:string};
 export type Outcome={profile:Profile;message:string;hatch?:{animal:PackId;rarity:Rarity;duplicate:boolean;compensation:number}};
 export class GameError extends Error{code:string;constructor(code:string,message:string){super(message);this.code=code;}}
 const styles:AnimalStyle[]=['vector','realistic','manga','cartoon'];
@@ -40,19 +41,27 @@ export function validateCommand(raw:unknown):Command{
  throw new GameError('invalid','Commande invalide');
 }
 export function transition(input:Profile,command:Command,now:number,random:()=>number,disabled:readonly PackId[]=[]):Outcome{
+ return applyTransition(input,command,now,random,disabled,false);
+}
+// Only the separately authorized admin test endpoints call this transition.
+// Real profile calculations are never affected by a client-side mode flag.
+export function transitionAdminTest(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[]=[]):Outcome{
+ return applyTransition(input,command,now,random,disabled,true);
+}
+function applyTransition(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[],unlimited:boolean):Outcome{
  const p=structuredClone(input);const day=utcDay(now);p.pet=advance(p.pet,now);
  if(p.rewardDay!==day){p.rewardDay=day;p.rewards={};}
  let message='';let hatch:Outcome['hatch'];
  function reward(kind:Reward,eventId:string){
   const events=p.rewards[kind]??[];
-  if(events.includes(eventId)||events.length>=REWARDS[kind].cap)throw new GameError('cap','Récompense déjà obtenue ou plafond atteint');
-  p.rewards[kind]=[...events,eventId];p.coins+=REWARDS[kind].coins;message='+'+REWARDS[kind].coins+' PetCoins';
+  if(!unlimited&&(events.includes(eventId)||events.length>=REWARDS[kind].cap))throw new GameError('cap','Récompense déjà obtenue ou plafond atteint');
+  p.rewards[kind]=unlimited?[eventId]:[...events,eventId];p.coins+=REWARDS[kind].coins;message='+'+REWARDS[kind].coins+' PetCoins';
  }
  function open(rarity:Rarity,cost:number){
-  if(p.coins<cost)throw new GameError('coins','PetCoins insuffisants');
+  if(!unlimited&&p.coins<cost)throw new GameError('coins','PetCoins insuffisants');
   const choices=pool(rarity,disabled);if(!choices.length)throw new GameError('unavailable','Cet œuf est temporairement indisponible');const n=random();
   if(!Number.isFinite(n)||n<0||n>=1)throw new Error('Random out of bounds');
-  p.coins-=cost;const animal=choices[Math.floor(n*choices.length)].id;
+  if(!unlimited)p.coins-=cost;const animal=choices[Math.floor(n*choices.length)].id;
   const duplicate=p.owned.includes(animal);const compensation=duplicate?DUPLICATE_COINS[rarity]:0;
   if(duplicate)p.coins+=compensation;else p.owned.push(animal);
   hatch={animal,rarity,duplicate,compensation};message=duplicate?'Doublon : +'+compensation+' PetCoins':'Nouveau compagnon !';
@@ -60,16 +69,22 @@ export function transition(input:Profile,command:Command,now:number,random:()=>n
  switch(command.type){
  case 'filters':p.hiddenAnimals=normalizeSelection(command.hidden);message='Filtres enregistrés';break;
  case 'login':{
-  if(p.lastDay===day)throw new GameError('cap','Connexion quotidienne déjà récompensée');
-  p.streak=p.lastDay===utcDay(now-86_400_000)?p.streak+1:1;
+  if(!unlimited&&p.lastDay===day)throw new GameError('cap','Connexion quotidienne déjà récompensée');
+  p.streak=p.lastDay===day?p.streak:p.lastDay===utcDay(now-86_400_000)?p.streak+1:1;
   p.lastDay=day;reward('login',day);
   const bonus=({3:30,7:100,30:500} as Record<number,number>)[p.streak]??0;
   p.coins+=bonus;if(bonus)message+=' et bonus fidélité : '+bonus;break;
  }
- case 'white':if(p.whiteDay===day)throw new GameError('cap','Œuf blanc déjà obtenu aujourd’hui');open('common',0);p.whiteDay=day;break;
+ case 'white':if(!unlimited&&p.whiteDay===day)throw new GameError('cap','Œuf blanc déjà obtenu aujourd’hui');open('common',0);p.whiteDay=day;break;
  case 'egg':open(command.rarity,PRICES[command.rarity]);break;
  case 'reward':if(command.reward==='login')throw new GameError('invalid','Utiliser la connexion quotidienne');reward(command.reward,command.eventId);break;
  case 'select':if(!p.owned.includes(command.animal))throw new GameError('locked','Compagnon non possédé');p.selected=command.animal;p.style=command.style;message='Compagnon sélectionné';break;
+ case 'test-buy':{
+  if(!unlimited)throw new GameError('invalid','Achat simulé réservé aux administrateurs');
+  const product=availableProducts(disabled).find(p=>p.id===command.productId);if(!product)throw new GameError('unavailable','Produit temporairement indisponible');
+  for(const animal of product.animals)if(!p.owned.includes(animal))p.owned.push(animal);
+  message='Achat simulé : '+product.name+' · aucun paiement';break;
+ }
  case 'care':{const r=interact(p.pet,command.action,now);p.pet=r.pet;message=r.accepted?'Action effectuée':'Action non disponible';break;}
  }
  p.revision++;
@@ -92,3 +107,13 @@ export function validateCatalogSettings(raw:unknown):CatalogSettings{
  if(!Number.isSafeInteger(r.revision)||Number(r.revision)<0)throw new GameError('invalid','Version invalide');
  return {revision:Number(r.revision),disabled:normalizeSelection(r.disabled)};
 }
+
+export function validateAdminTestCommand(raw:unknown):AdminTestCommand{
+ if(raw&&typeof raw==='object'&&(raw as Record<string,unknown>).type==='test-buy'){
+  const id=(raw as Record<string,unknown>).productId;if(typeof id==='string'&&PRODUCTS.some(p=>p.id===id))return {type:'test-buy',productId:id};
+  throw new GameError('invalid','Produit de test invalide');
+ }
+ return validateCommand(raw);
+}
+// Bound only sandbox receipts; normal purchases and currency receipts are untouched.
+export function keepTestReceipts<T>(receipts:Record<string,T>):Record<string,T>{return Object.fromEntries(Object.entries(receipts).slice(-128));}

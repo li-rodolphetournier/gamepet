@@ -79,3 +79,22 @@ test('catalog administration requires role; settings persist globally, filters s
   const opened=await cmd({type:'white'});assert.equal(opened.statusCode,200);assert.equal(opened.json().hatch.animal,'dog');assert.ok(opened.json().profile.owned.includes('dog'));
  }finally{globalThis.fetch=original;await app.close();await rm(dir,{recursive:true,force:true});}
 });
+
+test('admin test mode is server-authorized and never modifies a normal profile',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'gamepet-admin-test-'));const original=globalThis.fetch;
+ const admin='c895fca1-e8b2-42d7-8abc-03f2f879f92a',player='85d1f39f-7c51-46d8-9d26-07a0d4f0e2d2';
+ globalThis.fetch=async(_url,options)=>new Response(JSON.stringify({id:new Headers(options?.headers).get('authorization')==='Bearer admin'?admin:player}),{status:200});
+ const store=new FileStore(dir),app=createApp({mode:'production',store,supabaseUrl:'https://example.invalid',supabaseAnonKey:'test',adminIds:[admin]});
+ const a={authorization:'Bearer admin'},p={authorization:'Bearer player'};
+ const post=(headers:Record<string,string>,command:unknown,requestId=randomUUID())=>app.inject({method:'POST',url:'/v1/admin/test/command',headers,payload:{requestId,command}});
+ try{
+  assert.equal((await app.inject({url:'/v1/admin/test/profile'})).statusCode,401);
+  assert.equal((await app.inject({url:'/v1/admin/test/profile',headers:p})).statusCode,403);
+  assert.equal((await post(p,{type:'white'})).statusCode,403);
+  for(let i=0;i<3;i++)assert.equal((await post(a,{type:'white'})).statusCode,200);
+  assert.equal((await post(a,{type:'egg',rarity:'legendary'})).statusCode,200);
+  const id=randomUUID();const r=await post(a,{type:'test-buy',productId:'collection-all'},id);assert.equal(r.statusCode,200);assert.equal(r.json().profile.owned.length,57);assert.deepEqual((await post(a,{type:'test-buy',productId:'collection-all'},id)).json(),r.json());
+  assert.deepEqual((await store.load(admin)).profile.owned,['pixel']);assert.equal((await store.load(admin)).profile.coins,0);assert.equal((await new FileStore(dir).load(admin,true)).profile.owned.length,57);
+  assert.equal((await app.inject({method:'POST',url:'/v1/command',headers:a,payload:{requestId:randomUUID(),command:{type:'test-buy',productId:'collection-all'}}})).statusCode,400);
+ }finally{globalThis.fetch=original;await app.close();await rm(dir,{recursive:true,force:true});}
+});
