@@ -93,8 +93,8 @@ test('admin test mode is server-authorized and never modifies a normal profile',
   assert.equal((await post(p,{type:'white'})).statusCode,403);
   for(let i=0;i<3;i++)assert.equal((await post(a,{type:'white'})).statusCode,200);
   assert.equal((await post(a,{type:'egg',rarity:'legendary'})).statusCode,200);
-  const id=randomUUID();const r=await post(a,{type:'test-buy',productId:'collection-all'},id);assert.equal(r.statusCode,200);assert.equal(r.json().profile.owned.length,57);assert.deepEqual((await post(a,{type:'test-buy',productId:'collection-all'},id)).json(),r.json());
-  assert.deepEqual((await store.load(admin)).profile.owned,['pixel']);assert.equal((await store.load(admin)).profile.coins,0);assert.equal((await new FileStore(dir).load(admin,true)).profile.owned.length,57);
+  const id=randomUUID();const r=await post(a,{type:'test-buy',productId:'collection-all'},id);assert.equal(r.statusCode,200);assert.equal(r.json().profile.owned.length,58);assert.deepEqual((await post(a,{type:'test-buy',productId:'collection-all'},id)).json(),r.json());
+  assert.deepEqual((await store.load(admin)).profile.owned,['pixel']);assert.equal((await store.load(admin)).profile.coins,0);assert.equal((await new FileStore(dir).load(admin,true)).profile.owned.length,58);
   assert.equal((await app.inject({method:'POST',url:'/v1/command',headers:a,payload:{requestId:randomUUID(),command:{type:'test-buy',productId:'collection-all'}}})).statusCode,400);
  }finally{globalThis.fetch=original;await app.close();await rm(dir,{recursive:true,force:true});}
 });

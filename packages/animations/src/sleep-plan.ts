@@ -26,6 +26,7 @@ export const UNICORN_BREATH_REGION:Record<AvatarStyle,readonly [number,number,nu
 };
 const UNICORN_BREATH_STYLE_ORDER:readonly AvatarStyle[]=['vector','manga','realistic','cartoon'];
 export function sleepAtlas(pack:PackId,style:AvatarStyle,phase:'sleep-enter'|'breathing'):Atlas|null{
+ if(pack==='willow')return {path:'willow-special/'+style+'.webp',columns:3,rows:3,row:2,firstColumn:phase==='sleep-enter'?0:1};
  if(pack==='unicorn'&&phase==='breathing')return {path:'sleep-breathing/unicorn-v2.webp',columns:4,rows:1,row:0,firstColumn:UNICORN_BREATH_STYLE_ORDER.indexOf(style)};
  const info=phase==='breathing'?singles[style][pack]:entries[style][pack];
  if(!info)return null;
@@ -40,6 +41,10 @@ const inhale:Pose={motion:'breathing',frame:0};
 const enter:Pose={motion:'sleep-enter',frame:0};
 const same=(a:Pose,b:Pose)=>a.motion===b.motion&&a.frame===b.frame;
 export function sleepPlan(pack:PackId,style:AvatarStyle){
+ if(pack==='willow'){
+  const resting=sleeping(0);
+  return {entry:[enter,resting],loop:[{at:0,pose:resting},{at:1200,pose:sleeping(1)},{at:2400,pose:sleeping(2)},{at:3600,pose:inhale},{at:4800,pose:resting}],resting,duration:4800,stable:[0,1,2]};
+ }
  const single=singles[style][pack];
  const stable=single?[single.frame]:(safe[style][pack]??[0,1]);
  const resting=sleeping(stable[0]);

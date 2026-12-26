@@ -1,7 +1,7 @@
 import type {AvatarState,PackId} from './avatars.ts';
 import type {AvatarStyle} from './avatar-styles.ts';
 
-export const HOME_PETS=['cat','dog','corgi','hamster','mouse','rat'] as const;
+export const HOME_PETS=['cat','willow','dog','corgi','hamster','mouse','rat'] as const;
 export type HomePet=typeof HOME_PETS[number];
 export const FARM_PETS=['horse','pig'] as const;
 export const WILD_PETS=['bear','boar','capybara','ermine','fox','giraffe','gorilla','lemming','lion','leopard','elephant','tanuki','pangolin','meerkat','panda','panther','raccoon','red-panda'] as const;

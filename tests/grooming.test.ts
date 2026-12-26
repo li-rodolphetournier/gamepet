@@ -5,7 +5,7 @@ import {PACKS} from '../packages/core/src/catalog.ts';
 import {AVATAR_STYLES} from '../packages/animations/src/avatar-styles.ts';
 import {groomingAtlas,groomingKind,groomingPose,GROOMING_PETS,GROOMING_TIMELINE,GROOMING_REUSED_TIMELINE} from '../packages/animations/src/grooming.ts';
 import {naturalBridge,naturalTimeline,poseRect,timedPoseAt} from '../packages/animations/src/natural-transition.ts';
-test('All 57 species and 4 styles have a distinct toilet action with intact drawn poses and a clean finish',()=>{
+test('All 58 species and 4 styles have a distinct toilet action with intact drawn poses and a clean finish',()=>{
  let dedicated=0,existing=0;
  for(const {id:p} of PACKS)for(const {id:s} of AVATAR_STYLES){
   const atlas=groomingAtlas(p,s);
@@ -31,7 +31,7 @@ test('All 57 species and 4 styles have a distinct toilet action with intact draw
    assert.deepEqual(naturalBridge(p,s,{motion:from,frame:2},to).at(-1),{motion:to,frame:0});
   }
  }
- assert.equal(dedicated,48);assert.equal(existing,180);
+ assert.equal(dedicated,52);assert.equal(existing,180);
  assert.equal(groomingKind('cat'),'lick');assert.equal(groomingKind('parrot'),'preen');assert.equal(groomingKind('clownfish'),'rinse');
 });
 test('288 original and intermediate grooming tiles occupy unique aligned cells in eight transparent atlases',()=>{

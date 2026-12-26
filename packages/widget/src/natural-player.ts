@@ -168,8 +168,8 @@ export class NaturalPlayer{
    this.canvas.dataset.accessoryTreatment=accessoryTreatment(logical.motion);
    if(logical.motion==='washing'){
     this.canvas.dataset.grooming=groomingKind(pack);
-    this.canvas.dataset.groomingArt=groomingAtlas(pack,style)&&target.clip.columns===6?'dedicated':'existing-gestures';
-    this.canvas.dataset.groomingKey=pose.motion==='washing'?(loaded.clip.url.includes('/mid-')?'intermediate':'original'):pose.motion==='dirty'?'existing':'neutral';
+    this.canvas.dataset.groomingArt=groomingAtlas(pack,style)&&(target.clip.columns===6||target.clip.url.includes('/willow-special/'))?'dedicated':'existing-gestures';
+    this.canvas.dataset.groomingKey=pose.motion==='washing'?((loaded.clip.url.includes('/mid-')||(pack==='willow'&&pose.extra))?'intermediate':'original'):pose.motion==='dirty'?'existing':'neutral';
    }else{delete this.canvas.dataset.grooming;delete this.canvas.dataset.groomingArt;delete this.canvas.dataset.groomingKey;}
    this.canvas.dataset.playStrategy=logical.motion==='play-push'?'dedicated-push':logical.motion==='playing'?playStrategy(pack,style):'none';
   };

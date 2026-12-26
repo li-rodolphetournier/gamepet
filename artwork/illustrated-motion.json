@@ -2553,6 +2553,55 @@
           "method": "independently illustrated cells, uniform scale for whole sheet"
         }
       }
+    },
+    "willow": {
+      "category": "home",
+      "styles": {
+        "vector": {
+          "status": "redrawn",
+          "source_sha256": "4bc230e4247c1d9fc62e1a71e3dc0867a08dafdfb08b278d257f64952524a544",
+          "frames": 30,
+          "atlases": {
+            "care": "9a74c2deedd9759549b3140a3f7112558bca140a903c78e1c437fce1d9ec67fc",
+            "needs": "8aa3e39f60ccd096a78a74ded703292bdf6b9c445b1a411488162157bb96ea6e"
+          },
+          "special_frames": 9,
+          "special_atlas_sha256": "d227022b2cb05a913792a248dd785cd37fcade0443afbe3ab2ab7befea18f105"
+        },
+        "manga": {
+          "status": "redrawn",
+          "source_sha256": "6232045d8e38aa25b1a45722d02d79ee618156c40d07bf5d54a91dbedbfa6eed",
+          "frames": 30,
+          "atlases": {
+            "care": "b89b803c2e61ec2564c30e59d2c4eda0232d276977a7a9d98cafae7251ed0bcd",
+            "needs": "0bbee501f8581322b2655bd7bd96c82c61b937656f2b73a88da1beeda99694b3"
+          },
+          "special_frames": 9,
+          "special_atlas_sha256": "cf0db6cba62450f32658794d71db3d9a935e85ad1da230ca1594d66c6f197c5e"
+        },
+        "realistic": {
+          "status": "redrawn",
+          "source_sha256": "973b824d09c5c7188c1a939fdbc77339ee33c0e2b8350471fbf3f732d176990a",
+          "frames": 30,
+          "atlases": {
+            "care": "bdde6d39737bb6ae52be75aedb90e79216995a3616a53bb1ca4e813e84b73751",
+            "needs": "3a5d04e48a041565427cddcfb75f4298ed74456db9cac0309b8f8f306e0ad0d5"
+          },
+          "special_frames": 9,
+          "special_atlas_sha256": "f9a7325529fbf1538152f2e7f81bd93e161e3b52c163c5524295425ea66456a4"
+        },
+        "cartoon": {
+          "status": "redrawn",
+          "source_sha256": "2801569d54ad635053a59b5e7bb8702df9dd283f26a8ed3ee6d4e797fd072101",
+          "frames": 30,
+          "atlases": {
+            "care": "8197a2870409e16dc076b23eb38c0afb0b29bcc7f1a3cee34b2ecd26a01a37f9",
+            "needs": "0dcf027432afa2b23cc589a259916522b912aa30a65a0a10633cfec045e2efa7"
+          },
+          "special_frames": 9,
+          "special_atlas_sha256": "2975c67ecccc99385fab0ef62d9e4168582de0ebf38f04d5df447e0aeb8b9c1d"
+        }
+      }
     }
   }
 }

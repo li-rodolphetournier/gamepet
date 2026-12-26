@@ -5,7 +5,7 @@ import {AVATAR_STYLES} from '../packages/animations/src/avatar-styles.ts';
 import {SPECIES_PROPS,accessoryTreatment,blendPropPosition,propFrame,propAnchor,playPose,playStrategy,safePlayFrames,speciesProps} from '../packages/animations/src/species-props.ts';
 import {PROP_POSES} from '../packages/animations/src/prop-pose-data.ts';
 import {propSvg} from '../packages/animations/src/prop-art.ts';
-test('Every 57 companion has an original, species-specific toy and food in all styles',()=>{
+test('Every 58 companion has an original, species-specific toy and food in all styles',()=>{
  assert.equal(Object.keys(SPECIES_PROPS).length,PACKS.length);
  assert.equal(Object.keys(PROP_POSES).length,PACKS.length*AVATAR_STYLES.length);
  for(const {id:p} of PACKS)for(const {id:s} of AVATAR_STYLES){

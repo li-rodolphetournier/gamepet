@@ -18,6 +18,7 @@ export const SPECIES_PROPS={
  dragon:[food('Morceau de viande','meat','#ca634d'),toy('Pierre volcanique','stone','#ea6843','roll')],
  capybara:[food('Herbes fraîches','grass','#76bd51'),toy('Tronc flottant','log','#a57b45','float')],
  cat:[food('Croquettes au poisson','kibble','#bd986d'),toy('Souris en tissu','mouse','#c58cc8','roll')],
+ willow:[food('Croquettes au poisson','kibble','#bd986d'),toy('Souris en tissu','mouse','#a8a2ba','roll')],
  dog:[food('Croquettes','kibble','#b77b45'),toy('Corde à mâcher','rope','#d15f58','roll')],
  corgi:[food('Croquettes','kibble','#d39b4e'),toy('Balle rebondissante','ball','#ed7349','roll')],
  horse:[food('Auge de foin','trough','#d6b95a'),toy('Balle d’écurie','ball','#5489d6','roll')],
@@ -131,8 +132,8 @@ export function blendPropPosition(from:PropPosition,to:PropPosition,progress:num
 // drawings used by the fallback. The side of a removed legacy ball is NOT
 // evidence of the direction of the animal's head.
 const LEFT_FACING:Record<AvatarStyle,readonly PackId[]>={
- vector:['alligator','ankylosaurus','axolotl','capybara','cat','clownfish','dolphin','diplodocus','dog','fox','giraffe','horse','lion','mouse','parrotfish','pig','raccoon','rat','shark','snail','stegosaurus','trex','unicorn'],
- manga:['alligator','ankylosaurus','ant','axolotl','boar','capybara','cat','clownfish','diplodocus','dog','dolphin','dragon','ermine','fox','hamster','horse','ladybug','lemming','mouse','parrot','parrotfish','peacock','pig','raccoon','rat','red-panda','scorpionfish','shark','snail','stegosaurus','tardigrade','tortoise','trex','unicorn','velociraptor'],
+ vector:['alligator','ankylosaurus','axolotl','capybara','cat','willow','clownfish','dolphin','diplodocus','dog','fox','giraffe','horse','lion','mouse','parrotfish','pig','raccoon','rat','shark','snail','stegosaurus','trex','unicorn'],
+ manga:['alligator','ankylosaurus','ant','axolotl','boar','capybara','cat','willow','clownfish','diplodocus','dog','dolphin','dragon','ermine','fox','hamster','horse','ladybug','lemming','mouse','parrot','parrotfish','peacock','pig','raccoon','rat','red-panda','scorpionfish','shark','snail','stegosaurus','tardigrade','tortoise','trex','unicorn','velociraptor'],
  realistic:['ant','ankylosaurus','boar','clownfish','diplodocus','dolphin','dragon','ermine','fox','hamster','lemming','mouse','parrot','peacock','pig','rat','shark','stegosaurus','trex','unicorn'],
  cartoon:['ankylosaurus','ant','diplodocus','parrot','snail','stegosaurus','trex','unicorn','velociraptor'],
 };

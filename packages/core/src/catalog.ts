@@ -10,6 +10,7 @@ export const PACKS=[
  {id:'dragon',name:'Dragon',description:'Familier fantastique',accent:'#248d82'},
  {id:'capybara',name:'Capybara',description:'Compagnon zen au bord de l’eau',accent:'#b37a48'},
  {id:'cat',name:'Chat',description:'Petit félin curieux',accent:'#e8a34f'},
+ {id:'willow',name:'Willow',description:'Chat gris et blanc au museau délicatement tacheté',accent:'#89929a'},
  {id:'dog',name:'Chien',description:'Fidèle compagnon joueur',accent:'#bf8849'},
  {id:'corgi',name:'Corgi',description:'Petit chien aux grandes oreilles et aux pattes courtes',accent:'#d99550'},
  {id:'horse',name:'Cheval',description:'Poulain des grands espaces',accent:'#b87e58'},
@@ -63,7 +64,7 @@ export const PACKS=[
 export type PackId=typeof PACKS[number]['id'];
 // Display families, independent of style and stored pack IDs.
 export const PACK_CATEGORIES=[
- {id:'home',name:'Animaux de la maison',packs:['cat', 'dog', 'corgi', 'hamster', 'mouse', 'rat']},
+ {id:'home',name:'Animaux de la maison',packs:['cat', 'willow', 'dog', 'corgi', 'hamster', 'mouse', 'rat']},
  {id:'farm',name:'Animaux de la ferme',packs:['horse', 'pig']},
  {id:'wild',name:'Animaux sauvages',packs:['bear', 'boar', 'capybara', 'ermine', 'fox', 'giraffe', 'gorilla', 'lemming', 'lion', 'leopard', 'elephant', 'tanuki', 'pangolin', 'meerkat', 'panda', 'panther', 'raccoon', 'red-panda']},
  {id:'birds',name:'Oiseaux',packs:['eagle', 'owl', 'snowy-owl', 'parrot', 'peacock']},
@@ -76,5 +77,5 @@ export const PACK_CATEGORIES=[
 ] as const satisfies readonly {id:string;name:string;packs:readonly PackId[]}[];
 
 export const LEGACY_PACKS=['pixel','fox','raccoon','flask-blue','flask-purple','dragon'] as const;
-export function isExtendedPack(pack:PackId):boolean{return !LEGACY_PACKS.some(p=>p===pack);}
+export function isExtendedPack(pack:PackId):boolean{return pack!=='willow'&&!LEGACY_PACKS.some(p=>p===pack);}
 export function normalizePack(x:unknown):PackId{return PACKS.some(p=>p.id===x)?x as PackId:'pixel';}

@@ -26,13 +26,13 @@ test('All companions push from the front with a stable contact and continuous ou
  assert.equal(pushGesture('elephant'),'trunk');assert.equal(pushGesture('clownfish'),'fin-or-snout');assert.equal(pushGesture('parrot'),'beak-or-wing');
 });
 
-test('All 228 variants have a dedicated clean full-drawing push cel, with valid atlas coordinates',()=>{
+test('All 232 variants have a dedicated clean full-drawing push cel, with valid atlas coordinates',()=>{
  const seen=new Set<string>(),files=new Set<string>();
  for(const {id:p} of PACKS)for(const {id:s} of AVATAR_STYLES){
   const a=pushAtlas(p,s);assert.ok(a,p+'/'+s);
-  const rect=poseRect({...a,url:'test',timeline:[]},0,1536,1280);assert.ok(rect[0]+rect[2]<=1536&&rect[1]+rect[3]<=1280);
+  const width=a.columns*256,height=a.rows*256;const rect=poseRect({...a,url:'test',timeline:[]},0,width,height);assert.ok(rect[0]+rect[2]<=width&&rect[1]+rect[3]<=height);
   const id=a.path+':'+rect.join(',');assert.ok(!seen.has(id));seen.add(id);files.add(a.path);
  }
- assert.equal(seen.size,228);assert.equal(files.size,8);
- for(const f of files){const b=readFileSync(new URL('../public/gamepet-avatars/'+f,import.meta.url));assert.equal(b.toString('ascii',8,12),'WEBP');assert.equal(b.readUIntLE(24,3)+1,1536);assert.equal(b.readUIntLE(27,3)+1,1280);assert.ok(b[20]&0x10);}
+ assert.equal(seen.size,232);assert.equal(files.size,12);
+ for(const f of files){const b=readFileSync(new URL('../public/gamepet-avatars/'+f,import.meta.url));assert.equal(b.toString('ascii',8,12),'WEBP');assert.equal(b.readUIntLE(24,3)+1,f.startsWith('willow-special/')?768:1536);assert.equal(b.readUIntLE(27,3)+1,f.startsWith('willow-special/')?768:1280);assert.ok(b[20]&0x10);}
 });

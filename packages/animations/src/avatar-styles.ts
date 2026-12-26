@@ -11,7 +11,7 @@ export function normalizeStyle(input:unknown):AvatarStyle {
 }
 export function artPath(style:AvatarStyle,pack:PackId):string|null {
  const s=normalizeStyle(style);
- return s==='vector'?null:s+'/'+normalizePack(pack)+'.webp';
+ return s==='vector'&&pack!=='willow'?null:s+'/'+normalizePack(pack)+'.webp';
 }
 export const STATE_BADGES:Record<AvatarState,string>={idle:'',happy:'♥',hungry:'🍎',sleeping:'Zz',playing:'⭐',dirty:'💧',sick:'✚',tired:'☾',evolving:'✨'};
 

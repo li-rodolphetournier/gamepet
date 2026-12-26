@@ -7,13 +7,14 @@ import type {Pose} from './natural-transition.ts';
 export const GROOMING_PETS=['cat','dog','corgi','hamster','mouse','rat','pig','horse','parrot','owl','eagle','snowy-owl'] as const;
 export type GroomingKind='lick'|'rub'|'preen'|'shake'|'rinse';
 export function groomingKind(pack:PackId):GroomingKind{
- if(['cat','dog','corgi','fox','lion','panther','leopard','ermine','raccoon','tanuki'].includes(pack))return 'lick';
+ if(['cat','willow','dog','corgi','fox','lion','panther','leopard','ermine','raccoon','tanuki'].includes(pack))return 'lick';
  if(['hamster','mouse','rat','lemming','panda','red-panda','meerkat','gorilla','pig','horse','bear','pixel'].includes(pack))return 'rub';
  if(['parrot','owl','eagle','snowy-owl','peacock'].includes(pack))return 'preen';
  if(['shark','clownfish','parrotfish','scorpionfish','dolphin','axolotl'].includes(pack))return 'rinse';
  return 'shake';
 }
 export function groomingAtlas(pack:PackId,style:AvatarStyle,intermediate=false){
+ if(pack==='willow')return {path:'willow-special/'+style+'.webp',row:intermediate?0:1,firstColumn:0,columns:3,rows:3};
  const i=GROOMING_PETS.indexOf(pack as typeof GROOMING_PETS[number]);
  return i<0?null:{path:'grooming/'+(intermediate?'mid-':'')+style+'.webp',row:Math.floor(i/2),firstColumn:(i%2)*3,columns:6,rows:6};
 }

@@ -19,12 +19,14 @@ type PushArt={cell:number;x:number;y:number};
 const art=PLAY_PUSH_ART as Record<string,PushArt|undefined>;
 export function pushArt(pack:PackId,style:AvatarStyle){return art[style+'/'+pack];}
 export function pushAtlas(pack:PackId,style:AvatarStyle){
+ if(pack==='willow')return {path:'willow-special/'+style+'.webp',columns:3,rows:3,row:2,firstColumn:2};
  const a=pushArt(pack,style);if(!a)return null;
  const group=Math.floor(a.cell/30),cell=a.cell%30;
  return {path:'play-push/'+style+'-'+group+'.webp',columns:6,rows:5,row:Math.floor(cell/6),firstColumn:cell%6};
 }
 export function pushAnchor(pack:PackId,style:AvatarStyle){
  const a=propAnchor(pack,style,PLAY_REST),drawn=pushArt(pack,style);
+ if(pack==='willow')return {...a,x:a.side===1?80:20,y:80};
  // The contact side is fixed from the neutral playing key. The toy travels to
  // the touching paw/beak/trunk/nose during anticipation, never behind the pet.
  return {x:drawn?.x??a.x-a.side*6,y:drawn?.y??a.y,side:a.side};

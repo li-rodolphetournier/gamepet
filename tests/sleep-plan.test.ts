@@ -5,7 +5,7 @@ import {PACKS} from '../packages/core/src/catalog.ts';
 import {AVATAR_STYLES} from '../packages/animations/src/avatar-styles.ts';
 import {sleepAtlas,sleepPlan,wakePlan,sleepMirror,isSleepPose,UNICORN_BREATH_REGION} from '../packages/animations/src/sleep-plan.ts';
 import {poseRect,timedPoseAt} from '../packages/animations/src/natural-transition.ts';
-test('All 228 sleep animations use one entrance and a resting-only breathing loop',()=>{
+test('All 232 sleep animations use one entrance and a resting-only breathing loop',()=>{
  let entries=0,breaths=0;
  for(const {id:p} of PACKS)for(const {id:s} of AVATAR_STYLES){
   const plan=sleepPlan(p,s);
@@ -22,7 +22,7 @@ test('All 228 sleep animations use one entrance and a resting-only breathing loo
   if(breath){assert.ok(plan.loop.some(x=>x.pose.motion==='breathing'));breaths++;}
   assert.ok(wakePlan(p,s,plan.resting).every(isSleepPose));
  }
- assert.equal(entries,120);assert.equal(breaths,76);
+ assert.equal(entries,124);assert.equal(breaths,80);
 });
 test('Opposite-facing sleep frames are explicitly aligned, with no change to unrelated poses',()=>{
  for(const [p,s] of [['fox','cartoon'],['mouse','manga'],['rat','realistic'],['hamster','manga']] as const){
@@ -44,7 +44,7 @@ test('Four transparent entrance atlases and four breathing atlases have valid no
   const b=readFileSync(new URL('../public/gamepet-avatars/'+dir+'/'+s+'.webp',import.meta.url));
   assert.equal(b.toString('ascii',8,12),'WEBP');assert.equal(b.readUIntLE(24,3)+1,1536);assert.equal(b.readUIntLE(27,3)+1,h);assert.ok(b[20]&0x10);
   const seen=new Set<string>();
-  for(const {id:p} of PACKS){const a=sleepAtlas(p,s,phase);if(!a||a.path.endsWith('unicorn-v2.webp'))continue;const rect=poseRect({...a,url:'test',timeline:[]},0,1536,h);assert.ok(rect[0]+rect[2]<=1536&&rect[1]+rect[3]<=h);assert.ok(!seen.has(rect.join(',')));seen.add(rect.join(','));}
+  for(const {id:p} of PACKS){const a=sleepAtlas(p,s,phase);if(!a||a.path.endsWith('unicorn-v2.webp')||p==='willow')continue;const rect=poseRect({...a,url:'test',timeline:[]},0,1536,h);assert.ok(rect[0]+rect[2]<=1536&&rect[1]+rect[3]<=h);assert.ok(!seen.has(rect.join(',')));seen.add(rect.join(','));}
   if(phase==='sleep-enter')assert.equal(seen.size,30);
  }
 });

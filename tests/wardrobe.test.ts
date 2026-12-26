@@ -5,7 +5,7 @@ import {WARDROBE_ITEMS,wardrobeCompatible} from '../packages/core/src/wardrobe.t
 import {wardrobeFit,fitsWardrobeSequence} from '../packages/animations/src/wardrobe-fit.ts';
 import {wardrobeSvg} from '../packages/animations/src/wardrobe-art.ts';
 const styles=['vector','manga','realistic','cartoon'] as const;
-test('all 57 creatures have a head fitting in each of four styles, with safe collar compatibility',()=>{
+test('all 58 creatures have a head fitting in each of four styles, with safe collar compatibility',()=>{
  for(const {id} of PACKS)for(const style of styles){
   assert.ok(wardrobeCompatible(id,'head'));
   const poses=Array.from({length:id==='fox'&&style==='cartoon'?6:3},(_,frame)=>({motion:'idle' as const,frame}));
