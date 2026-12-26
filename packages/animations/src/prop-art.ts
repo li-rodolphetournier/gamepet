@@ -1,20 +1,42 @@
 import type {Prop,PropShape} from './species-props.ts';
 import type {AvatarStyle} from './avatar-styles.ts';
-// Original small vector accessories: each shape remains rigid and can be
-// animated independently of the companion's bitmap.
+import {PROP_RASTER_CARTOON} from './prop-raster-cartoon.ts';
+import {PROP_RASTER_MANGA} from './prop-raster-manga.ts';
+import {PROP_RASTER_REALISTIC} from './prop-raster-realistic.ts';
+
+const ART={cartoon:PROP_RASTER_CARTOON,manga:PROP_RASTER_MANGA,realistic:PROP_RASTER_REALISTIC} as const;
+const hue=(hex:string)=>{
+ const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+ const m=Math.max(r,g,b),d=m-Math.min(r,g,b);
+ return d===0?0:((m===r?(g-b)/d:m===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360;
+};
+// The artwork itself is different in the three illustrated styles. Keep each
+// species' favorite color for synthetic materials, without recoloring food,
+// wood, leaves or real animals. All art is bundled to work offline.
+function illustratedProp(p:Prop,style:Exclude<AvatarStyle,'vector'>){
+ const image=ART[style][p.shape];
+ const id='art-'+style+'-'+p.shape+'-'+p.color.slice(1);
+ const colored:Partial<Record<PropShape,number>>={ring:176,rope:0,crystal:260,drop:200,bubble:195};
+ let filter='';
+ if(p.shape==='ball'){
+  const c=[1,3,5].map(i=>parseInt(p.color.slice(i,i+2),16)/255);
+  const rows=c.map((v,i)=>{
+   const low=v*.22,range=(v+(1-v)*.58)-low;
+   return [...[.2126,.7152,.0722].map((l,j)=>(l*range*.86+(i===j?.14:0)).toFixed(4)),'0',(low*.86).toFixed(4)].join(' ');
+  });
+  filter='<feColorMatrix type="matrix" values="'+rows.join(' ')+' 0 0 0 1 0"/>';
+ }else if(colored[p.shape]!==undefined){
+  filter='<feColorMatrix type="hueRotate" values="'+(hue(p.color)-colored[p.shape]!).toFixed(1)+'"/>';
+ }
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" aria-hidden="true" data-art-style="'+style+'" data-art-source="illustrated" data-prop-shape="'+p.shape+'">'+
+ (filter?'<defs><filter id="'+id+'" color-interpolation-filters="sRGB">'+filter+'</filter></defs>':'')+
+ '<image x="0" y="0" width="56" height="56" href="data:image/webp;base64,'+image+'"'+(filter?' filter="url(#'+id+')"':'')+'/></svg>';
+}
+
+// The original style retains its clean, flat handcrafted vector illustrations.
 export function propSvg(p:Prop,style:AvatarStyle){
- const c=p.color,real=style==='realistic',manga=style==='manga',cartoon=style==='cartoon';
- const k=real?'#514838':manga?'#27232d':cartoon?'#70523b':'#343147';
- const outline=real?.55:manga?2.45:cartoon?1.35:2;
- const gradient='prop-'+style+'-'+p.shape+'-'+c.replace('#','');
- const tint=(target:number,amount:number)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-amount)+target*amount).toString(16).padStart(2,'0')).join('');
- // The small accessory is drawn in a different visual language for each style:
- // flat fill, inked cel shading, glossy 3D cartoon, or softly modelled material.
- const fill=style==='vector'?c:`url(#${gradient})`;
- const defs=style==='vector'?'':manga?`<linearGradient id="${gradient}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${tint(255,.16)}"/><stop offset=".59" stop-color="${c}"/><stop offset=".61" stop-color="${tint(0,.17)}"/><stop offset="1" stop-color="${tint(0,.25)}"/></linearGradient>`:
-  `<radialGradient id="${gradient}" cx="28%" cy="22%" fx="25%" fy="20%" r="85%"><stop offset="0" stop-color="${tint(255,cartoon?.64:.40)}"/><stop offset=".35" stop-color="${tint(255,cartoon?.18:.10)}"/><stop offset=".72" stop-color="${c}"/><stop offset="1" stop-color="${tint(0,real?.42:.28)}"/></radialGradient>`;
- const light=real?'#ffffff65':cartoon?'#ffffffaa':manga?'#fff5':'#ffffff77';
- const accent=real?tint(0,.24):manga?'#292431':k;
+ if(style!=='vector')return illustratedProp(p,style);
+ const c=p.color,k='#343147',outline=2,fill=c,light='#ffffff77',accent=k;
  const path=(d:string,f=fill)=>`<path d="${d}" fill="${f}"/>`;
  const circ=(x:number,y:number,r:number,f=fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
  const ell=(x:number,y:number,rx:number,ry:number,f=fill)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
@@ -36,11 +58,11 @@ export function propSvg(p:Prop,style:AvatarStyle){
  berry:()=>circ(18,30,12)+circ(37,34,11)+circ(29,18,11)+path('M28 13Q25 3 43 6Q43 13 28 13Z','#69ac62'),
  crystal:()=>path('M28 4L45 17L45 36L28 52L11 36L11 17Z')+path('M28 4L28 52L11 36L11 17Z','#ffffff55')+line('M11 17L28 24L45 17M28 24V52'),
  drop:()=>path('M28 5Q6 29 12 39Q16 51 28 51Q43 51 45 38Q48 28 28 5Z')+ell(22,30,4,9,'#ffffffaa'),
- rope:()=>path('M8 14Q18 7 22 17L35 33Q44 29 49 37Q55 47 44 50Q35 53 31 43L18 27Q9 32 5 23Q2 17 8 14Z')+line('M19 21L31 37M17 25L29 41')+(real?line('M12 17L17 23M21 25L25 22M24 32L29 29M28 37L32 34M36 40L42 44M41 37L47 41'):''),
+ rope:()=>path('M8 14Q18 7 22 17L35 33Q44 29 49 37Q55 47 44 50Q35 53 31 43L18 27Q9 32 5 23Q2 17 8 14Z')+line('M19 21L31 37M17 25L29 41'),
  feather:()=>path('M9 49Q3 14 46 5Q56 22 29 39Z')+line('M7 52L42 10M17 37L12 24M24 28L37 29'),
- ball:()=>circ(28,28,21)+path('M13 14Q36 3 47 25Q27 14 12 39Q5 27 13 14Z',light)+line('M11 22Q27 19 40 44')+(real?`<path d="M13 33Q26 48 43 35" stroke="${tint(0,.40)}" stroke-width=".7" stroke-dasharray="1.4 2" fill="none"/><ellipse cx="19" cy="14" rx="4.7" ry="2.5" fill="#fff5" stroke="none"/>`:'') ,
+ ball:()=>circ(28,28,21)+path('M13 14Q36 3 47 25Q27 14 12 39Q5 27 13 14Z',light)+line('M11 22Q27 19 40 44') ,
  ring:()=>`<circle cx="28" cy="28" r="18" stroke="${fill}" stroke-width="9" fill="none"/><path d="M13 19Q20 9 31 11" stroke="#fff9" stroke-width="3" fill="none" stroke-linecap="round"/>`,
- log:()=>path('M10 12L43 12L43 44L10 44Z')+ell(43,28,10,16,'#deb88d')+ell(43,28,6,10,'#b68b65')+line('M10 20L33 20M10 37L32 37')+(real?line('M12 16Q25 23 35 18M12 27Q25 32 35 25M11 40Q24 35 33 41M42 25Q46 27 42 32'):''),
+ log:()=>path('M10 12L43 12L43 44L10 44Z')+ell(43,28,10,16,'#deb88d')+ell(43,28,6,10,'#b68b65')+line('M10 20L33 20M10 37L32 37'),
  tunnel:()=>path('M4 45V28Q4 7 28 7Q52 7 52 28V45Z')+path('M17 45V29Q17 18 28 18Q39 18 39 29V45Z','#514a50')+line('M8 29H15M41 29H49'),
  branch:()=>path('M5 38L10 31L29 29L40 8L47 10L36 30L51 30L52 37L32 40L16 49Z')+path('M40 11Q46 2 52 5Q51 16 40 11Z','#85bf70'),
  shell:()=>path('M7 36Q4 9 28 5Q52 9 49 36L29 49Z')+line('M29 49L16 13M29 49L28 7M29 49L40 13'),
@@ -54,5 +76,5 @@ export function propSvg(p:Prop,style:AvatarStyle){
  trough:()=>path('M4 23H52L46 42H10Z','#9a6d40')+ell(28,23,24,7,'#c29b62')+[10,18,26,34,42].map((x,i)=>circ(x,22+(i%2)*2,3,i%2?'#8fba55':'#e3c36c')).join('')+path('M12 41H17L16 48H11Z','#775031')+path('M39 41H44L45 48H40Z','#775031'),
  bone:()=>path('M14 13Q7 6 3 13Q0 21 9 23L36 42Q37 52 46 52Q55 50 52 42Q53 32 43 32L18 15Q21 5 14 13Z'),
  };
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" aria-hidden="true" data-art-style="${style}"><defs>${defs}</defs><g stroke="${k}" stroke-width="${outline}" stroke-linejoin="round">${shape[p.shape]()}</g></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" aria-hidden="true" data-art-style="${style}" data-art-source="vector" data-prop-shape="${p.shape}"><g stroke="${k}" stroke-width="${outline}" stroke-linejoin="round">${shape[p.shape]()}</g></svg>`;
 }

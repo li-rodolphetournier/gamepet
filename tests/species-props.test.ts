@@ -53,8 +53,11 @@ test('Interrupted playing exits from the exact visible toy, with no reset to its
 test('Foreground toy artwork has four distinct style-specific renderings',()=>{
  const toy=speciesProps('pig')[1];const styles=AVATAR_STYLES.map(({id})=>propSvg(toy,id));assert.equal(new Set(styles).size,4);
  for(const {id} of AVATAR_STYLES)assert.match(propSvg(toy,id),new RegExp(`data-art-style="${id}"`));
- assert.doesNotMatch(propSvg(toy,'vector'),/radialGradient|linearGradient/);assert.match(propSvg(toy,'manga'),/linearGradient/);
- assert.match(propSvg(toy,'cartoon'),/radialGradient/);assert.match(propSvg(toy,'realistic'),/stroke-dasharray/);
+ assert.match(propSvg(toy,'vector'),/data-art-source="vector"/);
+ for(const style of ['manga','cartoon','realistic'] as const){
+  assert.match(propSvg(toy,style),/data-art-source="illustrated"/);
+  assert.match(propSvg(toy,style),/href="data:image\/webp;base64,UklGR/);
+ }
  const anchor={x:83,y:80},a=propFrame(toy,'active',0,anchor,1),b=propFrame(toy,'active',.5,anchor,1);assert.ok(b.x<a.x&&b.scale>a.scale&&b.y>a.y);
 });
 
@@ -86,4 +89,20 @@ test('Use the rendered pose, not legacy mask position; respect actual turning ke
  assert.equal(propAnchor('trex','cartoon',{motion:'playing',frame:1}).side,-1);
  assert.equal(propAnchor('trex','cartoon',{motion:'playing',frame:2}).side,1);
  assert.equal(playStrategy('pixel','vector'),'expressive-body');
+});
+
+
+test('Every food and toy shape has genuine distinct transparent artwork in each illustrated style',()=>{
+ const seen=new Set<string>();
+ for(const {id:p} of PACKS)for(const item of speciesProps(p)){
+  const source=['manga','cartoon','realistic'] as const;
+  const images=source.map(style=>propSvg(item,style).match(/data:image\/webp;base64,([^"]+)/)?.[1]);
+  assert.ok(images.every(x=>x&&x.length>100));
+  assert.equal(new Set(images).size,3);
+  assert.equal(propSvg(item,'vector').includes('data:image/'),false);
+  for(const image of images){assert.ok(image);assert.equal(Buffer.from(image,'base64').subarray(8,12).toString(),'WEBP');}
+  seen.add(item.shape);
+ }
+ assert.equal(seen.size,33);
+ assert.notEqual(propSvg(speciesProps('clownfish')[1],'cartoon'),propSvg(speciesProps('dolphin')[1],'cartoon'));
 });

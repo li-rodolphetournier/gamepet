@@ -22,4 +22,4 @@
 
 .hero[hidden],.stats[hidden],.companion[hidden]{display:none!important}
 
-.studio-items{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}.studio-items span{padding:7px 12px;border:1px solid #7665af;border-radius:12px;color:#e8e2ff;background:#292345;font-size:14px}.studio-items strong{color:#fff}
+.studio-items{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}.studio-item{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 12px;border:1px solid #7665af;border-radius:12px;color:#e8e2ff;background:#292345;font-size:14px;text-align:left}.studio-item-art{display:grid;place-items:center;flex:none;width:52px;height:52px;background:#ffffffeb;border-radius:9px}.studio-item-art svg{width:48px;height:48px}.studio-item-label{display:grid;gap:2px}.studio-item-label strong{color:#fff;font-size:13px}
