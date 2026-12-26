@@ -27,6 +27,9 @@ export class NaturalPlayer{
   let image=await this.image(clip.url);
   // A missing dedicated atlas must not drop the action or show an unrelated
   // happy animation. Fall back to the original drawn cleaning gestures.
+  if(!image&&pose.motion==='washing'&&pose.extra){
+   const base=naturalClip(pack,style,'washing');if(base){clip=base;image=await this.image(base.url);}
+  }
   if(!image&&pose.motion==='washing'){
    const original=naturalClip(pack,style,'dirty');if(!original)return null;
    clip={...original,timeline:GROOMING_TIMELINE};image=await this.image(clip.url);
@@ -116,10 +119,11 @@ export class NaturalPlayer{
    if(logical.motion==='washing'){
     this.canvas.dataset.grooming=groomingKind(pack);
     this.canvas.dataset.groomingArt=groomingAtlas(pack,style)&&target.clip.columns===6?'dedicated':'existing-gestures';
-   }else{delete this.canvas.dataset.grooming;delete this.canvas.dataset.groomingArt;}
+    this.canvas.dataset.groomingKey=pose.motion==='washing'?(loaded.clip.url.includes('/mid-')?'intermediate':'original'):pose.motion==='dirty'?'existing':'neutral';
+   }else{delete this.canvas.dataset.grooming;delete this.canvas.dataset.groomingArt;delete this.canvas.dataset.groomingKey;}
    this.canvas.dataset.playStrategy=logical.motion==='playing'?playStrategy(pack,style):'none';
   };
-  if(!from||reduced){paint(reduced||!care(motion)?{motion,frame:reduced&&motion==='washing'?2:0}:{motion:'idle',frame:0});show();}
+  if(!from||reduced){paint(reduced||!care(motion)?{motion,frame:reduced&&motion==='washing'?4:0}:{motion:'idle',frame:0});show();}
   else show();
   const duration=naturalDuration(target.clip);
   if(reduced){if(motion==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();started(duration);return;}
@@ -132,7 +136,7 @@ export class NaturalPlayer{
   const begin=performance.now();let announced=false;
   const tick=(now:number)=>{
    if(req!==this.serial||!this.active)return;
-   if(this.reduced()){paint({motion,frame:motion==='washing'?2:0});if(next==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();if(!announced)started(duration);return;}
+   if(this.reduced()){paint({motion,frame:motion==='washing'?4:0});if(next==='playing')this.drawToy(pack,style,'active',0);else this.hideProp();if(!announced)started(duration);return;}
    const elapsed=Math.max(0,now-begin);
    if(elapsed<exitMs){
     // Keep the actual last source pose intact during departure. On meal exit,

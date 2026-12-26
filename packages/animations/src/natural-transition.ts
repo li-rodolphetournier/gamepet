@@ -4,7 +4,7 @@ import {avatarHomeUrl,avatarActionUrl,avatarIdleUrl,avatarGroomingUrl} from './a
 import {NATURAL_BRIDGES} from './natural-bridge-data.ts';
 import type {PackId} from './avatars.ts';
 import type {AvatarStyle} from './avatar-styles.ts';
-import {groomingAtlas,GROOMING_TIMELINE} from './grooming.ts';
+import {groomingAtlas,GROOMING_TIMELINE,GROOMING_REUSED_TIMELINE} from './grooming.ts';
 export type NaturalMotion=HomeMotion|'washing';
 export type Pose={motion:NaturalMotion;frame:number;extra?:boolean};
 export type Clip={url:string;columns:number;rows:number;row:number;firstColumn?:number;timeline:readonly (readonly [number,number])[]};
@@ -13,11 +13,11 @@ const isFox=(p:PackId,s:AvatarStyle)=>p==='fox'&&s==='cartoon';
 const foxName=(m:HomeMotion):FoxActionMotion=>m==='playing'?'play':m==='sleeping'?'breathing':m as FoxActionMotion;
 export function naturalClip(pack:PackId,style:AvatarStyle,motion:NaturalMotion,extra=false):Clip|null{
  if(motion==='washing'){
-  if(extra)return null;
-  const atlas=groomingAtlas(pack,style);
+  const atlas=groomingAtlas(pack,style,extra);
   if(atlas)return {url:avatarGroomingUrl(atlas.path),columns:atlas.columns,rows:atlas.rows,row:atlas.row,firstColumn:atlas.firstColumn,timeline:GROOMING_TIMELINE};
+  if(extra)return null;
   const source=naturalClip(pack,style,'dirty');
-  return source?{...source,timeline:GROOMING_TIMELINE}:null;
+  return source?{...source,timeline:GROOMING_REUSED_TIMELINE}:null;
  }
  if(extra){
   if(pack!=='pixel'||!PHYSICAL.includes(motion as typeof PHYSICAL[number]))return null;
@@ -57,7 +57,7 @@ export type TimedPose={at:number;pose:Pose};
 /** Additional independently drawn Pixel frames are inserted between existing keys,
  * in both directions. Other variants use only their original illustrated poses. */
 export function naturalTimeline(clip:Clip,motion:NaturalMotion,drawn=false):TimedPose[]{
- if(motion==='washing')return GROOMING_TIMELINE.map(([at,frame])=>({at,pose:{motion,frame}}));
+ if(motion==='washing')return clip.timeline.map(([at,frame])=>({at,pose:{motion,frame}}));
  const items:TimedPose[]=[];
  const timeline=clip.timeline;
  for(let i=0;i<timeline.length;i++){

@@ -13,20 +13,25 @@ export function groomingKind(pack:PackId):GroomingKind{
  if(['shark','clownfish','parrotfish','scorpionfish','dolphin','axolotl'].includes(pack))return 'rinse';
  return 'shake';
 }
-export function groomingAtlas(pack:PackId,style:AvatarStyle){
+export function groomingAtlas(pack:PackId,style:AvatarStyle,intermediate=false){
  const i=GROOMING_PETS.indexOf(pack as typeof GROOMING_PETS[number]);
- return i<0?null:{path:'grooming/'+style+'.webp',row:Math.floor(i/2),firstColumn:(i%2)*3,columns:6,rows:6};
+ return i<0?null:{path:'grooming/'+(intermediate?'mid-':'')+style+'.webp',row:Math.floor(i/2),firstColumn:(i%2)*3,columns:6,rows:6};
 }
-// Start in the existing neutral pose, raise paw/wing, perform the gesture
-// twice (actual drawn keys), then finish in the clean contented drawing.
-export const GROOMING_TIMELINE=[[0,0],[240,1],[540,2],[800,3],[1080,2],[1370,3],[1660,2],[1950,3],[2280,4],[3000,4]] as const;
+// Six actual grooming drawings: three initial keys interleaved with
+// three independently illustrated intermediate keys. No optical-flow,
+// mesh morph, or stretching is used. Return to the neutral drawing.
+export const GROOMING_TIMELINE=[[0,0],[150,1],[310,2],[470,3],[630,4],[790,5],[950,6],[1110,5],[1270,4],[1430,3],[1590,4],[1750,5],[1910,6],[2070,5],[2230,4],[2390,5],[2550,6],[2720,7],[3000,8],[3200,8]] as const;
+// For animals without dedicated new art, retain all three real existing
+// cleaning/dirt-shedding keys, framed by their own neutral and clean poses.
+export const GROOMING_REUSED_TIMELINE=[[0,0],[250,1],[500,2],[770,3],[1050,4],[1340,5],[1620,6],[1900,5],[2180,6],[2500,7],[3000,8],[3200,8]] as const;
 export function groomingPose(pack:PackId,style:AvatarStyle,p:Pose):Pose{
  if(p.motion!=='washing')return p;
- if(p.frame===0)return {motion:'idle',frame:0};
- if(p.frame>=4)return {motion:'happy',frame:0};
- // Existing needs atlases for the rest of the catalog contain dedicated
- // paw rubs, feather fluffing, dirt-shedding shakes and aquatic flicks.
- // Reuse only the actual moving keys, not a dirty static state or a toy.
- if(!groomingAtlas(pack,style))return {motion:'dirty',frame:p.frame===2?2:1};
- return {motion:'washing',frame:p.frame-1};
+ if(p.frame===0||p.frame>=8)return {motion:'idle',frame:0};
+ if(p.frame===7)return {motion:'happy',frame:0};
+ if(!groomingAtlas(pack,style)){
+  if(p.frame===1)return {motion:'idle',frame:1};
+  const frame=p.frame===2?0:p.frame===3||p.frame===5?1:2;
+  return {motion:'dirty',frame};
+ }
+ return {motion:'washing',frame:Math.floor((p.frame-1)/2),...(p.frame%2===1?{extra:true}:{})};
 }
