@@ -25,3 +25,15 @@ test('style-specific cosmetic SVG markup remains independent of real sprite art'
   for(const svg of rendered){assert.match(svg,/<svg /);assert.match(svg,new RegExp('data-wardrobe-item="'+item.id+'"'));assert.doesNotMatch(svg,/<script|onload=/);}
  }
 });
+
+test('all three clothing pieces use distinct illustrated WebP sprites in the three nonvector styles',()=>{
+ for(const item of WARDROBE_ITEMS){
+  const original=wardrobeSvg(item.id,'vector');assert.doesNotMatch(original,/data:image/);
+  const sprites=new Set<string>();
+  for(const style of ['manga','realistic','cartoon'] as const){
+   const rendered=wardrobeSvg(item.id,style),match=rendered.match(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/);
+   assert.ok(match,style+'/'+item.id);const bytes=Buffer.from(match[1],'base64');assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');sprites.add(match[1]);
+  }
+  assert.equal(sprites.size,3);
+ }
+});
