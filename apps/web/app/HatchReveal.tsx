@@ -26,7 +26,7 @@ export function HatchReveal({hatch,style,testMode,onClose}:{hatch:HatchResult;st
    <div className="hatch-fragments hatch-fragments-front"><EggArt rarity={hatch.rarity} style={style} part="fragments-front"/></div>
    <div className="hatch-sparks"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i><i>·</i><i>·</i><i>✧</i><i>·</i></div>
   </div>
-  <p id="hatch-description" role="status" aria-live="polite">{finished?<><strong className="hatch-rarity">{rarityNames[hatch.rarity]}</strong><br/>{hatch.duplicate?'Déjà dans ta collection · +'+hatch.compensation+' PetCoins':'Compagnon ajouté à '+(testMode?'ta collection de test':'ta collection')+' !'}</>:'La coquille se fissure…'}</p>
+  <p id="hatch-description" role="status" aria-live="polite">{finished?<><strong className="hatch-rarity">{rarityNames[hatch.rarity]}</strong><br/>{hatch.duplicate?'Déjà dans ta collection · exemplaire en double conservé':'Compagnon ajouté à '+(testMode?'ta collection de test':'ta collection')+' !'}</>:'La coquille se fissure…'}</p>
   <button className="hatch-continue" onClick={advance}>{finished?'Continuer':'Passer l’animation'}</button>
  </dialog>;
 }

@@ -247,3 +247,18 @@ et la vente sont configurables séparément. La migration Supabase 006 est requi
 avant le déploiement avec la base réelle. L'achat test reste isolé.
 Les quêtes hebdomadaires, les validations réelles sur les sites partenaires
 et la vente de packs d'œufs ne sont pas encore connectées.
+
+### Recyclage des doublons
+À partir de cette version, tout doublon obtenu par éclosion est conservé dans
+`profile.duplicates`, sans compensation automatique en PetCoins. Les anciens
+reçus restent inchangés. L'exemplaire original, ses stats et sa tenue sont protégés.
+Les sprays sont achetés uniquement avec des PetCoins, à 40 % du prix d'un œuf :
+blanc 60, multicolore 200, doré 600, shiny 2 000. Chaque utilisation consomme un
+spray de la rareté correspondante et un doublon, puis crée un œuf de cette rareté
+dans une réserve distincte (`profile.recycledEggs`). Réouverture gratuite avec
+les probabilités du catalogue actif ; un même animal peut ressortir. Si aucun
+autre animal de la rareté n'est disponible, le recyclage est bloqué avant de
+consommer le spray. Les contrôles d'administration permettent de désactiver
+l'utilisation ou la vente séparément. `/recyclage` donne accès à l'inventaire,
+aux chances d'obtenir un animal différent ou encore non possédé, et aux œufs.
+La migration Supabase 007 est nécessaire lors du déploiement réel.

@@ -198,3 +198,30 @@ test('potion purchases are idempotent and admin sale controls do not erase inven
   assert.equal((await playerApp.inject({url:'/v1/profile',headers})).json().potions['energy-small'],0);
  }finally{await adminApp.close();await playerApp.close();await rm(dir,{recursive:true,force:true});}
 });
+
+test('spray conversion and recycled eggs are idempotent and admin settings preserve inventory',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'gamepet-recycling-'));const store=new FileStore(dir);
+ const adminApp=createApp({mode:'demo',store,demoSecret:'test-only',demoAdmin:true});const playerApp=createApp({mode:'demo',store,demoSecret:'test-only'});
+ try{
+  const {token}=(await adminApp.inject({method:'POST',url:'/v1/demo/session'})).json();const headers={authorization:'Bearer '+token};
+  const post=(app:typeof adminApp,route:string,command:unknown,requestId=randomUUID())=>app.inject({method:'POST',url:route,headers,payload:{command,requestId}});
+  const settings=(app:typeof adminApp,payload:Record<string,unknown>)=>app.inject({method:'POST',url:'/v1/catalog/settings',headers,payload});
+  const sandbox='/v1/admin/test/command';
+  // A test purchase grants every species, so any common hatch is a duplicate.
+  await post(adminApp,sandbox,{type:'test-buy',productId:'collection-all'});
+  const hatch=await post(adminApp,sandbox,{type:'white'});assert.equal(hatch.statusCode,200);const animal=hatch.json().hatch.animal;
+  assert.equal(hatch.json().hatch.compensation,0);assert.equal(hatch.json().profile.duplicates[animal],1);
+  assert.equal((await settings(playerApp,{revision:0,disabled:[],disabledSpraySales:['common']})).statusCode,403);
+  const bought=await post(adminApp,sandbox,{type:'spray-buy',rarity:'common'});assert.equal(bought.statusCode,200);
+  assert.equal((await settings(adminApp,{revision:0,disabled:[],disabledSpraySales:['common']})).statusCode,200);
+  assert.equal((await post(adminApp,sandbox,{type:'spray-buy',rarity:'common'})).statusCode,409);
+  const rid=randomUUID(),convert={type:'spray-use',animal};
+  const transformed=await post(adminApp,sandbox,convert,rid);assert.equal(transformed.statusCode,200);assert.equal(transformed.json().profile.recycledEggs.common,1);
+  assert.deepEqual((await post(adminApp,sandbox,convert,rid)).json(),transformed.json());
+  const openId=randomUUID(),open={type:'recycled-egg',rarity:'common'};
+  const reopened=await post(adminApp,sandbox,open,openId);assert.equal(reopened.statusCode,200);assert.equal(reopened.json().profile.recycledEggs.common,0);
+  assert.deepEqual((await post(adminApp,sandbox,open,openId)).json(),reopened.json());
+  assert.equal((await post(adminApp,sandbox,open)).statusCode,409);
+  const normal=(await playerApp.inject({url:'/v1/profile',headers})).json();assert.deepEqual(normal.owned,['pixel']);assert.equal(normal.duplicates,undefined);assert.equal(normal.recycledEggs,undefined);
+ }finally{await adminApp.close();await playerApp.close();await rm(dir,{recursive:true,force:true});}
+});

@@ -1,6 +1,6 @@
 import Fastify,{type FastifyRequest} from 'fastify';
 import {createHmac,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
-import {POTIONS,canBuyPotion,CATALOG,catalogOdds,PRICES,availableProducts,REWARDS,LOYALTY_DAYS,LOYALTY_MILESTONES,WARDROBE_ITEMS,validateCatalogSettings,validateBalance,advanceProfile,GameError,transition,validateCommand,utcDay,transitionAdminTest,validateAdminTestCommand,keepTestReceipts} from '../../../packages/economy/src/index.ts';
+import {RARITIES,SPRAY_PRICES,sprayForSale,POTIONS,canBuyPotion,CATALOG,catalogOdds,PRICES,availableProducts,REWARDS,LOYALTY_DAYS,LOYALTY_MILESTONES,WARDROBE_ITEMS,validateCatalogSettings,validateBalance,advanceProfile,GameError,transition,validateCommand,utcDay,transitionAdminTest,validateAdminTestCommand,keepTestReceipts} from '../../../packages/economy/src/index.ts';
 import type {Store} from './store.ts';
 import {createStripe,makeTestCheckout,fulfillTestSession,lookupProduct,type StripeConfig} from './stripe-test.ts';
 export type Config={mode:'demo'|'production';store:Store;demoSecret?:string;supabaseUrl?:string;supabaseAnonKey?:string;origins?:string[];partners?:Record<string,string>;stripeTest?:StripeConfig;adminIds?:string[];demoAdmin?:boolean};
@@ -27,7 +27,7 @@ export function createApp(config:Config){
  });
  app.options('/*',async(_req,reply)=>reply.code(204).send());
  app.get('/health',async()=>({ok:true,mode:config.mode}));
- app.get('/v1/catalog',async()=>{const settings=await config.store.loadCatalogSettings();const {disabled,disabledAccessories=[]}=settings;return {potions:POTIONS.filter(p=>canBuyPotion(settings,p.id)),animals:CATALOG.filter(p=>!disabled.includes(p.id)),odds:catalogOdds(disabled),prices:PRICES,rewards:REWARDS,wardrobe:WARDROBE_ITEMS.filter(item=>!disabledAccessories.includes(item.id)),loyalty:{days:LOYALTY_DAYS,milestones:LOYALTY_MILESTONES,dayZone:"UTC"},products:availableProducts(disabled),paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'};});
+ app.get('/v1/catalog',async()=>{const settings=await config.store.loadCatalogSettings();const {disabled,disabledAccessories=[]}=settings;return {sprays:RARITIES.filter(r=>sprayForSale(settings,r)).map(r=>({rarity:r,price:SPRAY_PRICES[r]})),potions:POTIONS.filter(p=>canBuyPotion(settings,p.id)),animals:CATALOG.filter(p=>!disabled.includes(p.id)),odds:catalogOdds(disabled),prices:PRICES,rewards:REWARDS,wardrobe:WARDROBE_ITEMS.filter(item=>!disabledAccessories.includes(item.id)),loyalty:{days:LOYALTY_DAYS,milestones:LOYALTY_MILESTONES,dayZone:"UTC"},products:availableProducts(disabled),paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'};});
  app.get('/v1/catalog/settings',async()=>config.store.loadCatalogSettings());
  app.get('/v1/catalog/permissions',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});return {canManage:canManage(id)};});
  app.post('/v1/catalog/settings',async(req,reply)=>{
