@@ -234,3 +234,16 @@ API : GET/POST `/v1/admin/balance`, administrateur seulement. Appliquer la migra
 
 ### Administration — disponibilité des accessoires
 L’onglet Administration (`?accessoires=1`) propose deux commandes globales, des cases groupées par emplacement (tête, cou) et une case par vêtement. La disponibilité est enregistrée avec les réglages versionnés du catalogue. Un accessoire désactivé ne peut plus être équipé et disparaît de l’affichage, mais le choix déjà mémorisé n’est pas supprimé ; il revient automatiquement si l’objet est réactivé. L’utilisateur peut retirer un objet désactivé explicitement. Les jouets/nourritures d’animation et les statistiques ne sont pas modifiés. Le rendu web, le studio et le client d’extension utilisent les réglages de visibilité. Appliquer la migration Supabase `005_accessory_availability.sql` avant tout déploiement de l’API ; les anciens clients de configuration conservent les réglages d’accessoires s’ils ne les envoient pas.
+
+### Espaces web et potions
+Les routes joueur sont /compagnon, /collection, /dressing, /potions, /oeufs,
+/calendrier, /quetes et /boutique. /widget est un aperçu flottant indépendant.
+Le back-office (/admin, /admin/equilibrage, /admin/studio) est réservé aux admins;
+l'API applique les permissions côté serveur. Les paramètres historiques
+?studio=1, ?balance=1, ?admin=1 redirigent depuis l'accueil.
+Les 18 potions restaurent 20, 50 ou 100 % du maximum d'une des six statistiques,
+coûtent 30, 75 ou 150 PetCoins et sont stockées dans l'inventaire. La disponibilité
+et la vente sont configurables séparément. La migration Supabase 006 est requise
+avant le déploiement avec la base réelle. L'achat test reste isolé.
+Les quêtes hebdomadaires, les validations réelles sur les sites partenaires
+et la vente de packs d'œufs ne sont pas encore connectées.
