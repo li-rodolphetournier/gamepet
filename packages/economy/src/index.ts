@@ -1,3 +1,5 @@
+import {POTIONS,potion,canUsePotion,canBuyPotion,type PotionId,type PotionSettings} from './potions.ts';
+export * from './potions.ts';
 import {WARDROBE_ITEMS,wardrobeCompatible,wardrobeItem,outfitFor,type Wardrobe,type WardrobeSlot,type WardrobeItemId} from '../../core/src/wardrobe.ts';
 export {WARDROBE_ITEMS,wardrobeCompatible,outfitFor,visibleOutfitFor} from '../../core/src/wardrobe.ts';
 import {PACKS,PACK_CATEGORIES,type PackId} from '../../core/src/catalog.ts';
@@ -40,10 +42,10 @@ export function loyaltyOf(p:{loyalty?:Loyalty}):ResolvedLoyalty{
  // Normalize legacy JSON without an expensive migration.
  return {...existing,eggs:{common:existing.eggs.common,rare:existing.eggs.rare,epic:existing.eggs.epic??0},...(existing.days===LOYALTY_DAYS?{completedPrize:existing.completedPrize??'rare'}:{})};
 }
-export type Profile={disabledAccessories?:WardrobeItemId[];inactivePets?:Partial<Record<PackId,PetState>>;wardrobe?:Wardrobe;loyalty?:Loyalty;hiddenAnimals?:PackId[];revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
+export type Profile={potions?:Partial<Record<PotionId,number>>;disabledAccessories?:WardrobeItemId[];inactivePets?:Partial<Record<PackId,PetState>>;wardrobe?:Wardrobe;loyalty?:Loyalty;hiddenAnimals?:PackId[];revision:number;coins:number;owned:PackId[];selected:PackId;style:AnimalStyle;pet:PetState;lastDay:string;streak:number;whiteDay:string;rewardDay:string;rewards:Partial<Record<Reward,string[]>>};
 export function createProfile(now:number):Profile{return {loyalty:loyaltyOf({}),revision:0,coins:0,owned:['pixel'],selected:'pixel',style:'cartoon',pet:createPet('Pixel',now),lastDay:'',streak:0,whiteDay:'',rewardDay:'',rewards:{}};}
 export const utcDay=(now:number)=>new Date(now).toISOString().slice(0,10);
-export type Command={type:'outfit';animal:PackId;slot:WardrobeSlot;item:WardrobeItemId|null}|{type:'filters';hidden:PackId[]}|{type:'login'}|{type:'white'}|{type:'loyalty-egg';rarity:LoyaltyEgg}|{type:'egg';rarity:Rarity}|{type:'reward';reward:Reward;eventId:string}|{type:'select';animal:PackId;style:AnimalStyle}|{type:'care';action:Action};
+export type Command={type:'potion-buy'|'potion-use';potionId:PotionId}|{type:'outfit';animal:PackId;slot:WardrobeSlot;item:WardrobeItemId|null}|{type:'filters';hidden:PackId[]}|{type:'login'}|{type:'white'}|{type:'loyalty-egg';rarity:LoyaltyEgg}|{type:'egg';rarity:Rarity}|{type:'reward';reward:Reward;eventId:string}|{type:'select';animal:PackId;style:AnimalStyle}|{type:'care';action:Action};
 export type AdminTestCommand=Command|{type:'test-buy';productId:string}|{type:'test-loyalty-complete'};
 export type Outcome={profile:Profile;message:string;hatch?:{animal:PackId;rarity:Rarity;duplicate:boolean;compensation:number}};
 export class GameError extends Error{code:string;constructor(code:string,message:string){super(message);this.code=code;}}
@@ -54,6 +56,7 @@ export function validateCommand(raw:unknown):Command{
  const r=raw as Record<string,unknown>;
  switch(r.type){
  case 'login':case 'white':return {type:r.type};
+ case 'potion-buy':case 'potion-use':{const item=potion(r.potionId);if(item)return {type:r.type,potionId:item.id};break;}
  case 'outfit':{
   if(!CATALOG.some(p=>p.id===r.animal)||(r.slot!=='head'&&r.slot!=='neck'))break;
   const item=wardrobeItem(r.item);
@@ -74,15 +77,15 @@ export function advanceProfile(input:Profile,now:number,balance:BalanceConfig=em
  const pet=input.revision===0&&!input.pet.maxStats?createPet(CATALOG.find(a=>a.id===input.selected)?.name, input.pet.updatedAt, tuning):input.pet;
  return {...input,disabledAccessories:[...disabledAccessories],pet:advance(pet,now,{},tuning)};
 }
-export function transition(input:Profile,command:Command,now:number,random:()=>number,disabled:readonly PackId[]=[],balance:BalanceConfig=emptyBalance(),disabledAccessories:readonly WardrobeItemId[]=[]):Outcome{
- return applyTransition(input,command,now,random,disabled,false,balance,disabledAccessories);
+export function transition(input:Profile,command:Command,now:number,random:()=>number,disabled:readonly PackId[]=[],balance:BalanceConfig=emptyBalance(),disabledAccessories:readonly WardrobeItemId[]=[],potionSettings:PotionSettings={}):Outcome{
+ return applyTransition(input,command,now,random,disabled,false,balance,disabledAccessories,potionSettings);
 }
 // Only the separately authorized admin test endpoints call this transition.
 // Real profile calculations are never affected by a client-side mode flag.
-export function transitionAdminTest(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[]=[],balance:BalanceConfig=emptyBalance(),disabledAccessories:readonly WardrobeItemId[]=[]):Outcome{
- return applyTransition(input,command,now,random,disabled,true,balance,disabledAccessories);
+export function transitionAdminTest(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[]=[],balance:BalanceConfig=emptyBalance(),disabledAccessories:readonly WardrobeItemId[]=[],potionSettings:PotionSettings={}):Outcome{
+ return applyTransition(input,command,now,random,disabled,true,balance,disabledAccessories,potionSettings);
 }
-function applyTransition(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[],unlimited:boolean,balance:BalanceConfig,disabledAccessories:readonly WardrobeItemId[]):Outcome{
+function applyTransition(input:Profile,command:AdminTestCommand,now:number,random:()=>number,disabled:readonly PackId[],unlimited:boolean,balance:BalanceConfig,disabledAccessories:readonly WardrobeItemId[],potionSettings:PotionSettings):Outcome{
  const p=advanceProfile(structuredClone(input),now,balance,disabledAccessories);const day=utcDay(now);
  if(p.rewardDay!==day){p.rewardDay=day;p.rewards={};}
  let message='';let hatch:Outcome['hatch'];
@@ -172,6 +175,23 @@ function applyTransition(input:Profile,command:AdminTestCommand,now:number,rando
   for(const animal of product.animals)if(!p.owned.includes(animal))p.owned.push(animal);
   message='Achat simulé : '+product.name+' · aucun paiement';break;
  }
+ case 'potion-buy':{
+  const item=potion(command.potionId);
+  if(!item||!canBuyPotion(potionSettings,item.id))throw new GameError('unavailable','Potion non disponible à la vente');
+  if(!unlimited&&p.coins<item.price)throw new GameError('coins','PetCoins insuffisants');
+  if(!unlimited)p.coins-=item.price;
+  const count=p.potions?.[item.id]??0;if(count>=9999)throw new GameError('cap','Inventaire plein');
+  p.potions={...p.potions,[item.id]:count+1};message='Potion achetée';break;
+ }
+ case 'potion-use':{
+  const item=potion(command.potionId);
+  if(!item||!canUsePotion(potionSettings,item.id))throw new GameError('unavailable','Potion désactivée');
+  const count=p.potions?.[item.id]??0;
+  if(count<1)throw new GameError('unavailable','Potion absente de ton inventaire');
+  if(p.pet.stats[item.stat]>=100)throw new GameError('cap','Cette statistique est déjà au maximum');
+  p.pet.stats[item.stat]=Math.min(100,p.pet.stats[item.stat]+item.gain);
+  p.potions={...p.potions,[item.id]:count-1};message='Potion utilisée';break;
+ }
  case 'care':{const r=interact(p.pet,command.action,now,{},resolveBalance(balance,p.selected));p.pet=r.pet;message=r.accepted?'Action effectuée':'Action non disponible';break;}
  }
  p.revision++;
@@ -187,16 +207,20 @@ export const PRODUCTS=[
 ];
 
 export function availableProducts(disabled:readonly PackId[]=[]){return PRODUCTS.filter(p=>p.animals.every(id=>!disabled.includes(id)));}
-export type CatalogSettings={revision:number;disabled:PackId[];disabledAccessories?:WardrobeItemId[]};
+export type CatalogSettings=PotionSettings&{revision:number;disabled:PackId[];disabledAccessories?:WardrobeItemId[]};
 export function normalizeDisabledAccessories(raw:unknown):WardrobeItemId[]{
  if(!Array.isArray(raw)||raw.length>WARDROBE_ITEMS.length||raw.some(id=>!wardrobeItem(id)))throw new GameError('invalid','Liste d’accessoires invalide');
  return WARDROBE_ITEMS.filter(item=>raw.includes(item.id)).map(item=>item.id);
+}
+function normalizePotionIds(raw:unknown):PotionId[]{
+ if(!Array.isArray(raw)||raw.length>POTIONS.length||raw.some(id=>!potion(id)))throw new GameError('invalid','Liste de potions invalide');
+ return POTIONS.filter(item=>raw.includes(item.id)).map(item=>item.id);
 }
 export function validateCatalogSettings(raw:unknown):CatalogSettings{
  if(!raw||typeof raw!=='object')throw new GameError('invalid','Réglages invalides');
  const r=raw as Record<string,unknown>;
  if(!Number.isSafeInteger(r.revision)||Number(r.revision)<0)throw new GameError('invalid','Version invalide');
- return {revision:Number(r.revision),disabled:normalizeSelection(r.disabled),...(r.disabledAccessories!==undefined?{disabledAccessories:normalizeDisabledAccessories(r.disabledAccessories)}:{})};
+ return {revision:Number(r.revision),disabled:normalizeSelection(r.disabled),...(r.disabledPotions!==undefined?{disabledPotions:normalizePotionIds(r.disabledPotions)}:{}),...(r.disabledPotionSales!==undefined?{disabledPotionSales:normalizePotionIds(r.disabledPotionSales)}:{}),...(r.disabledAccessories!==undefined?{disabledAccessories:normalizeDisabledAccessories(r.disabledAccessories)}:{})};
 }
 
 export function validateAdminTestCommand(raw:unknown):AdminTestCommand{

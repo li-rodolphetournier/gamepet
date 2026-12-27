@@ -174,3 +174,27 @@ test('accessory settings admin-only, persist, enforce equip and keep prior selec
   const restored=(await playerApp.inject({url:'/v1/profile',headers})).json();assert.deepEqual(restored.disabledAccessories,[]);assert.equal(restored.wardrobe.pixel.head,'santa-hat');
  }finally{await adminApp.close();await playerApp.close();await rm(dir,{recursive:true,force:true});}
 });
+
+test('potion purchases are idempotent and admin sale controls do not erase inventory',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'gamepet-potions-'));const store=new FileStore(dir);
+ const adminApp=createApp({mode:'demo',store,demoSecret:'test-only',demoAdmin:true});const playerApp=createApp({mode:'demo',store,demoSecret:'test-only'});
+ try{
+  const {token}=(await adminApp.inject({method:'POST',url:'/v1/demo/session'})).json();const headers={authorization:'Bearer '+token};
+  const post=(app:typeof adminApp,route:string,command:unknown,requestId=randomUUID())=>app.inject({method:'POST',url:route,headers,payload:{command,requestId}});
+  const settings=(app:typeof adminApp,payload:Record<string,unknown>)=>app.inject({method:'POST',url:'/v1/catalog/settings',headers,payload});
+  const buy={type:'potion-buy',potionId:'energy-small'},use={type:'potion-use',potionId:'energy-small'};
+  await post(playerApp,'/v1/command',{type:'login'});
+  const requestId=randomUUID();
+  const purchased=await post(playerApp,'/v1/command',buy,requestId);assert.equal(purchased.statusCode,200);assert.equal(purchased.json().profile.coins,30);
+  assert.equal((await post(playerApp,'/v1/command',buy,requestId)).json().profile.potions['energy-small'],1);
+  assert.equal((await settings(playerApp,{revision:0,disabled:[],disabledPotionSales:['energy-small']})).statusCode,403);
+  assert.equal((await settings(adminApp,{revision:0,disabled:[],disabledPotionSales:['energy-small']})).statusCode,200);
+  assert.equal((await post(playerApp,'/v1/command',buy)).statusCode,409);
+  assert.equal((await post(playerApp,'/v1/command',use)).json().profile.potions['energy-small'],0);
+  assert.equal((await settings(adminApp,{revision:1,disabled:[],disabledPotions:['energy-small'],disabledPotionSales:[]})).statusCode,200);
+  assert.equal((await post(adminApp,'/v1/admin/test/command',buy)).statusCode,409);
+  assert.equal((await settings(adminApp,{revision:2,disabled:[],disabledPotions:[]})).statusCode,200);
+  assert.equal((await post(adminApp,'/v1/admin/test/command',buy)).json().profile.potions['energy-small'],1);
+  assert.equal((await playerApp.inject({url:'/v1/profile',headers})).json().potions['energy-small'],0);
+ }finally{await adminApp.close();await playerApp.close();await rm(dir,{recursive:true,force:true});}
+});

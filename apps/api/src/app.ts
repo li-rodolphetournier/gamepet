@@ -1,6 +1,6 @@
 import Fastify,{type FastifyRequest} from 'fastify';
 import {createHmac,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
-import {CATALOG,catalogOdds,PRICES,availableProducts,REWARDS,LOYALTY_DAYS,LOYALTY_MILESTONES,WARDROBE_ITEMS,validateCatalogSettings,validateBalance,advanceProfile,GameError,transition,validateCommand,utcDay,transitionAdminTest,validateAdminTestCommand,keepTestReceipts} from '../../../packages/economy/src/index.ts';
+import {POTIONS,canBuyPotion,CATALOG,catalogOdds,PRICES,availableProducts,REWARDS,LOYALTY_DAYS,LOYALTY_MILESTONES,WARDROBE_ITEMS,validateCatalogSettings,validateBalance,advanceProfile,GameError,transition,validateCommand,utcDay,transitionAdminTest,validateAdminTestCommand,keepTestReceipts} from '../../../packages/economy/src/index.ts';
 import type {Store} from './store.ts';
 import {createStripe,makeTestCheckout,fulfillTestSession,lookupProduct,type StripeConfig} from './stripe-test.ts';
 export type Config={mode:'demo'|'production';store:Store;demoSecret?:string;supabaseUrl?:string;supabaseAnonKey?:string;origins?:string[];partners?:Record<string,string>;stripeTest?:StripeConfig;adminIds?:string[];demoAdmin?:boolean};
@@ -27,7 +27,7 @@ export function createApp(config:Config){
  });
  app.options('/*',async(_req,reply)=>reply.code(204).send());
  app.get('/health',async()=>({ok:true,mode:config.mode}));
- app.get('/v1/catalog',async()=>{const {disabled,disabledAccessories=[]}=await config.store.loadCatalogSettings();return {animals:CATALOG.filter(p=>!disabled.includes(p.id)),odds:catalogOdds(disabled),prices:PRICES,rewards:REWARDS,wardrobe:WARDROBE_ITEMS.filter(item=>!disabledAccessories.includes(item.id)),loyalty:{days:LOYALTY_DAYS,milestones:LOYALTY_MILESTONES,dayZone:"UTC"},products:availableProducts(disabled),paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'};});
+ app.get('/v1/catalog',async()=>{const settings=await config.store.loadCatalogSettings();const {disabled,disabledAccessories=[]}=settings;return {potions:POTIONS.filter(p=>canBuyPotion(settings,p.id)),animals:CATALOG.filter(p=>!disabled.includes(p.id)),odds:catalogOdds(disabled),prices:PRICES,rewards:REWARDS,wardrobe:WARDROBE_ITEMS.filter(item=>!disabledAccessories.includes(item.id)),loyalty:{days:LOYALTY_DAYS,milestones:LOYALTY_MILESTONES,dayZone:"UTC"},products:availableProducts(disabled),paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'};});
  app.get('/v1/catalog/settings',async()=>config.store.loadCatalogSettings());
  app.get('/v1/catalog/permissions',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});return {canManage:canManage(id)};});
  app.post('/v1/catalog/settings',async(req,reply)=>{
@@ -78,7 +78,7 @@ export function createApp(config:Config){
   try{const command=validateAdminTestCommand(body.command),fingerprint=JSON.stringify(command),draw=randomInt(0,1_000_000)/1_000_000,now=Date.now();
    for(let i=0;i<8;i++){const current=await config.store.load(id,true),previous=current.receipts[body.requestId];
     if(previous){if(previous.fingerprint!==fingerprint)return reply.code(409).send({error:'Identifiant déjà utilisé'});return {...previous.outcome,profile:{...previous.outcome.profile,disabledAccessories:(await config.store.loadCatalogSettings()).disabledAccessories??[]}};}
-    const {disabled,disabledAccessories=[]}=await config.store.loadCatalogSettings();const balance=(await config.store.loadBalanceSettings()).config;const outcome=transitionAdminTest(current.profile,command,now,()=>draw,disabled,balance,disabledAccessories);
+    const settings=await config.store.loadCatalogSettings();const {disabled,disabledAccessories=[]}=settings;const balance=(await config.store.loadBalanceSettings()).config;const outcome=transitionAdminTest(current.profile,command,now,()=>draw,disabled,balance,disabledAccessories,settings);
     const next={user_id:id,revision:current.revision+1,profile:outcome.profile,receipts:keepTestReceipts({...current.receipts,[body.requestId]:{fingerprint,outcome}})};
     if(await config.store.compareAndSet(id,current.revision,next,true))return outcome;
    }
@@ -105,7 +105,7 @@ export function createApp(config:Config){
    for(let i=0;i<8;i++){
     const current=await config.store.load(id);const previous=current.receipts[body.requestId];
     if(previous){if(previous.fingerprint!==fingerprint)return reply.code(409).send({error:'Identifiant déjà utilisé'});return {...previous.outcome,profile:{...previous.outcome.profile,disabledAccessories:(await config.store.loadCatalogSettings()).disabledAccessories??[]}};}
-    const {disabled,disabledAccessories=[]}=await config.store.loadCatalogSettings();const balance=(await config.store.loadBalanceSettings()).config;const outcome=transition(current.profile,command,now,()=>draw,disabled,balance,disabledAccessories);
+    const settings=await config.store.loadCatalogSettings();const {disabled,disabledAccessories=[]}=settings;const balance=(await config.store.loadBalanceSettings()).config;const outcome=transition(current.profile,command,now,()=>draw,disabled,balance,disabledAccessories,settings);
     const next={user_id:id,revision:current.revision+1,profile:outcome.profile,receipts:{...current.receipts,[body.requestId]:{fingerprint,outcome}}};
     if(await config.store.compareAndSet(id,current.revision,next))return outcome;
    }
