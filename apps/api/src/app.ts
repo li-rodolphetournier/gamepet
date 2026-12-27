@@ -14,13 +14,14 @@ export function createApp(config:Config){
  const stripe=config.stripeTest?createStripe(config.stripeTest):null;
  const app=Fastify({logger:false,bodyLimit:16_384});
  const demoToken=(id:string)=>id+'.'+createHmac('sha256',config.demoSecret!).update(id).digest('hex');
+ const anonymousRequests=new WeakSet<FastifyRequest>();
  async function authenticate(req:FastifyRequest):Promise<string|null>{
   const token=req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];if(!token)return null;
   if(config.mode==='demo'){const id=token.split('.')[0];return uuid.test(id)&&safeEqual(token,demoToken(id))?id:null;}
   const response=await fetch(config.supabaseUrl!.replace(/\/$/,'')+'/auth/v1/user',{headers:{apikey:config.supabaseAnonKey!,Authorization:'Bearer '+token}});
-  if(!response.ok)return null;const user=await response.json();return typeof user.id==='string'&&uuid.test(user.id)?user.id:null;
+  if(!response.ok)return null;const user=await response.json();if(user.is_anonymous===true)anonymousRequests.add(req);return typeof user.id==='string'&&uuid.test(user.id)?user.id:null;
  }
- const canManage=(id:string)=>config.mode==='demo'&&config.demoAdmin===true||config.adminIds?.includes(id)===true;
+ const canManage=(id:string,req:FastifyRequest)=>!anonymousRequests.has(req)&&(config.mode==='demo'&&config.demoAdmin===true||config.adminIds?.includes(id)===true);
  // CORS is allowlisted; no wildcard credentials.
  app.addHook('onRequest',async(req,reply)=>{
   const origin=req.headers.origin;if(origin){if(!config.origins?.includes(origin)&&!(config.mode==='demo'&&/^(chrome|moz)-extension:\/\/[a-zA-Z0-9-]+$/.test(origin)))return reply.code(403).send({error:'Origine non autorisée'});reply.header('Access-Control-Allow-Origin',origin).header('Vary','Origin').header('Access-Control-Allow-Headers','Authorization, Content-Type').header('Access-Control-Allow-Methods','GET,POST,DELETE,OPTIONS');}
@@ -29,18 +30,18 @@ export function createApp(config:Config){
  app.get('/health',async()=>({ok:true,mode:config.mode}));
  app.get('/v1/catalog',async()=>{const settings=await config.store.loadCatalogSettings();const {disabled,disabledAccessories=[]}=settings;return {sprays:RARITIES.filter(r=>sprayForSale(settings,r)).map(r=>({rarity:r,price:SPRAY_PRICES[r]})),potions:POTIONS.filter(p=>canBuyPotion(settings,p.id)),animals:CATALOG.filter(p=>!disabled.includes(p.id)),odds:catalogOdds(disabled),prices:PRICES,rewards:REWARDS,wardrobe:WARDROBE_ITEMS.filter(item=>!disabledAccessories.includes(item.id)),loyalty:{days:LOYALTY_DAYS,milestones:LOYALTY_MILESTONES,dayZone:"UTC"},products:availableProducts(disabled),paymentsEnabled:!!stripe,paymentMode:stripe?'test':'disabled'};});
  app.get('/v1/catalog/settings',async()=>config.store.loadCatalogSettings());
- app.get('/v1/catalog/permissions',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});return {canManage:canManage(id)};});
+ app.get('/v1/catalog/permissions',async(req,reply)=>{const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});return {canManage:canManage(id,req),anonymous:anonymousRequests.has(req)};});
  app.post('/v1/catalog/settings',async(req,reply)=>{
-  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id))return reply.code(403).send({error:'Administration requise'});
+  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id,req))return reply.code(403).send({error:'Administration requise'});
   try{const settings=validateCatalogSettings(req.body);const next=await config.store.saveCatalogSettings(settings);if(!next)return reply.code(409).send({error:'Les réglages ont changé. Réessaie.'});return next;}
   catch(e){if(e instanceof GameError)return reply.code(400).send({error:e.message});throw e;}
  });
  app.get('/v1/admin/balance',async(req,reply)=>{
-  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id))return reply.code(403).send({error:'Administration requise'});
+  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id,req))return reply.code(403).send({error:'Administration requise'});
   return config.store.loadBalanceSettings();
  });
  app.post('/v1/admin/balance',{bodyLimit:262144},async(req,reply)=>{
-  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id))return reply.code(403).send({error:'Administration requise'});
+  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id,req))return reply.code(403).send({error:'Administration requise'});
   let current;try{current=validateBalance(req.body);}catch(e){return reply.code(400).send({error:(e as Error).message});}
   const next=await config.store.saveBalanceSettings(current);return next??reply.code(409).send({error:'Les réglages ont changé. Recharge les valeurs.'});
  });
@@ -48,6 +49,7 @@ export function createApp(config:Config){
  if(stripe&&config.stripeTest){
   app.post('/v1/checkout-test',async(req,reply)=>{
     const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});
+    if(anonymousRequests.has(req))return reply.code(403).send({error:'Lie ton compte avant un achat'});
     const payload=req.body as Record<string,unknown>|null;
     if(!payload||typeof payload.productId!=='string'||!lookupProduct(payload.productId)||typeof payload.requestId!=='string'||!uuid.test(payload.requestId))return reply.code(400).send({error:'Produit ou commande invalide'});
     const {disabled}=await config.store.loadCatalogSettings();if(!availableProducts(disabled).some(p=>p.id===payload.productId))return reply.code(409).send({error:'Produit temporairement indisponible'});
@@ -69,11 +71,11 @@ export function createApp(config:Config){
  }
  // The administrator laboratory has separate storage and separate endpoints.
  app.get('/v1/admin/test/profile',async(req,reply)=>{
-  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id))return reply.code(403).send({error:'Administration requise'});
+  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id,req))return reply.code(403).send({error:'Administration requise'});
   const r=await config.store.load(id,true);return advanceProfile(r.profile,Date.now(),(await config.store.loadBalanceSettings()).config,(await config.store.loadCatalogSettings()).disabledAccessories);
  });
  app.post('/v1/admin/test/command',async(req,reply)=>{
-  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id))return reply.code(403).send({error:'Administration requise'});
+  const id=await authenticate(req);if(!id)return reply.code(401).send({error:'Connexion requise'});if(!canManage(id,req))return reply.code(403).send({error:'Administration requise'});
   const body=req.body as Record<string,unknown>|null;if(!body||typeof body.requestId!=='string'||!uuid.test(body.requestId))return reply.code(400).send({error:'Identifiant de commande invalide'});
   try{const command=validateAdminTestCommand(body.command),fingerprint=JSON.stringify(command),draw=randomInt(0,1_000_000)/1_000_000,now=Date.now();
    for(let i=0;i<8;i++){const current=await config.store.load(id,true),previous=current.receipts[body.requestId];

@@ -225,3 +225,29 @@ test('spray conversion and recycled eggs are idempotent and admin settings prese
   const normal=(await playerApp.inject({url:'/v1/profile',headers})).json();assert.deepEqual(normal.owned,['pixel']);assert.equal(normal.duplicates,undefined);assert.equal(normal.recycledEggs,undefined);
  }finally{await adminApp.close();await playerApp.close();await rm(dir,{recursive:true,force:true});}
 });
+
+test('guest retains same authoritative profile after provider linking; cannot administer or claim another user profile',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'gamepet-guest-'));const original=globalThis.fetch;
+ const guest='c895fca1-e8b2-42d7-8abc-03f2f879f92a',other='85d1f39f-7c51-46d8-9d26-07a0d4f0e2d2';
+ globalThis.fetch=async(_url,options)=>{
+  const token=new Headers(options?.headers).get('authorization');
+  if(token==='Bearer guest')return Response.json({id:guest,is_anonymous:true});
+  if(token==='Bearer linked')return Response.json({id:guest,is_anonymous:false});
+  if(token==='Bearer other')return Response.json({id:other,is_anonymous:false});
+  return new Response('',{status:401});
+ };
+ const app=createApp({mode:'production',store:new FileStore(dir),supabaseUrl:'https://example.invalid',supabaseAnonKey:'test',adminIds:[guest]});
+ try{
+  const header=(token:string)=>({authorization:'Bearer '+token});
+  const get=(token:string,url:string)=>app.inject({url,headers:header(token)});
+  assert.equal((await get('guest','/v1/catalog/permissions')).json().canManage,false);
+  assert.equal((await get('guest','/v1/admin/test/profile')).statusCode,403);
+  const rewarded=await app.inject({method:'POST',url:'/v1/command',headers:header('guest'),payload:{requestId:randomUUID(),command:{type:'login'}}});
+  assert.equal(rewarded.json().profile.coins,60);
+  const linked=(await get('linked','/v1/profile')).json();
+  assert.equal(linked.coins,60);assert.equal(linked.loyalty.days,1);assert.deepEqual(linked.owned,['pixel']);
+  assert.equal((await get('linked','/v1/catalog/permissions')).json().anonymous,false);
+  assert.equal((await get('other','/v1/profile')).json().coins,0);
+  assert.equal((await get('invalid','/v1/profile')).statusCode,401);
+ }finally{globalThis.fetch=original;await app.close();await rm(dir,{recursive:true,force:true});}
+});
